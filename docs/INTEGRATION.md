@@ -137,11 +137,15 @@ jobs this project deliberately does not take.
   application-instance certificate and presents it on a `Basic256Sha256`/`SignAndEncrypt` endpoint,
   refusing to run at all if no such endpoint is offered). **The lock is the plant's.**
 
-One thing it cannot do, and the asymmetry is the interesting part: **Kepware alone cannot
-*publish* Sparkplug B.** Its IoT Gateway MQTT agent publishes JSON in bulk, with no per-tag topic
-structure and no birth/death semantics — while its MQTT Client *driver* decodes Sparkplug B when
-subscribing. So it can consume a UNS it cannot produce, and a Sparkplug publisher is a separate
-component either way: Muninn here, or Ignition + Cirrus Link, or HiveMQ Edge elsewhere.
+Two things it cannot do: **Kepware alone can neither publish nor read Sparkplug B.** Its IoT
+Gateway MQTT agent publishes JSON in bulk, with no per-tag topic
+structure and no birth/death semantics — and its MQTT Client *driver* reads JSON only: a tag
+address is a topic plus a path into a UTF-8 or UTF-16 JSON payload, and a binary payload is not
+resolved to a readable value even in the `#Payload` tag
+([Tag Address Descriptions](https://support.ptc.com/help/kepware/drivers/en/kepware/drivers/MQTT/address-descriptions.html),
+checked 2026-12-13). So it can consume a UNS only after something has turned the Sparkplug B
+payload into JSON, and a Sparkplug publisher is a separate component either way: Muninn here, or
+Ignition + Cirrus Link, or HiveMQ Edge elsewhere.
 
 ### SCADA / HMI
 
@@ -260,8 +264,10 @@ would be wrong.
 
 *The topic strings, the read short-circuit, the ACL projection shape, the adapter names and the
 vendor-source port are read out of this repository's code, not from a design note. The external
-claims on this page: Kepware IoT Gateway publishes JSON rather than Sparkplug while the MQTT Client
-driver decodes Sparkplug on subscribe
+claims on this page: Kepware IoT Gateway publishes JSON rather than Sparkplug
 ([PTC Community](https://community.ptc.com/t5/Kepware/Kepware-IOT-Gateway-and-UNS/td-p/1007506));
+the MQTT Client driver reads JSON payloads only (Tag Address Descriptions, linked above; this page
+said until 2026-12-13 that the driver decodes Sparkplug B, which the community post it cited does
+not say);
 the Ignition and Kepware API findings and the broker-side UNS governance comparison carry their
 sources in [`ENTERPRISE.md`](ENTERPRISE.md).*
