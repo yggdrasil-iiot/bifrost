@@ -728,13 +728,18 @@ keep working in the platform.
 
 **Shape projection.** To avoid asking developers to annotate every property, the canonical model is
 projected as generated Thing Shapes. The canonical identifier and version ride on the generated
-shape: on its name, and on a model tag where the platform accepts one on a Thing Shape. The second
-half is an inference, not a documented fact. The Tags page says almost every entity can be tagged
-but names only Things and Thing Templates, and the Thing Shapes page does not mention tags
+shape: on its name, and on a model tag on the Thing Shape. The help pages do not say a Thing Shape
+takes tags: the Tags page says almost every entity can be tagged but names only Things and Thing
+Templates, and the Thing Shapes page does not mention tags
 ([Tags](https://support.ptc.com/help/thingworx/platform/r9/en/ThingWorx/Help/Composer/Tags/Tags.html),
 [Thing Shapes](https://support.ptc.com/help/thingworx/platform/r9/en/ThingWorx/Help/Composer/ThingShapes.html),
 checked 2026-12-13; this row cited the r9.6 Tags page for shapes on 2026-10-21, and that page does
-not name them either). Developers implement the shape on their templates, which is the platform
+not name them either). The API reference does: `ThingShape` inherits `GetTags`, `SetTags` and
+`AddTags` from `RootEntity` in both the 8.5 and the 10.1 reference
+([8.5](https://support.ptc.com/help/thingworx_hc/javadoc_8/com/thingworx/thingshape/ThingShape.html),
+[10.1](https://support.ptc.com/help/thingworx_hc/javadoc/com/thingworx/thingshape/ThingShape.html), checked 2026-12-13). Whether a shape's
+tags survive an export and re-import is not documented, so the shape name stays the carrier that
+does not depend on it. Developers implement the shape on their templates, which is the platform
 vendor's own recommended practice
 ([Shapes/Templates practice](https://support.ptc.com/help/thingworx/platform/r9.6/en/ThingWorx/Help/Best_Practices_for_Developing_Applications/ThingsThingTemplatesThingShapes.html),
 checked 2026-10-21 and 2026-12-13), and a change to a shape reaches the templates and Things that
