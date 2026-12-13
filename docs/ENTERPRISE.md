@@ -727,31 +727,66 @@ that refer to it. No field in a definition points to a catalog entry yet. The pl
 keep working in the platform.
 
 **Shape projection.** To avoid asking developers to annotate every property, the canonical model is
-projected as generated Thing Shapes. Model Tags in ThingWorx attach to entities such as shapes and
-templates, not to individual properties, so the canonical identifier rides on the shape's model tag
-and the property meanings come with the generated shape
-([Model Tags](https://support.ptc.com/help/thingworx/platform/r9.6/en/ThingWorx/Help/Composer/Tags/Tags.html),
-checked 2026-10-21). Developers implement the shape on their templates, which is the platform
+projected as generated Thing Shapes. The canonical identifier and version ride on the generated
+shape: on its name, and on a model tag on the Thing Shape. The help pages do not say a Thing Shape
+takes tags: the Tags page says almost every entity can be tagged but names only Things and Thing
+Templates, and the Thing Shapes page does not mention tags
+([Tags](https://support.ptc.com/help/thingworx/platform/r9/en/ThingWorx/Help/Composer/Tags/Tags.html),
+[Thing Shapes](https://support.ptc.com/help/thingworx/platform/r9/en/ThingWorx/Help/Composer/ThingShapes.html),
+checked 2026-12-13; this row cited the r9.6 Tags page for shapes on 2026-10-21, and that page does
+not name them either). The API reference does: `ThingShape` inherits `GetTags`, `SetTags` and
+`AddTags` from `RootEntity` in both the 8.5 and the 10.1 reference
+([8.5](https://support.ptc.com/help/thingworx_hc/javadoc_8/com/thingworx/thingshape/ThingShape.html),
+[10.1](https://support.ptc.com/help/thingworx_hc/javadoc/com/thingworx/thingshape/ThingShape.html), checked 2026-12-13). Whether a shape's
+tags survive an export and re-import is not documented, so the shape name stays the carrier that
+does not depend on it. Developers implement the shape on their templates, which is the platform
 vendor's own recommended practice
 ([Shapes/Templates practice](https://support.ptc.com/help/thingworx/platform/r9.6/en/ThingWorx/Help/Best_Practices_for_Developing_Applications/ThingsThingTemplatesThingShapes.html),
-checked 2026-10-21).
+checked 2026-10-21 and 2026-12-13), and a change to a shape reaches the templates and Things that
+implement it (Thing Shapes page above).
+
+**Member meaning is not carried yet.** No documented field holds a semantic ID per property. A
+property definition has a name, a description, one category string, a base type and aspects, and no
+tags
+([PropertyDefinition](https://support.ptc.com/help/thingworx_hc/javadoc/com/thingworx/metadata/PropertyDefinition.html),
+[ThingworxPropertyDefinition](https://support.ptc.com/help/thingworx_hc/javadoc/com/thingworx/metadata/annotations/ThingworxPropertyDefinition.html),
+ThingWorx Platform API 10.1.0, checked 2026-12-13). Whether a custom aspect key is stored and
+survives an export is not documented. A candidate that uses documented features only, not yet
+decided: each generated property is named exactly as its canonical member, and the semantic ID of
+each member stays in the Bifrost release as a name-to-ID table, so the verify direction matches
+members by name and base type.
 
 **Scope boundaries.** Only shapes that cross an organisational boundary (for example objects served
 to MES or compared across plants) are in scope. Internal and presentation properties are free.
 
 **Pipeline integration and verification.** The check runs as one quality gate in the platform's
 existing CI/CD pipeline, reading its packages or source-control exports. It starts in report-only
-mode; blocking applies later and only to contract shapes agreed with the platform owners. Canonical
-changes ship as a new semantically versioned shape package through the platform's normal upgrade
-path. Direct edits in production are caught by comparing read-only exports, using the same verify
-direction this section already describes, at whole-entity granularity with per-member findings.
+mode; blocking applies later and only to contract shapes agreed with the platform owners. The
+source-control export is XML and can be filtered by project and by model tags
+([Importing and Exporting](https://support.ptc.com/help/thingworx/platform/r9/en/ThingWorx/Help/Getting_Started/ImportingandExportinginThingWorx/ImportingandExportingDataEntitiesandExtensions.html),
+checked 2026-12-13). Canonical changes ship as a new semantically versioned shape package through
+the platform's normal upgrade path. That path is documented for extensions: entities in an
+extension are non-editable by default, only non-editable entities are upgraded in place, and
+`packageVersion` is required in `<major>.<minor>.<patch>` form under semantic versioning
+([Packaging best practices](https://support.ptc.com/help/thingworx/platform/r9/en/ThingWorx/Help/Best_Practices_for_Developing_Applications/PackagingBestPractices.html),
+checked 2026-12-13). Shipped that way, the contract shape itself cannot be hand-edited; the
+templates that implement it stay editable and remain what the verify direction compares. Because a
+shape change reaches the Things that implement it, removing or retyping a member is a major
+version. The same page asks for a migration test on editable entities, to see whether tags are
+lost on upgrade. Direct edits in production are caught by comparing read-only exports, using the
+same verify direction this section already describes, at whole-entity granularity with per-member
+findings.
 
 **Model preservation.** A benefit is that meaning survives a change of platform or
 vendor.
 
 **Documented limits.** The projection that generates shapes, and an adapter that reads the platform's exports, do not exist yet; this repository's adapters today are an Ignition-style UDT summary, CFIHOS and AAS, while Mimir interprets the real Ignition 8.3 tag export.
 The generated output is a package handed over to the platform's own process, not a write into a
-running system.
+running system. The platform facts in this subsection come from public help pages and the API
+reference, not from a running ThingWorx. ThingWorx and Kepware moved from PTC to TPG's Velotic in
+March 2026
+([Velotic launch](https://www.tpg.com/news-and-insights/velotic-launches-to-shape-future-of-industrial-manufacturing-software));
+the help pages cited here were still served from support.ptc.com on 2026-12-13.
 
 ---
 
