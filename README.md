@@ -3,7 +3,7 @@
 [![CI](https://github.com/yggdrasil-iiot/bifrost/actions/workflows/ci.yml/badge.svg)](https://github.com/yggdrasil-iiot/bifrost/actions/workflows/ci.yml)
 ![Java](https://img.shields.io/badge/Java-17-orange?logo=openjdk&logoColor=white)
 ![Build](https://img.shields.io/badge/build-Maven%20multi--module-blue)
-![Tests](https://img.shields.io/badge/tests-1279-brightgreen)
+![Tests](https://img.shields.io/badge/tests-1283-brightgreen)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-blue.svg)](LICENSE)
 
 **The governance core of the [Yggdrasil](https://github.com/yggdrasil-iiot) IIoT spine — the "IAM" for the OT governance boundary.**
@@ -15,9 +15,9 @@ Bifrost decides *what is allowed to cross the OT/IT boundary*. Nothing — no eq
 | | |
 |---|---|
 | **[docs/INTEGRATION.md](docs/INTEGRATION.md)** | Where the systems you already run — MES, SCADA, historian, Kepware, the OT firewall — meet this, wire by wire: every boundary, its protocol, who initiates, and the actual Sparkplug topics. It answers the containment question ("does this sit above or below my MES?") by showing that it sits neither. |
-| **[docs/ENTERPRISE.md](docs/ENTERPRISE.md)** | Thirteen axes of taking this to an enterprise, each marked *built · deferred · open · measured*. A **built** row names the gate that proves it; a **deferred** row names the trigger that would force it. Ledger growth, verification cost and audit-at-scale are measured — and the measurements that came out unusable are reported as failures rather than quietly dropped. |
+| **[docs/ENTERPRISE.md](docs/ENTERPRISE.md)** | Fourteen axes of taking this to an enterprise, each marked *built · deferred · open · measured*. A **built** row names the gate that proves it; a **deferred** row names the trigger that would force it. Ledger growth, verification cost and audit-at-scale are measured — and the measurements that came out unusable are reported as failures rather than quietly dropped. |
 | **[docs/ADOPTION.md](docs/ADOPTION.md)** | The order any of this could go into a plant that is **already running** — an observe-only phase 0 and six phases after it (1 to 6), each with an exit criterion and an abort criterion, and the phase where it stops being risk-free. Derived from the code's constraints rather than from experience, and it says so. |
-| **[Executable gates](#executable-gates)** | Every claim below is backed by a gate you can run, not by a unit test. All 23 last ran green on **2026-09-10** (Docker 26.1.4), with no leg skipped. |
+| **[Executable gates](#executable-gates)** | Every claim below is backed by a gate you can run, not by a unit test. There are now 26 gate scripts: all 24 that existed on **2026-11-03** ran green against one build (Docker 26.1.4), as recorded in docs/ENTERPRISE.md; `run-command-node-gate.sh` and `run-endpoint-binding-gate.sh` were added on 2026-11-05, after that run. |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/integration-planes.dark.svg">
@@ -135,6 +135,9 @@ scripts/run-edge-resilience-gate.sh        # edge survives broker/OPC-UA loss, b
 scripts/run-write-exclusivity-gate.sh      # the edge presents an X.509 identity; a second client's write is refused by the server
 scripts/run-command-identity-gate.sh       # a command carries a verified requester; the rule's principal is enforced
 scripts/run-command-ledger-gate.sh         # commands leave a chained record: intent before the plant is touched, outcome after
+scripts/run-command-method-gate.sh         # an approved two-signature command proposal reaches the plant through Heimdall's method path once, and only once
+scripts/run-command-node-gate.sh           # Heimdall is its own Sparkplug edge node (the command edge) and leaves the data edge to Muninn
+scripts/run-endpoint-binding-gate.sh       # a command link names the OPC UA server it may call; Heimdall calls no other, not even one its trust list accepts
 scripts/run-activation-gate.sh             # T3 — four-eyes SoD, content seal, rollback, edge bind
 scripts/run-lineage-gate.sh                # T4 — tamper-evident hash chain, edge fail-close
 scripts/run-identity-gate.sh               # T5 — dual-signed activation, signed head, edge fail-close
@@ -172,7 +175,7 @@ A member changes only at the next scan, which commits every control to every mem
 ## Build & test
 
 ```bash
-mvn install     # Java 17 · 1,279 tests (core 897 · heimdall 178 · gates 139 · sim 65)
+mvn install     # Java 17 · 1,283 tests (core 897 · heimdall 178 · gates 143 · sim 65)
                 # also writes target/bifrost-sbom.{json,xml} — one CycloneDX 1.6 SBOM
                 # for the whole reactor (45 components, licences resolved)
 ```
@@ -197,7 +200,7 @@ them. The list below is the short form — the long form, with what would force 
 
 ## Offline mapping publication
 
-The `mapping` gate independently validates Tyr mapping proposals against bundled copies of its published wire schemas (1.0.0–2.22.0); no Tyr code is imported or invoked. It pins the evidence bundle, requires four-eyes approval with distinct registered Ed25519 keys, and publishes an immutable file release atomically. Runtime activation and device/SQL/write execution are excluded. 237 of the tests above cover this path (core 235 · gates CLI 2), measured 2026-10-20. [Boundary, contract versions and usage](docs/MAPPING-PUBLICATION.md).
+The `mapping` gate independently validates Tyr mapping proposals against bundled copies of its published wire schemas (1.0.0–2.27.0); no Tyr code is imported or invoked. It pins the evidence bundle, requires four-eyes approval with distinct registered Ed25519 keys, and publishes an immutable file release atomically. Runtime activation and device/SQL/write execution are excluded. 485 of the tests above cover this path (core 479 · gates CLI 6), measured 2026-12-13. [Boundary, contract versions and usage](docs/MAPPING-PUBLICATION.md).
 
 ## License
 

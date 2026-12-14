@@ -1,6 +1,7 @@
-# Tests, plus the five gates that need no broker. The other ten stand up HiveMQ CE and an
-# OPC-UA sim themselves; they are deliberately not run here, so a red badge always means a
-# real regression rather than a flaky container. Run those locally: scripts/run-*-gate.sh
+# Tests, plus the seven gates that need neither a broker nor a sibling checkout. Of the other
+# nineteen, eighteen stand up HiveMQ CE and an OPC-UA sim themselves and one needs the Huginn
+# repository; they are deliberately not run here, so a red badge always means a real regression
+# rather than a flaky container. Run those locally: scripts/run-*-gate.sh
 name: CI
 
 on:

@@ -298,9 +298,11 @@ SBOM, which is described as becoming a standard artefact in 2026.
   build artefact, so it is not committed; it belongs attached to a release.
 
 **What is missing, plainly:**
-- **No vulnerability-handling process.** No security policy, no disclosure contact, no advisory
-  channel. The reporting obligation above is a *process* obligation, and processes are not code.
-  Producing an SBOM is the input to that process, not the process.
+- **No vulnerability-handling process.** SECURITY.md gives a private reporting route (GitHub private
+  vulnerability reporting), what helps in a report, and what to expect (one maintainer, no SLA,
+  acknowledgement within a few days), while stating it is not a vulnerability-handling process;
+  there is still no advisory channel. The reporting obligation above is a *process* obligation, and
+  processes are not code. Producing an SBOM is the input to that process, not the process.
 - **The ledger covers the governed model, not the software.** It records which *spec* was
   activated, not which *build* is running. Connecting the two is the real work, and it is exactly
   where SLSA-style build provenance would slot in. Today the SBOM and the activation ledger are
@@ -982,7 +984,7 @@ experience, and says so.
 ## How to falsify this document
 
 Every *built* row above names a script. Clone, run it, and read the exit code — eight of the
-twenty-four need no broker at all, though one of those eight needs the Huginn repository beside
+twenty-six need no broker at all, though one of those eight needs the Huginn repository beside
 this one and skips without it. If a row's gate does not prove what the row claims, the row is
 wrong and should be reported as a bug in this document, not excused.
 

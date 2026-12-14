@@ -78,7 +78,7 @@ that is not automated — see [what is not built](#what-is-not-built).*
 | PLC → OPC-UA server | the server polls | PLC-native (S7, EtherNet/IP, Modbus/TCP) | **vendor** — Kepware, Ignition |
 | OPC-UA server → Mimir (Mímir) | Mimir browses, design-time | **OPC-UA** (Eclipse Milo) | this project |
 | Tyr → registry | a person carries a file (a mapping proposal with a pinned evidence bundle) | **file** — `gates mapping validate / approve / publish`, no live connection | this project |
-| vendor configuration → Mimir → Tyr / registry | planned (a decision, not yet code) — Mimir interprets a vendor configuration it is handed | **file** — an interpretation snapshot published for Tyr and Bifrost to consume; no interpreter exists yet | this project |
+| vendor configuration → Mimir → Tyr / registry | built (Mimir → Tyr; Ignition 8.3) — Mimir interprets an Ignition 8.3 tag export (`ignition-interpret`); Tyr checks the snapshots and never parses a vendor file | **file** — interpretation snapshot documents (contracts 1.0.0 and 1.1.0) written by Mimir and read by Tyr; Bifrost does not consume them yet | this project |
 | OPC-UA server → Muninn | Muninn reads, runtime | **OPC-UA** (Eclipse Milo) | this project |
 | Muninn → broker | Muninn publishes | **MQTT / Sparkplug B** (Eclipse Tahu + Paho) | this project |
 | broker → consumers | the consumer subscribes | **MQTT / Sparkplug B** | **the consumer** — historian, MES, SCADA, cloud |

@@ -2,8 +2,8 @@
 <!--
   Bifrost — governance product for the IT<->OT boundary: schema-compat, deny-by-default
   command authz, and version provenance, as CI gates + a runtime write-boundary daemon
-  (Heimdall). Parent POM: shared dependency/plugin version management for the three
-  modules (core, heimdall, gates).
+  (Heimdall). Parent POM: shared dependency/plugin version management for the four
+  modules (core, heimdall, gates, sim).
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
