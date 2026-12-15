@@ -80,3 +80,21 @@ spec/** -text
 ```
 
 Files already converted by an earlier checkout come back once the attributes are committed: delete the converted copies and run `git checkout -- recipe spec`, which writes the bytes git stores.
+
+## Signed test material (B2)
+
+`bash scripts/make-b2-fixtures.sh [OUT]` (default `build/b2`) generates signed test material for services verifying Bifrost publications (Muninn, Hermod, the twin). It publishes `mix-recipe` version `1.0.0` from `scripts/fixtures/activation/spec-mix-recipe-1.0.0.json` as a site would: `identity keygen`, then `provenance publish --by --by-key`. It uses three principals: `b2-publisher` (registered, granted `publish`), `b2-no-grant` (registered, no grant), and `b2-unregistered` (key not in `authorized-keys.jsonl`).
+
+Each directory under `OUT` is a complete registry. Every variant changes one thing and still parses, so a consumer measures its verifier, not its parser:
+
+- `positive`: signed publication, trust anchor, and policy granting `b2-publisher`.
+- `tamper-body`: one digit of the setpoint value in `recipe-setpoints.yaml` changed.
+- `tamper-manifest`: one character of `contentSha256` in `manifest.json` changed.
+- `tamper-attestation`: one character of the DSSE signature in `manifest.dsse.json` changed.
+- `revoked`: grant removed from `activation-policy.json`; the three published files are byte-identical to `positive` (no re-signing is needed because verification asks the current policy for the publisher's grant).
+
+The script checks every variant with `gates provenance verify-attestation` and fails on any unexpected result: `positive` exits 0; `tamper-body` and `tamper-manifest` are refused with `recipe.attestation-subject`; `tamper-attestation` with `recipe.attestation-signature:identity.dsse.signature`; `revoked` with `recipe.publish-denied`. It also checks that `b2-no-grant` (`recipe.publish-denied`) and `b2-unregistered` (`identity.key.principal-mismatch`) cannot publish and that refused publishes write nothing. It writes `SHA256SUMS` over every output file and `b2-summary.json` with the bifrost commit, principals, and each case's check, expected and observed exit codes, and reason.
+
+Private keys are generated under `OUT/.keys` and deleted on exit unless `KEEP_KEYS=1`. The script refuses any trust anchor containing a public key committed to this repository (test keys under `core/src/test/resources/mapping-attestation/` include their private halves), so no publicly known key can sign B2 material.
+
+Each run generates new keys, signatures, and `publishedAt`, so hashes differ between runs. A consumer needing fixed bytes copies one run's output and `SHA256SUMS` lines into its repository; a test needing new signatures runs the script itself and keeps the output under its build directory. The CI workflow runs it on every pull request.

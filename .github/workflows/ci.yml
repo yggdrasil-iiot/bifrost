@@ -1,7 +1,8 @@
-# Tests, plus the seven gates that need neither a broker nor a sibling checkout. Of the other
-# nineteen, eighteen stand up HiveMQ CE and an OPC-UA sim themselves and one needs the Huginn
-# repository; they are deliberately not run here, so a red badge always means a real regression
-# rather than a flaky container. Run those locally: scripts/run-*-gate.sh
+# Tests, plus the seven gates and the B2 test-material generator, which need neither a broker nor
+# a sibling checkout. Of the other nineteen gates, eighteen stand up HiveMQ CE and an OPC-UA sim
+# themselves and one needs the Huginn repository; they are deliberately not run here, so a red
+# badge always means a real regression rather than a flaky container. Run those locally:
+# scripts/run-*-gate.sh
 name: CI
 
 on:
@@ -71,6 +72,11 @@ jobs:
       # Broker-free: the vendor's copy arrives as a file, so there is nothing to connect to.
       - name: 'Gate ⑦ vendor model reconciliation (divergence per member, granularity)'
         run: bash scripts/run-model-reconciliation-gate.sh
+
+      # Broker-free: publishes the B2 signed test material under build/b2 and checks each variant
+      # with provenance verify-attestation. Nothing it writes is uploaded or committed.
+      - name: 'B2 signed test material (positive, three tampers, revoked grant)'
+        run: bash scripts/make-b2-fixtures.sh
 
       - name: Upload SBOM
         uses: actions/upload-artifact@v4

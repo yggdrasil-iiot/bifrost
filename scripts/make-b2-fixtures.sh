@@ -1,0 +1,190 @@
+#!/usr/bin/env bash
+# B2 SIGNED TEST MATERIAL: publishes one signed recipe the way a site would (identity keygen, then
+# provenance publish --by --by-key) and derives the variants that consumers (Muninn, Hermod, the
+# twin) need for their own trust checks. Nothing here is committed: every output goes under OUT
+# (default build/b2), and the private keys are deleted on exit unless KEEP_KEYS=1.
+#
+#   OUT/positive/registry    signed recipe mix-recipe@1.0.0, trust anchor and a policy that
+#                            grants b2-publisher PUBLISH on it
+#   OUT/tamper-body          positive with one digit of a setpoint value in recipe-setpoints.yaml
+#                            changed
+#   OUT/tamper-manifest      positive with one character of a manifest.json value changed
+#   OUT/tamper-attestation   positive with one character of the DSSE signature changed
+#   OUT/revoked              positive with the PUBLISH grant removed; the published files are
+#                            byte-identical to positive (B2-03 re-checks the policy, no re-signing)
+#   OUT/SHA256SUMS           hashes of every file above
+#   OUT/b2-summary.json      bifrost commit, principals, and for each case the check that ran,
+#                            the expected and observed exit codes and the refusal reason
+#
+# The generator also proves the refusals at publish time: b2-no-grant (registered, no grant) and
+# b2-unregistered (key not in the trust anchor) cannot publish. It refuses to build a trust anchor
+# that contains any public key committed to this repository (core/src/test/resources/*/*.pub), so
+# a key whose private half is public can never sign B2 material.
+#
+# Each variant is the only change against positive, keeps its file parseable, and is checked with
+# provenance verify-attestation here, so a consumer test that loads it measures its own verifier.
+#
+# Run from anywhere (Java 17+, Maven, Python 3, git):
+#   bash scripts/make-b2-fixtures.sh [OUT]
+#   # expect: [B2] PASS ... exit 0
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+command -v cygpath >/dev/null 2>&1 || cygpath() { printf '%s\n' "${@: -1}"; }
+PY=""
+for c in python3 python; do "$c" -c "import sys" >/dev/null 2>&1 && { PY="$c"; break; }; done
+[ -n "$PY" ] || { echo "[B2] FAIL: python not found on PATH"; exit 1; }
+. scripts/_publish-recipe.sh
+
+OUT="${1:-build/b2}"
+REF="mix-recipe"; VER="1.0.0"; KIND="recipe-setpoints"
+SPEC="scripts/fixtures/activation/spec-mix-recipe-$VER.json"
+PUBLISHER="b2-publisher"; NOGRANT="b2-no-grant"; UNREG="b2-unregistered"
+
+fail() { echo "[B2] FAIL: $*"; exit 1; }
+[ -f "$SPEC" ] || fail "fixture $SPEC missing"
+
+GATES_JAR="gates/target/bifrost-gates.jar"
+if [ ! -f "$GATES_JAR" ]; then
+  echo "[B2] building the gates jar (core+gates)"
+  mvn -q -pl core,gates -am install -DskipTests
+fi
+GATES_WIN="$(cygpath -m "$(pwd)/$GATES_JAR")"
+gates() { java -jar "$GATES_WIN" "$@"; }
+
+rm -rf "$OUT"
+mkdir -p "$OUT"
+KEYS="$OUT/.keys"; mkdir -p "$KEYS"
+KEYS_WIN="$(cygpath -m "$(pwd)/$KEYS")"
+cleanup() { [ "${KEEP_KEYS:-0}" = 1 ] || rm -rf "$KEYS" "$OUT/.src" "$OUT/.scratch"; }
+trap cleanup EXIT
+
+# --- principals and trust anchor ---------------------------------------------------------------
+AKF="$OUT/.scratch/authorized-keys.jsonl"
+mkdir -p "$OUT/.scratch"
+gates identity keygen "$PUBLISHER" --out "$KEYS_WIN" 2>/dev/null >>"$AKF"
+gates identity keygen "$NOGRANT"   --out "$KEYS_WIN" 2>/dev/null >>"$AKF"
+gates identity keygen "$UNREG"     --out "$KEYS_WIN" >/dev/null 2>&1
+[ "$(grep -c '"principal"' "$AKF")" -eq 2 ] || fail "trust anchor does not hold exactly $PUBLISHER and $NOGRANT"
+[ -f "$KEYS/$UNREG.key" ] || fail "$UNREG keypair not generated"
+
+while IFS= read -r pub; do
+  k="$(tr -d '\r\n' <"$pub")"
+  [ -n "$k" ] || continue
+  if grep -qF "$k" "$AKF"; then fail "trust anchor contains the committed key $pub"; fi
+done < <(git ls-files -- '*.pub')
+
+GRANT='{"version":"1","default":"deny","rules":[
+ {"id":"b2-publish","principal":"'"$PUBLISHER"'","action":"publish","target":"recipe-publication","kind":"'"$KIND"'","ref":"'"$REF"'"}]}'
+NOGRANT_POLICY='{"version":"1","default":"deny","rules":[]}'
+
+stage_reg() {  # $1 = registry dir, $2 = policy JSON
+  mkdir -p "$1/identity"
+  cp "$AKF" "$1/identity/authorized-keys.jsonl"
+  printf '%s\n' "$2" >"$1/identity/activation-policy.json"
+}
+
+CASES="$OUT/.scratch/cases.tsv"; : >"$CASES"
+record() {  # id, path, check, expected, observed, reason
+  printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$@" >>"$CASES"
+  [ "$4" = "$5" ] || fail "case $1: $3 exited $5, expected $4 ($6)"
+  echo "[B2] $1: $3 exit=$5 ${6:+($6)}"
+}
+reason_of() { tr -d '\r' <"$1" | grep -o -E '=> (OK|REFUSED [^ ]+)' | head -1 | sed -e 's/^=> REFUSED //' -e 's/^=> //' || true; }
+
+# --- positive ----------------------------------------------------------------------------------
+POS="$OUT/positive/registry"
+stage_reg "$POS" "$GRANT"
+POS_WIN="$(cygpath -m "$(pwd)/$POS")"
+PUBLISH_SRC_ROOT="$OUT/.src" publish_recipe "$GATES_WIN" "$POS_WIN" "$SPEC" "$REF" "$VER" \
+  --by "$PUBLISHER" --by-key "$KEYS_WIN/$PUBLISHER.key" >"$OUT/.scratch/publish.log" 2>&1 \
+  || { cat "$OUT/.scratch/publish.log"; fail "signed publish of $REF@$VER failed"; }
+RDIR="recipe/$REF/$VER"
+for f in recipe-setpoints.yaml manifest.json manifest.dsse.json; do
+  [ -f "$POS/$RDIR/$f" ] || fail "positive publish wrote no $RDIR/$f"
+done
+
+verify_case() {  # id, registry dir, expected exit
+  local log="$OUT/.scratch/$1.log" rc=0
+  gates provenance verify-attestation "$(cygpath -m "$(pwd)/$2")" "$REF" "$VER" >"$log" 2>&1 || rc=$?
+  record "$1" "${2#"$OUT"/}" "provenance verify-attestation" "$3" "$rc" "$(reason_of "$log")"
+}
+verify_case positive "$POS" 0
+
+# --- refusals at publish time ------------------------------------------------------------------
+SRC_WIN="$(cygpath -m "$(pwd)/$OUT/.src/$REF-$VER")"
+publish_refused() {  # id, principal, policy JSON
+  local reg="$OUT/.scratch/$1/registry" log="$OUT/.scratch/$1.log" rc=0
+  stage_reg "$reg" "$3"
+  gates provenance publish "$(cygpath -m "$(pwd)/$reg")" "$SRC_WIN" "$REF.json" "$REF" "$VER" \
+    --by "$2" --by-key "$KEYS_WIN/$2.key" >"$log" 2>&1 || rc=$?
+  [ ! -e "$reg/$RDIR/recipe-setpoints.yaml" ] || fail "case $1: a refused publish still wrote $RDIR"
+  record "$1" "-" "provenance publish --by $2" 1 "$rc" "$(tr -d '\r' <"$log" | grep -o -E '(recipe|identity)\.[a-z0-9.-]+' | head -1)"
+}
+publish_refused publish-no-grant     "$NOGRANT" "$GRANT"
+publish_refused publish-unregistered "$UNREG"   "$GRANT"
+
+# --- one change at a time ----------------------------------------------------------------------
+variant() {  # id; copies positive and echoes the new registry dir
+  rm -rf "$OUT/$1"; mkdir -p "$OUT/$1"; cp -R "$POS" "$OUT/$1/registry"; printf '%s' "$OUT/$1/registry"
+}
+mutate() {  # file, mode
+  "$PY" - "$1" "$2" <<'PY'
+import re, sys
+p, mode = sys.argv[1], sys.argv[2]
+b = open(p, 'rb').read().decode('utf-8')
+def flip(c):
+    if c.isdigit(): return '1' if c != '1' else '2'
+    return 'B' if c != 'B' else 'C'
+if mode == 'body':      # first digit of the first setpoint value: still parses, the value changes
+    m = re.search(r'"value"\s*:\s*-?(\d)', b); i = m.start(1)
+elif mode == 'manifest':  # last character inside the first string value of a 64-hex digest
+    m = re.search(r'"([0-9a-f]{64})"', b); i = m.end(1) - 1
+    out = b[:i] + ('0' if b[i] != '0' else '1') + b[i+1:]
+    open(p, 'wb').write(out.encode('utf-8')); sys.exit(0)
+elif mode == 'sig':     # one base64 character in the middle of the DSSE signature
+    m = re.search(r'"sig"\s*:\s*"([A-Za-z0-9+/=]{16,})"', b); i = m.start(1) + 8
+else:
+    sys.exit('unknown mode ' + mode)
+out = b[:i] + flip(b[i]) + b[i+1:]
+assert out != b
+open(p, 'wb').write(out.encode('utf-8'))
+PY
+}
+for spec in "tamper-body recipe-setpoints.yaml body" "tamper-manifest manifest.json manifest" \
+            "tamper-attestation manifest.dsse.json sig"; do
+  set -- $spec
+  reg="$(variant "$1")"
+  mutate "$reg/$RDIR/$2" "$3" || fail "case $1: could not change $2"
+  cmp -s "$POS/$RDIR/$2" "$reg/$RDIR/$2" && fail "case $1: $2 is unchanged"
+  verify_case "$1" "$reg" 1
+done
+
+reg="$(variant revoked)"
+printf '%s\n' "$NOGRANT_POLICY" >"$reg/identity/activation-policy.json"
+for f in recipe-setpoints.yaml manifest.json manifest.dsse.json; do
+  cmp -s "$POS/$RDIR/$f" "$reg/$RDIR/$f" || fail "case revoked: $f differs from positive"
+done
+verify_case revoked "$reg" 1
+
+# --- hashes and summary ------------------------------------------------------------------------
+( cd "$OUT" && find positive tamper-body tamper-manifest tamper-attestation revoked -type f | LC_ALL=C sort \
+    | while IFS= read -r f; do sha256sum "$f"; done ) >"$OUT/SHA256SUMS"
+
+"$PY" - "$CASES" "$OUT/b2-summary.json" "$(git rev-parse HEAD)" "$(git status --porcelain | wc -l | tr -d ' ')" \
+  "$REF" "$VER" "$KIND" "$PUBLISHER" "$NOGRANT" "$UNREG" "${KEEP_KEYS:-0}" <<'PY'
+import json, sys
+cases_tsv, out, commit, dirty, ref, ver, kind, pub, nogrant, unreg, keep = sys.argv[1:]
+cases = []
+for line in open(cases_tsv, encoding='utf-8'):
+    cid, path, check, exp, obs, reason = line.rstrip('\n').split('\t')
+    cases.append({"id": cid, "path": None if path == '-' else path, "check": check,
+                  "expectedExit": int(exp), "observedExit": int(obs), "reason": reason or None})
+json.dump({"kind": "b2-signed-fixtures", "bifrostCommit": commit, "worktreeDirtyFiles": int(dirty),
+           "recipe": {"ref": ref, "version": ver, "kind": kind},
+           "principals": {"publisher": pub, "registeredWithoutGrant": nogrant, "unregistered": unreg},
+           "privateKeysKept": keep == '1', "cases": cases},
+          open(out, 'w', encoding='utf-8'), indent=2)
+PY
+
+echo "[B2] PASS make-b2-fixtures.sh -> $OUT ($(wc -l <"$CASES" | tr -d ' ') cases, $(wc -l <"$OUT/SHA256SUMS" | tr -d ' ') files hashed)"
