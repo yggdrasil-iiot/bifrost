@@ -26,6 +26,9 @@
 #   # expect: [GATE] PASS run-yggdrasil-full-loop-gate.sh ... exit 0
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# Heimdall's signing bars (REQUIRE_SIGNED_ACTIVATION, REQUIRE_SIGNED_COMMAND) are on by default. This gate
+# names both off so it does not depend on that default; a launch below that tests a bar sets it itself.
+export REQUIRE_SIGNED_ACTIVATION=off REQUIRE_SIGNED_COMMAND=off
 
 # cygpath exists only under Git Bash / Cygwin. Elsewhere a POSIX path is already what the JVM
 # wants, so shim it to identity (drop the -m, keep the last argument) rather than making every

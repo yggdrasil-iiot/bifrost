@@ -127,7 +127,28 @@ class NcmdOpcUaBridgeMainConfigTest {
         assertTrue(anchored.requireAnchoredActivation());
         assertTrue(anchored.requireSignedActivation(), "anchored presupposes authN");
         var garbage = NcmdOpcUaBridgeMain.resolve(Map.of("REQUIRE_SIGNED_ACTIVATION", "maybe")::get);
-        assertFalse(garbage.requireSignedActivation());
+        assertTrue(garbage.requireSignedActivation(), "an unrecognized value falls to the default, ON");
+        var off = NcmdOpcUaBridgeMain.resolve(Map.of("REQUIRE_SIGNED_ACTIVATION", "off")::get);
+        assertFalse(off.requireSignedActivation());
+    }
+
+    // The signing bars are on unless a deployment names them off; unset and blank both mean the default.
+    @Test void signingBarsAreOnByDefault() {
+        var unset = NcmdOpcUaBridgeMain.resolve(Map.<String, String>of()::get);
+        assertTrue(unset.requireSignedActivation());
+        assertTrue(unset.requireSignedCommand());
+        assertFalse(unset.requireAnchoredActivation(), "anchoring needs an anchor store and stays opt-in");
+        var blank = NcmdOpcUaBridgeMain.resolve(
+                Map.of("REQUIRE_SIGNED_ACTIVATION", " ", "REQUIRE_SIGNED_COMMAND", "")::get);
+        assertTrue(blank.requireSignedActivation());
+        assertTrue(blank.requireSignedCommand());
+        for (String v : new String[]{"false", "OFF", "0"}) {
+            var off = NcmdOpcUaBridgeMain.resolve(
+                    Map.of("REQUIRE_SIGNED_ACTIVATION", v, "REQUIRE_SIGNED_COMMAND", v)::get);
+            assertFalse(off.requireSignedActivation(), v);
+            assertFalse(off.requireSignedCommand(), v);
+        }
+        assertTrue(NcmdOpcUaBridgeMain.resolve(Map.of("REQUIRE_SIGNED_COMMAND", "maybe")::get).requireSignedCommand());
     }
 
     // Off by default so an edge upgraded under a ledger with unpublished entries keeps binding them, with a WARN.

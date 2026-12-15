@@ -38,9 +38,11 @@ each is stated in the README's *Honest scope & limitations* or in `docs/ENTERPRI
 - **The trust anchor is a plaintext registry file** (`authorized-keys.jsonl`). Key bootstrap and
   distribution are out of band. There is no PKI, OIDC or CRL.
 - **The activation policy is plaintext** and unsigned; its change control is out of band.
-- **The edge bars above signing are opt-in.** `REQUIRE_SIGNED_ACTIVATION` and
-  `REQUIRE_ANCHORED_ACTIVATION` both default to `false`. Heimdall does not fail closed on an
-  unsigned ledger unless you turn that on.
+- **Signed activation is on by default; anchoring stays opt-in.** `REQUIRE_SIGNED_ACTIVATION`
+  defaults to on (`false`/`off`/`0` turns it off), while `REQUIRE_ANCHORED_ACTIVATION` stays
+  `false` by default because it needs an anchor store. When `ACTIVATION_TARGET` is set, Heimdall
+  fails closed on an unsigned or broken ledger, or an unsigned publication, unless you turn
+  `REQUIRE_SIGNED_ACTIVATION` off.
 - **Anchor rollback resistance is topological, not cryptographic.** A `FileAnchorStore` is an
   on-box projection that a co-rollback can rewrite; the `GitAnchorStore` only helps if the anchor
   repository is genuinely off-box. The gate says so itself.

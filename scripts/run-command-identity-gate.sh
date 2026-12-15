@@ -22,12 +22,17 @@
 #                          signature refusals through it would have shadowed an unsigned command and
 #                          then applied it, reaching authorize() with a null subject that skips the
 #                          principal check. This is the assertion the first draft of the plan failed.
+#   C9 default           : with REQUIRE_SIGNED_COMMAND not set at all, the unsigned command is refused
+#                          command.unsigned -- the bar is on by default
 #
 # Run from the bifrost repo root (needs Docker Desktop + host ports 1883, 48400 free):
 #   timeout 900 bash scripts/run-command-identity-gate.sh
 #   # expect: [GATE] PASS run-command-identity-gate.sh ... exit 0
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# Heimdall's signing bars (REQUIRE_SIGNED_ACTIVATION, REQUIRE_SIGNED_COMMAND) are on by default. This gate
+# names both off so it does not depend on that default; a launch below that tests a bar sets it itself.
+export REQUIRE_SIGNED_ACTIVATION=off REQUIRE_SIGNED_COMMAND=off
 
 command -v cygpath >/dev/null 2>&1 || cygpath() { printf '%s\n' "${@: -1}"; }
 
@@ -125,10 +130,16 @@ grep -q "OPC-UA sim listening" "$SIM_LOG" || fail "the sim did not start"
 # $1 = tag, $2 = log, $3 = REQUIRE_SIGNED_COMMAND, $4 = ENFORCEMENT_LOG_ONLY
 # Each run gets its OWN log: C6 (replay), C7 (bar off) and C8 (log-only) are exactly where a shared
 # accumulating file would let an earlier line satisfy a later assertion.
+# $3 = unset starts the edge with REQUIRE_SIGNED_COMMAND removed from its environment (C9).
 start_edge() {
   : > "$2"
-  REQUIRE_SIGNED_COMMAND="$3" ENFORCEMENT_LOG_ONLY="$4" \
-    java "-Dheimdall.gate=$1" -jar "$H" >"$2" 2>&1 &
+  if [ "$3" = unset ]; then
+    env -u REQUIRE_SIGNED_COMMAND ENFORCEMENT_LOG_ONLY="$4" \
+      java "-Dheimdall.gate=$1" -jar "$H" >"$2" 2>&1 &
+  else
+    REQUIRE_SIGNED_COMMAND="$3" ENFORCEMENT_LOG_ONLY="$4" \
+      java "-Dheimdall.gate=$1" -jar "$H" >"$2" 2>&1 &
+  fi
   for _ in $(seq 1 45); do grep -q "\[BRIDGE\] ready" "$2" 2>/dev/null && return 0; sleep 2; done
   return 1
 }
@@ -216,6 +227,20 @@ if grep -q "LOG-ONLY would-deny cmd=$RPM val=$OK_VALUE reason=command.unsigned" 
   fail "C8 the unsigned refusal went through refuse() - it must return directly"
 fi
 echo "[GATE] C8 OK: the bar is not a verdict, so log-only does not invert it"
+stop_edge L8
+
+# ---------------------------------------------------------------------------
+echo "[GATE] ===== C9: REQUIRE_SIGNED_COMMAND not set - the bar is on by default ====="
+L9="$WORK/ci-edge-default.log"
+start_edge DEF "$L9" unset false || fail "the default edge did not reach ready"
+grep -q "REQUIRE_SIGNED_COMMAND on" "$L9" || fail "C9 the edge did not announce the bar with the variable unset"
+BEFORE="$(apply_count "$L9")"
+pub_unsigned "$OK_VALUE"
+wait_line "$L9" "reason=command.unsigned" 15 || fail "C9 the unsigned command was not refused with the variable unset"
+sleep 4
+[ "$(apply_count "$L9")" = "$BEFORE" ] || fail "C9 an unsigned command was APPLIED with the variable unset"
+echo "[GATE] C9 OK: unset means on - the unsigned command is refused command.unsigned"
+stop_edge DEF
 
 echo ""
 echo "[GATE] PASS run-command-identity-gate.sh"

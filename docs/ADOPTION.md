@@ -26,10 +26,10 @@ plant, which is what makes it the wedge. *Obtaining* the capture is a separate m
 risk-free: mirroring a port is a change to production network equipment and is scheduled like one.
 The tool is inert; the tap is not.
 
-**Heimdall enforces by default, and can be told not to.** In `NcmdOpcUaBridge`, command
-authorization is deny-by-default and always on; conformance and the activation checks are the
-opt-in bars (`REQUIRE_SIGNED_ACTIVATION`, `REQUIRE_ANCHORED_ACTIVATION`, both defaulting to
-`false`). `ENFORCEMENT_LOG_ONLY` (also `false` by default) inverts the risk for the duration of a
+**Heimdall enforces by default, and can be told not to.** In `NcmdOpcUaBridge`, command authorization is deny-by-default and always on, and
+`REQUIRE_SIGNED_ACTIVATION` is on by default (acting when `ACTIVATION_TARGET` is set;
+`false`/`off`/`0` turns it off); conformance and `REQUIRE_ANCHORED_ACTIVATION` (defaulting to
+`false`) are the opt-in bars. `ENFORCEMENT_LOG_ONLY` (also `false` by default) inverts the risk for the duration of a
 rollout: a command that ①authz or ②conformance would refuse is logged as `LOG-ONLY would-deny` and
 then **applied**. It exists for phase 4 below and for nothing else.
 
@@ -255,11 +255,12 @@ measured — decide the archival story before this runs for a year.
 
 **Know which operator issued the command.** `REQUIRE_SIGNED_COMMAND` makes the edge verify an
 Ed25519 envelope on every write command and match it against the principal the rule names, so
-"which operator issued this setpoint" has an answer. Opt-in and off by default, like the other bars
-above it, and reversible by a restart in the same way — but **unlike them it is not shadowed by
+"which operator issued this setpoint" has an answer. On by default (`false`/`off`/`0` turns it off)
+and reversible by a restart, like the other bars above it — but **unlike them it is not shadowed by
 log-only**, because it asks whether there is an identity to judge rather than rendering a verdict on
-one. Rolling it out means minting a key per writer into the registry's `identity/` anchor first;
-until every writer has one, turning the bar on refuses them all.
+one. Because the bar is on by default, an edge with no keys in `identity/` refuses every write
+command: mint a key per writer into the registry's `identity/` anchor before upgrading, or set
+`REQUIRE_SIGNED_COMMAND=off` for the rollout and remove it once every writer has one.
 
 **Two limits to plan around.** Reads are not covered — observation short-circuits before
 authorization. With `COMMAND_LEDGER_PATH` set, commands do get a chained intent/outcome record. The
@@ -305,8 +306,9 @@ a prerequisite for this phase rather than a nice-to-have.
 
 ### 5 — Raise the ladder
 
-`REQUIRE_SIGNED_ACTIVATION` first, then `REQUIRE_ANCHORED_ACTIVATION`. **One at a time, each
-reversible by a restart.** `REQUIRE_PUBLISHED_ACTIVATION` belongs on the same ladder. Turn it on once every active recipe on that edge has been published and activated again, because before that an edge with it on refuses the older entries. Upgrade every edge before the control plane writes the first activation that names a publication. A Heimdall older than the change that binds activations to publications cannot read a ledger line that has a `publication` object and fails at startup.
+`REQUIRE_SIGNED_ACTIVATION` is already on by default (if you set `REQUIRE_SIGNED_ACTIVATION=off`
+for an unsigned ledger, remove it once you sign); `REQUIRE_ANCHORED_ACTIVATION` comes next once you
+have an anchor store. **One at a time, each reversible by a restart.** `REQUIRE_PUBLISHED_ACTIVATION` belongs on the same ladder. Turn it on once every active recipe on that edge has been published and activated again, because before that an edge with it on refuses the older entries. Upgrade every edge before the control plane writes the first activation that names a publication. A Heimdall older than the change that binds activations to publications cannot read a ledger line that has a `publication` object and fails at startup.
 
 The measurements in [§11](ENTERPRISE.md#11-audit-query-at-scale) settle one question that would
 otherwise stall this phase: anchoring costs nothing on top of signing, and the expensive half of
