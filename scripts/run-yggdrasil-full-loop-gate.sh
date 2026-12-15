@@ -18,6 +18,8 @@
 #   L4 rogue     : NCMD Recipe/Secret -> [BRIDGE] DENY, never APPLY (deny-by-default).
 #   L5 d-i-d     : NCMD Recipe/Rpm=9999 -> [BRIDGE] DENY above-max, no new APPLY;
 #                  OBSERVE#3 still Rpm == 1500.0 (a denied command does NOT move the UNS).
+# The recipe here is published unsigned (the spine gate covers the signed path), so every feed names
+# --allow-unsigned-recipe and does not depend on Muninn's default.
 #
 # Run from anywhere (needs Docker Desktop running + host port 1883 free):
 #   bash scripts/run-yggdrasil-full-loop-gate.sh
@@ -93,9 +95,13 @@ fi
 [ -f "$SIM_JAR" ]      || fail "$SIM_JAR missing after build"
 [ -f "$HEIMDALL_JAR" ] || fail "$HEIMDALL_JAR missing after build"
 [ -f "$MIMIR_JAR" ]  || ( cd ../mimir  && mvn -q package )
-[ -f "$MUNINN_JAR" ] || ( cd ../muninn && mvn -q package )
 [ -f "$MIMIR_JAR" ]  || fail "$MIMIR_JAR missing after build"
+# A jar older than ../muninn's last commit is rebuilt: this gate names Muninn flags an older jar rejects (exit 2).
+if [ ! -f "$MUNINN_JAR" ] || [ "$(stat -c %Y "$MUNINN_JAR")" -lt "$(git -C ../muninn log -1 --format=%ct)" ]; then
+  ( cd ../muninn && mvn -q package )
+fi
 [ -f "$MUNINN_JAR" ] || fail "$MUNINN_JAR missing after build"
+echo "[GATE] muninn commit $(git -C ../muninn rev-parse --short HEAD)"
 
 kill_by_mainclass "bifrost-sim.jar" || true
 kill_by_mainclass "bifrost-heimdall.jar" || true
@@ -172,7 +178,7 @@ observe_and_feed() {
   wait_observer_ready "$WORK/observe-$tag.log" || fail "$tag: observer never printed '[OBSERVE] subscribed'"
   set +e
   java -jar "$MUNINN_JAR_WIN" feed "$REGISTRY_WIN" "$REF" "$VER" "$ENDPOINT" "$NS_URI" "$INSTANCE" \
-    "$MQTT" "$GROUP" "$EDGE" "$@" > "$WORK/feed-$tag.log" 2>&1
+    "$MQTT" "$GROUP" "$EDGE" --allow-unsigned-recipe "$@" > "$WORK/feed-$tag.log" 2>&1
   local code=$?
   set -e
   [ "$code" -eq 0 ] || fail "$tag: feed returned $code — expected 0"
