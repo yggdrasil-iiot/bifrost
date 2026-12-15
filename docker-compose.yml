@@ -5,9 +5,12 @@
 # ⚠️ HiveMQ CE 2026.x is secure-by-default: without a security extension it refuses ALL MQTT
 #    connections ("No security extension present, MQTT clients can not connect"). For local
 #    development we enable the bundled allow-all extension via HIVEMQ_ALLOW_ALL_CLIENTS=true.
+#
+# Both brokers are pinned to HiveMQ CE 2026.5 by digest, the same image forseti's live/stack-lock.json
+# records, so a gate run names the broker it ran against.
 services:
   hivemq-ce:
-    image: hivemq/hivemq-ce:latest
+    image: hivemq/hivemq-ce@sha256:bac6d4d1d815bffe4bc9a7fca8d06ea12b32d34f84ef2f1851ff4548560ee67b
     container_name: bifrost-hivemq-ce
     ports:
       - "1883:1883"     # MQTT — site A
@@ -16,7 +19,7 @@ services:
     restart: unless-stopped
 
   hivemq-ce-b:
-    image: hivemq/hivemq-ce:latest
+    image: hivemq/hivemq-ce@sha256:bac6d4d1d815bffe4bc9a7fca8d06ea12b32d34f84ef2f1851ff4548560ee67b
     container_name: bifrost-hivemq-ce-b
     ports:
       - "1884:1883"     # MQTT — site B (container listens on 1883, published to host 1884)
