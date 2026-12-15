@@ -248,7 +248,7 @@ start_edge() {  # $1 = log file; $2 = signed|anchored
   local anchored="off"
   [ "$2" = "anchored" ] && anchored="on"
   MQTT_URL="tcp://localhost:1" OPCUA_URL="opc.tcp://localhost:1" \
-  SPB_GROUP="Bifrost:Line1" SPB_EDGE="recipe-edge" HEALTH_PORT="9097" \
+  SPB_GROUP="Bifrost:Line1" SPB_EDGE="recipe-edge" HEALTH_PORT="${HEALTH_PORT:-9097}" \
   POLICY_PATH="$POLICY_WIN" REGISTRY_PATH="$reg_win" CONFORMANCE_PATH="$CONF_RECIPE_WIN" \
   ACTIVATION_PATH="$reg_win" ACTIVATION_TARGET="Line1" \
   REQUIRE_SIGNED_ACTIVATION="on" REQUIRE_ANCHORED_ACTIVATION="$anchored" \

@@ -20,7 +20,8 @@
 #   E6 two edges     : a second edge (mixer-edge, its own HEALTH_PORT) coexists on one broker.
 #                      Neither may lose its session to the other.
 #
-# Run from the bifrost repo root (needs Docker Desktop + host ports 1883, 9090, 9091, 48400 free):
+# Run from the bifrost repo root (needs Docker Desktop + host ports 1883, 48400 and the two health ports
+# below free; HEALTH_PORT / HEALTH_PORT_B move them off 9090 / 9091):
 #   timeout 900 bash scripts/run-edge-resilience-gate.sh
 #   # expect: [GATE] PASS run-edge-resilience-gate.sh ... exit 0
 set -euo pipefail
@@ -28,6 +29,10 @@ cd "$(dirname "$0")/.."
 # Heimdall's signing bars (REQUIRE_SIGNED_ACTIVATION, REQUIRE_SIGNED_COMMAND) are on by default. This gate
 # names both off so it does not depend on that default; a launch below that tests a bar sets it itself.
 export REQUIRE_SIGNED_ACTIVATION=off REQUIRE_SIGNED_COMMAND=off
+# Health ports: HEALTH_PORT (default 9090) for the first edge, HEALTH_PORT_B (default HEALTH_PORT + 1)
+# for the second. This gate needs a live /healthz, so 0 (endpoint off) also falls back to 9090.
+HP_A="${HEALTH_PORT:-9090}"; [ "$HP_A" = 0 ] && HP_A=9090
+HP_B="${HEALTH_PORT_B:-$((HP_A + 1))}"
 
 # cygpath exists only under Git Bash / Cygwin. Elsewhere a POSIX path is already what the JVM
 # wants, so shim it to identity (drop the -m, keep the last argument).
@@ -174,11 +179,11 @@ health_code() { curl -s -m 5 -o /dev/null -w "%{http_code}" "http://localhost:$1
 
 # ---------------------------------------------------------------------------
 echo "[GATE] ===== E0: the edge starts with NO OPC-UA server ====="
-start_edge COLD "$COLD_LOG" "$EDGE_A" 9090 \
+start_edge COLD "$COLD_LOG" "$EDGE_A" "$HP_A" \
   || fail "E0 the edge did not reach '[BRIDGE] ready' with the plant down — it still dies at startup"
 grep -q "OPC-UA not reachable at start" "$COLD_LOG" \
   || fail "E0 the edge did not report the plant as unreachable at start"
-[ "$(health_code 9090)" = "503" ] || fail "E0 /healthz should be 503 with no plant, got $(health_code 9090)"
+[ "$(health_code "$HP_A")" = "503" ] || fail "E0 /healthz should be 503 with no plant, got $(health_code "$HP_A")"
 echo "[GATE] E0 OK: ready without a plant, and honest about it on /healthz"
 kill_by_jvmarg "heimdall.gate=COLD"
 sleep 3
@@ -186,12 +191,12 @@ sleep 3
 # ---------------------------------------------------------------------------
 echo "[GATE] step 2: start the OPC-UA sim and edge A"
 start_sim || fail "the OPC-UA sim did not start"
-start_edge A "$A_LOG" "$EDGE_A" 9090 || fail "edge A did not reach '[BRIDGE] ready'"
+start_edge A "$A_LOG" "$EDGE_A" "$HP_A" || fail "edge A did not reach '[BRIDGE] ready'"
 
 pub "$RPM_NODE" 1500.0 Double "$EDGE_A"
 wait_line "$A_LOG" "\[BRIDGE\] APPLY cmd=$RPM_NODE ok=true" 10 || fail "the baseline command was not applied"
-for _ in $(seq 1 10); do [ "$(health_code 9090)" = "200" ] && break; sleep 2; done
-[ "$(health_code 9090)" = "200" ] || fail "E5 /healthz is not 200 with both legs up"
+for _ in $(seq 1 10); do [ "$(health_code "$HP_A")" = "200" ] && break; sleep 2; done
+[ "$(health_code "$HP_A")" = "200" ] || fail "E5 /healthz is not 200 with both legs up"
 echo "[GATE] baseline OK: command applied, /healthz 200"
 
 # ---------------------------------------------------------------------------
@@ -225,8 +230,8 @@ wait_line "$A_LOG" "\[BRIDGE\] UNREACHABLE cmd=$RPM_NODE" 15 || fail "E3 the edg
   || fail "E3 an outage produced a DENY line — unreachable was reported as a denial"
 if grep -q "conformance-error" "$A_LOG"; then fail "E3 an outage was reported as conformance-error"; fi
 wait_line "$WATCH_LOG" "plant-unreachable" 15 || fail "E3 the RESULT response detail did not say plant-unreachable"
-for _ in $(seq 1 10); do [ "$(health_code 9090)" = "503" ] && break; sleep 2; done
-[ "$(health_code 9090)" = "503" ] || fail "E5 /healthz is not 503 while the plant is unreachable"
+for _ in $(seq 1 10); do [ "$(health_code "$HP_A")" = "503" ] && break; sleep 2; done
+[ "$(health_code "$HP_A")" = "503" ] || fail "E5 /healthz is not 503 while the plant is unreachable"
 echo "[GATE] E3+E5 OK: UNREACHABLE, no DENY, response says plant-unreachable, /healthz 503"
 
 # ---------------------------------------------------------------------------
@@ -245,20 +250,20 @@ for _ in $(seq 1 20); do [ "$(count_in "OPC-UA session re-established" "$A_LOG")
 [ "$(count_in "OPC-UA session re-established" "$A_LOG")" -gt "$RECONN_BEFORE" ]   || fail "E4 the applier never rebuilt the session — recovery came from somewhere else, not from this code"
 for _ in $(seq 1 20); do [ "$(apply_count "$RPM_NODE" "$A_LOG")" -gt "$BEFORE" ] && break; sleep 2; done
 [ "$(apply_count "$RPM_NODE" "$A_LOG")" -gt "$BEFORE" ] || fail "E4 no NEW command applied after the sim returned"
-for _ in $(seq 1 10); do [ "$(health_code 9090)" = "200" ] && break; sleep 2; done
-[ "$(health_code 9090)" = "200" ] || fail "E5 /healthz did not return to 200 after recovery"
+for _ in $(seq 1 10); do [ "$(health_code "$HP_A")" = "200" ] && break; sleep 2; done
+[ "$(health_code "$HP_A")" = "200" ] || fail "E5 /healthz did not return to 200 after recovery"
 echo "[GATE] E4+E5 OK: session re-established with no restart, new command applied, /healthz 200"
 
 # ---------------------------------------------------------------------------
 echo "[GATE] ===== E6: two edges coexist on one broker ====="
 LOST_A_BEFORE="$(count_in "connection lost" "$A_LOG")"
-start_edge B "$B_LOG" "$EDGE_B" 9091 || fail "E6 edge B did not reach '[BRIDGE] ready'"
+start_edge B "$B_LOG" "$EDGE_B" "$HP_B" || fail "E6 edge B did not reach '[BRIDGE] ready'"
 sleep 15
 [ "$(count_in "connection lost" "$A_LOG")" = "$LOST_A_BEFORE" ] \
   || fail "E6 edge A lost its session after edge B started — the client id is shared"
 [ "$(count_in "connection lost" "$B_LOG")" = "0" ] \
   || fail "E6 edge B lost its session — the client id is shared"
-[ "$(health_code 9091)" != "000" ] || fail "E6 edge B is not serving /healthz — it did not stay up"
+[ "$(health_code "$HP_B")" != "000" ] || fail "E6 edge B is not serving /healthz — it did not stay up"
 echo "[GATE] E6 OK: both edges held their sessions for 15s"
 kill_by_jvmarg "heimdall.gate=B"
 sleep 2
