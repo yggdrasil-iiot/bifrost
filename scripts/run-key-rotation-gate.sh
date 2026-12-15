@@ -41,7 +41,7 @@
 # NOT stop the edge, it is diagnosed instead -- is pinned by EdgeIdentityExpiryTest and
 # NcmdOpcUaBridgeMainDefaultsTest with an injected Clock.
 #
-# Run from anywhere (K8 runs if Docker Desktop is up; ports 1883, 9096, 48400):
+# Run from anywhere (K8 runs if Docker Desktop is up; ports 1883, 48400 and HEALTH_PORT, default 9096):
 #   bash scripts/run-key-rotation-gate.sh
 #   # expect: [KR] GATE PASS (K1-K7 K9 K10 [+K8])  exit 0
 set -euo pipefail
@@ -262,7 +262,7 @@ start_edge() {  # $1 = log file; $2 = signed|anchored; $3.. = extra env assignme
   # No broker and no OPC-UA server needed: loadConformance() -- which runs the ledger-trust and authZ
   # checks and prints the bind line -- happens before the first network connect.
   env MQTT_URL="tcp://localhost:1" OPCUA_URL="opc.tcp://localhost:1" \
-      SPB_GROUP="Bifrost:Line1" SPB_EDGE="recipe-edge" HEALTH_PORT="9096" \
+      SPB_GROUP="Bifrost:Line1" SPB_EDGE="recipe-edge" HEALTH_PORT="${HEALTH_PORT:-9096}" \
       POLICY_PATH="$POLICY_WIN" REGISTRY_PATH="$reg_win" CONFORMANCE_PATH="$CONF_RECIPE_WIN" \
       ACTIVATION_PATH="$reg_win" ACTIVATION_TARGET="Line1" \
       REQUIRE_SIGNED_ACTIVATION="on" REQUIRE_ANCHORED_ACTIVATION="$anchored" \
@@ -476,7 +476,7 @@ else
   start_governed_edge() {  # $1 = log, $2 = identity dir (win path), $3 = tag
     : > "$1"
     env MQTT_URL="tcp://localhost:1883" OPCUA_URL="opc.tcp://localhost:48400" \
-        SPB_GROUP="Bifrost:Line1" SPB_EDGE="recipe-edge" HEALTH_PORT="9096" \
+        SPB_GROUP="Bifrost:Line1" SPB_EDGE="recipe-edge" HEALTH_PORT="${HEALTH_PORT:-9096}" \
         POLICY_PATH="$(cygpath -m "$(pwd)/heimdall/registry/policy.json")" \
         REGISTRY_PATH="$(cygpath -m "$(pwd)/heimdall/registry")" \
         CONFORMANCE_PATH="$(cygpath -m "$(pwd)/heimdall/registry/conformance/Line1-Mixer/1.0.0.json")" \

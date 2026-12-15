@@ -11,6 +11,10 @@ cd "$(dirname "$0")/.."
 # Heimdall's signing bars (REQUIRE_SIGNED_ACTIVATION, REQUIRE_SIGNED_COMMAND) are on by default. This gate
 # names both off so it does not depend on that default; a launch below that tests a bar sets it itself.
 export REQUIRE_SIGNED_ACTIVATION=off REQUIRE_SIGNED_COMMAND=off
+# Health ports: HEALTH_PORT (default 9090) for the first edge, HEALTH_PORT_B (default HEALTH_PORT + 1)
+# for the second. This gate needs a live /healthz, so 0 (endpoint off) also falls back to 9090.
+HP_A="${HEALTH_PORT:-9090}"; [ "$HP_A" = 0 ] && HP_A=9090
+HP_B="${HEALTH_PORT_B:-$((HP_A + 1))}"
 
 # cygpath exists only under Git Bash / Cygwin. Elsewhere a POSIX path is already what the JVM
 # wants, so shim it to identity (drop the -m, keep the last argument) rather than making every
@@ -159,9 +163,9 @@ RPM="ns=2;s=Recipe/Rpm"; SECRET="ns=2;s=Recipe/Secret"
 # ===========================================================================
 echo "[FED] ===== F3: per-site independent activation + enforcement ====="
 # start serially (busan ready before ulsan) so a startup race can't cross the two edges.
-start_heimdall "$BLOG_A" "tcp://localhost:1883" "opc.tcp://localhost:48400" "Bifrost:busan" "$WORK/rt-busan" 9090; BRIDGE_A_PID=$REPLY
+start_heimdall "$BLOG_A" "tcp://localhost:1883" "opc.tcp://localhost:48400" "Bifrost:busan" "$WORK/rt-busan" "$HP_A"; BRIDGE_A_PID=$REPLY
 wait_ready "$BLOG_A" || fail "busan Heimdall not ready"
-start_heimdall "$BLOG_B" "tcp://localhost:1884" "opc.tcp://localhost:48401" "Bifrost:ulsan" "$WORK/rt-ulsan" 9091; BRIDGE_B_PID=$REPLY
+start_heimdall "$BLOG_B" "tcp://localhost:1884" "opc.tcp://localhost:48401" "Bifrost:ulsan" "$WORK/rt-ulsan" "$HP_B"; BRIDGE_B_PID=$REPLY
 wait_ready "$BLOG_B" || fail "ulsan Heimdall not ready"
 grep -q "activation bound mix-recipe@1.0.0" "$BLOG_A" || fail "F3 busan did not bind mix-recipe@1.0.0"
 grep -q "activation bound mix-recipe@1.1.0" "$BLOG_B" || fail "F3 ulsan did not bind mix-recipe@1.1.0"
@@ -198,8 +202,8 @@ git -C "$WORK/rt-busan" pull -q --no-edit || fail "F2 busan git pull failed"
 grep -q "busan-rpm" "$WORK/rt-busan/policy.json" && fail "F2 pull did not remove busan-rpm from the clone" || true
 echo "[FED] F2: enterprise revoked busan Rpm; busan pulled the change"
 # restart busan Heimdall (Heimdall reads policy once at start — the change takes effect on RESTART).
-stop_heimdall "$BRIDGE_A_PID" 9090
-start_heimdall "$BLOG_A" "tcp://localhost:1883" "opc.tcp://localhost:48400" "Bifrost:busan" "$WORK/rt-busan" 9090; BRIDGE_A_PID=$REPLY
+stop_heimdall "$BRIDGE_A_PID" "$HP_A"
+start_heimdall "$BLOG_A" "tcp://localhost:1883" "opc.tcp://localhost:48400" "Bifrost:busan" "$WORK/rt-busan" "$HP_A"; BRIDGE_A_PID=$REPLY
 wait_ready "$BLOG_A" || fail "F2 busan Heimdall did not restart"
 # now the SAME Rpm command is DENIED (propagated revocation in force).
 pub "tcp://localhost:1883" "Bifrost:busan" "$RPM" 1500 Double

@@ -23,7 +23,8 @@
 #   X4 untrusted cert  : an edge with a DIFFERENT identity directory never applies, and the node is
 #                        unchanged.
 #
-# Run from the bifrost repo root (needs Docker Desktop + host ports 1883, 9090, 9091, 48400 free):
+# Run from the bifrost repo root (needs Docker Desktop + host ports 1883, 48400 and the two health ports
+# below free; HEALTH_PORT / HEALTH_PORT_B move them off 9090 / 9091):
 #   timeout 900 bash scripts/run-write-exclusivity-gate.sh
 #   # expect: [GATE] PASS run-write-exclusivity-gate.sh ... exit 0
 set -euo pipefail
@@ -31,6 +32,10 @@ cd "$(dirname "$0")/.."
 # Heimdall's signing bars (REQUIRE_SIGNED_ACTIVATION, REQUIRE_SIGNED_COMMAND) are on by default. This gate
 # names both off so it does not depend on that default; a launch below that tests a bar sets it itself.
 export REQUIRE_SIGNED_ACTIVATION=off REQUIRE_SIGNED_COMMAND=off
+# Health ports: HEALTH_PORT (default 9090) for the first edge, HEALTH_PORT_B (default HEALTH_PORT + 1)
+# for the second. This gate needs a live /healthz, so 0 (endpoint off) also falls back to 9090.
+HP_A="${HEALTH_PORT:-9090}"; [ "$HP_A" = 0 ] && HP_A=9090
+HP_B="${HEALTH_PORT_B:-$((HP_A + 1))}"
 
 command -v cygpath >/dev/null 2>&1 || cygpath() { printf '%s\n' "${@: -1}"; }
 
@@ -195,7 +200,7 @@ echo "[GATE] X5 OK: without SIM_REQUIRE_IDENTITY the same write succeeds"
 
 # ---------------------------------------------------------------------------
 echo "[GATE] ===== X6: an edge with an identity refuses to run degraded ====="
-start_edge X6 "$EDGE_OPEN_LOG" "$(cygpath -m "$(pwd)/$PKI_GOOD")" 9090 \
+start_edge X6 "$EDGE_OPEN_LOG" "$(cygpath -m "$(pwd)/$PKI_GOOD")" "$HP_A" \
   || fail "X6 the edge did not reach ready (it must start, then refuse the plant)"
 BEFORE="$(apply_count "$RPM_NODE" "$EDGE_OPEN_LOG")"
 pub "$RPM_NODE" "$GOOD_VALUE"
@@ -213,7 +218,7 @@ echo "[GATE] ===== X1: the governed edge writes ====="
 start_sim_secured || fail "the secured sim did not start"
 grep -q "\[SIM\] secured endpoint Basic256Sha256/SignAndEncrypt" "$SIM_SEC_LOG" \
   || fail "X1 the sim did not announce a secured endpoint - a failed bind is only a WARN, so it would otherwise look listening"
-start_edge X1 "$EDGE_GOV_LOG" "$(cygpath -m "$(pwd)/$PKI_GOOD")" 9090 || fail "X1 the governed edge did not reach ready"
+start_edge X1 "$EDGE_GOV_LOG" "$(cygpath -m "$(pwd)/$PKI_GOOD")" "$HP_A" || fail "X1 the governed edge did not reach ready"
 grep -q "\[BRIDGE\] OPC-UA identity $GOOD_THUMB" "$EDGE_GOV_LOG" \
   || fail "X1 the edge did not announce the governed thumbprint"
 
@@ -251,7 +256,7 @@ echo "[GATE] X2+X3 OK: read Good, write Bad_UserAccessDenied, value unchanged"
 echo "[GATE] ===== X4: an untrusted certificate never writes ====="
 kill_by_jvmarg "heimdall.gate=X1"
 sleep 3
-start_edge X4 "$EDGE_BAD_LOG" "$(cygpath -m "$(pwd)/$PKI_BAD")" 9091 \
+start_edge X4 "$EDGE_BAD_LOG" "$(cygpath -m "$(pwd)/$PKI_BAD")" "$HP_B" \
   || fail "X4 the untrusted edge did not reach ready (it must start, then be refused by the server)"
 # THE assertion for the identity validator. Without it, X4 proves only what X2 already proves —
 # that the write filter denies the write — because the filter stops this edge even when the server
