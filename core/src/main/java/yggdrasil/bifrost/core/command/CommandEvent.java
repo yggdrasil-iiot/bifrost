@@ -14,8 +14,8 @@ import com.fasterxml.jackson.annotation.JsonInclude;
  * live; this records who asked for what and what happened. Forcing one record to carry both is how
  * a ledger stops being readable.
  *
- * <p><b>{@code subject} is null unless {@code REQUIRE_SIGNED_COMMAND} is on</b>, and that bar is off
- * by default. In a default deployment this is a record of what was decided, not of who asked.
+ * <p><b>{@code subject} is null unless {@code REQUIRE_SIGNED_COMMAND} is on</b>. The bar is on by
+ * default; an edge that names it off keeps a record of what was decided, not of who asked.
  * {@code cmdId} and {@code value} are nullable for the same class of reason: both come off the
  * payload, and neither is required when the bar is off.
  */

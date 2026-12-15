@@ -188,7 +188,7 @@ The MES has no privileged position here, and that is the part that surprises peo
   range is refused at the edge even if the MES was entirely certain it was correct.
 
 **Three limits on that, all real.** The requester's identity is verified only with
-`REQUIRE_SIGNED_COMMAND` on, and that bar is **off by default**. Reads bypass it entirely. And
+`REQUIRE_SIGNED_COMMAND` on, and that bar is **on by default** (`false`/`off`/`0` turns it off). Reads bypass it entirely. And
 replay is refused from a bounded in-memory window that a bridge restart empties — durable freshness
 needs a timestamp and a clock the site trusts, and OT sites frequently have neither.
 

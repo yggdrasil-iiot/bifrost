@@ -51,8 +51,14 @@ class RequireAnchoredActivationTest {
         assertTrue(ex.getMessage().contains("reason=identity.anchor."), ex.getMessage());
     }
 
-    @Test void resolve_default_off_is_neither_anchored_nor_signed() {
+    @Test void resolve_default_is_signed_but_not_anchored() {
         var cfg = NcmdOpcUaBridgeMain.resolve(key -> null);
+        assertFalse(cfg.requireAnchoredActivation());
+        assertTrue(cfg.requireSignedActivation());
+    }
+
+    @Test void resolve_both_off_is_neither_anchored_nor_signed() {
+        var cfg = NcmdOpcUaBridgeMain.resolve(Map.of("REQUIRE_SIGNED_ACTIVATION","off")::get);
         assertFalse(cfg.requireAnchoredActivation());
         assertFalse(cfg.requireSignedActivation());
     }

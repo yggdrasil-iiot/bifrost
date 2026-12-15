@@ -41,7 +41,8 @@ import yggdrasil.bifrost.core.schema.UdtDefinition;
  *   HEIMDALL_SERVER_TRUST_DIR (unset) (trusted OPC-UA server certificates, PKI layout; required with
  *                                      an identity, refused without one)
  *
- *   REQUIRE_SIGNED_COMMAND false     (every NCMD must carry a verified sub/sig; not shadowed by log-only)
+ *   REQUIRE_SIGNED_COMMAND true      (every NCMD write must carry a verified sub/sig; not shadowed by log-only)
+ *   REQUIRE_SIGNED_ACTIVATION true   (a governed activation binds only from a signed ledger)
  *   HEIMDALL_REPLAY_WINDOW 1024      (recently-seen command ids kept for replay refusal)
  *
  *   COMMAND_LEDGER_PATH    (unset)   (root of the chained command record; unset = no record)
@@ -56,7 +57,7 @@ public final class NcmdOpcUaBridgeMain {
 
     /**
      * Resolved runtime configuration — a testable seam around the env lookups below.
-     * {@code requireSignedActivation} (env {@code REQUIRE_SIGNED_ACTIVATION}, default OFF) selects the
+     * {@code requireSignedActivation} (env {@code REQUIRE_SIGNED_ACTIVATION}, default ON) selects the
      * edge's ledger-trust check: off → T4 structural chain (verifyChain); on → full
      * {@link yggdrasil.bifrost.core.identity.SignedLedgerVerifier} (structural + dual-sig + signed head).
      * {@code requireAnchoredActivation} (env {@code REQUIRE_ANCHORED_ACTIVATION}, default OFF) raises the bar
@@ -75,21 +76,29 @@ public final class NcmdOpcUaBridgeMain {
                   boolean requirePublishedActivation, String serverTrustDir, String applicationUriOverride) {}
 
     /**
-     * Tri-state flag parse shared by every boolean env toggle. {@code true/on/1} and {@code false/off/0}
-     * are recognized; anything else falls to OFF with a loud WARN, because a mis-set security toggle
-     * that silently changes enforcement is worse than either setting.
-     *
-     * <p>OFF is the safe fall for all three flags as it happens, but for opposite reasons — for the
-     * {@code REQUIRE_*} bars OFF is the weaker setting and the WARN is the whole protection, whereas
-     * for {@code ENFORCEMENT_LOG_ONLY} OFF is full enforcement.
+     * Whether the two signing bars, {@code REQUIRE_SIGNED_ACTIVATION} and {@code REQUIRE_SIGNED_COMMAND},
+     * are on when unset: they are. A deployment that runs without signing says so with {@code off}.
      */
-    private static boolean flag(Function<String, String> getenv, String key, String offNote) {
-        String v = env(getenv, key, "false").strip();
+    static final boolean REQUIRE_SIGNED_BY_DEFAULT = true;
+
+    /**
+     * Tri-state flag parse shared by every boolean env toggle. {@code true/on/1} and {@code false/off/0}
+     * are recognized; unset or blank is the flag's default; anything else falls to that default with a
+     * loud WARN, because a mis-set security toggle that silently changes enforcement is worse than either
+     * setting.
+     *
+     * <p>The default is the safe fall for every flag: ON for the signing bars, OFF for
+     * {@code ENFORCEMENT_LOG_ONLY} (full enforcement), and OFF for the remaining {@code REQUIRE_*} bars,
+     * where OFF is the weaker setting and the WARN is the whole protection.
+     */
+    private static boolean flag(Function<String, String> getenv, String key, boolean dflt, String offNote) {
+        String v = env(getenv, key, "").strip();
+        if (v.isEmpty()) return dflt;
         if ("true".equalsIgnoreCase(v) || "on".equalsIgnoreCase(v) || "1".equals(v)) return true;
-        boolean off = "false".equalsIgnoreCase(v) || "off".equalsIgnoreCase(v) || "0".equals(v) || v.isEmpty();
-        if (!off) System.err.println("[BRIDGE] WARN: " + key + "='" + v + "' not recognized - treating as OFF"
-                + offNote + ". Use true/on/1 or false/off/0.");
-        return false;
+        if ("false".equalsIgnoreCase(v) || "off".equalsIgnoreCase(v) || "0".equals(v)) return false;
+        System.err.println("[BRIDGE] WARN: " + key + "='" + v + "' not recognized - treating as "
+                + (dflt ? "ON" : "OFF" + offNote) + " (the default). Use true/on/1 or false/off/0.");
+        return dflt;
     }
 
     static Config resolve(Function<String, String> getenv) {
@@ -104,14 +113,14 @@ public final class NcmdOpcUaBridgeMain {
         String activationPath = env(getenv, "ACTIVATION_PATH", null);
         String activationTarget = env(getenv, "ACTIVATION_TARGET", null);
         // NB: Boolean.parseBoolean("on") is FALSE — accept on/1/true so the gate's =on and =true both work.
-        boolean requireSigned = flag(getenv, "REQUIRE_SIGNED_ACTIVATION", " (structural-only)");
-        boolean requireAnchored = flag(getenv, "REQUIRE_ANCHORED_ACTIVATION", "");
+        boolean requireSigned = flag(getenv, "REQUIRE_SIGNED_ACTIVATION", REQUIRE_SIGNED_BY_DEFAULT, " (structural-only)");
+        boolean requireAnchored = flag(getenv, "REQUIRE_ANCHORED_ACTIVATION", false, "");
         boolean requireSignedEffective = requireSigned || requireAnchored;   // anchored presupposes authN
         // Deliberately NOT warned about: log-only together with a REQUIRE_*_ACTIVATION bar. The two are
         // orthogonal -- the bars decide which ledger the edge will trust before it binds, log-only decides
         // whether commands are refused -- so raising the ladder while still in log-only is an ordinary
         // rollout state. The startup line below already says in plain words that nothing is being blocked.
-        boolean logOnly = flag(getenv, "ENFORCEMENT_LOG_ONLY", "");
+        boolean logOnly = flag(getenv, "ENFORCEMENT_LOG_ONLY", false, "");
         String anchorStore = env(getenv, "ANCHOR_STORE", "file");
         String anchorDir = env(getenv, "ANCHOR_DIR", null);
         int healthPort = intEnv(getenv, "HEALTH_PORT", 9090);
@@ -119,11 +128,11 @@ public final class NcmdOpcUaBridgeMain {
         int certWarnDays = intEnv(getenv, "HEIMDALL_CERT_WARN_DAYS", 30);
         String identityDir = env(getenv, "HEIMDALL_IDENTITY_DIR", null);
         String serverTrustDir = env(getenv, "HEIMDALL_SERVER_TRUST_DIR", null);
-        boolean requireSignedCommand = flag(getenv, "REQUIRE_SIGNED_COMMAND", "");
+        boolean requireSignedCommand = flag(getenv, "REQUIRE_SIGNED_COMMAND", REQUIRE_SIGNED_BY_DEFAULT, "");
         int replayWindow = intEnv(getenv, "HEIMDALL_REPLAY_WINDOW", 1024);
         String commandLedgerPath = env(getenv, "COMMAND_LEDGER_PATH", null);
-        boolean requireCommandLedger = flag(getenv, "REQUIRE_COMMAND_LEDGER", "");
-        boolean requirePublished = flag(getenv, "REQUIRE_PUBLISHED_ACTIVATION", "");
+        boolean requireCommandLedger = flag(getenv, "REQUIRE_COMMAND_LEDGER", false, "");
+        boolean requirePublished = flag(getenv, "REQUIRE_PUBLISHED_ACTIVATION", false, "");
         String applicationUriOverride = env(getenv, "HEIMDALL_APPLICATION_URI", null);
         return new Config(broker, opcua, group, edge, policyPath, registryPath, conformancePath, activationPath,
                 activationTarget, requireSignedEffective, requireAnchored, anchorStore, anchorDir, logOnly,

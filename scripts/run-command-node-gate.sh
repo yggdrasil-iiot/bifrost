@@ -30,6 +30,9 @@
 #   # expect: [GATE] PASS run-command-node-gate.sh ... exit 0
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# Heimdall's signing bars (REQUIRE_SIGNED_ACTIVATION, REQUIRE_SIGNED_COMMAND) are on by default. This gate
+# names both off so it does not depend on that default; a launch below that tests a bar sets it itself.
+export REQUIRE_SIGNED_ACTIVATION=off REQUIRE_SIGNED_COMMAND=off
 
 command -v cygpath >/dev/null 2>&1 || cygpath() { printf '%s\n' "${@: -1}"; }
 
