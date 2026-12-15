@@ -1,5 +1,6 @@
 package yggdrasil.bifrost.heimdall;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.function.Function;
 
@@ -31,6 +32,7 @@ import yggdrasil.bifrost.core.schema.UdtDefinition;
  *   SPB_GROUP    Bifrost:Line1
  *   SPB_EDGE     recipe-edge
  *   POLICY_PATH  registry/policy.json
+ *   REQUIRE_MATCHING_RULE false  (on: refuse to start when the policy has no rule for SPB_GROUP/SPB_EDGE)
  *
  *   ENFORCEMENT_LOG_ONLY  false      (rollout mode: log what would be denied, apply it anyway)
  *
@@ -139,6 +141,76 @@ public final class NcmdOpcUaBridgeMain {
                 healthPort, applyThreads, identityDir, requireSignedCommand, replayWindow,
                 commandLedgerPath, requireCommandLedger, certWarnDays, requirePublished, serverTrustDir,
                 applicationUriOverride);
+    }
+
+    /**
+     * {@code REQUIRE_MATCHING_RULE} (default OFF): a deployment that exists to write turns it on, and the edge then
+     * refuses to start when its policy has no rule for its own group and edge. Off, a policy with no such rule is
+     * the intended deny-all deployment and starts as before.
+     */
+    static boolean requireMatchingRule(Function<String, String> getenv) {
+        return flag(getenv, "REQUIRE_MATCHING_RULE", false, "");
+    }
+
+    /**
+     * The start configuration in one line, before the ledger, policy or device is touched: group, command edge,
+     * policy path, the signing bars, log-only, and whether the command ledger directory is set and present.
+     * Paths only, never key material.
+     */
+    static String startupLine(Config config, boolean requireMatchingRule) {
+        String ledger;
+        if (config.commandLedgerPath() == null || config.commandLedgerPath().isBlank()) ledger = "unset";
+        else ledger = (Files.isDirectory(Path.of(config.commandLedgerPath())) ? "present " : "to-create ")
+                + config.commandLedgerPath();
+        return "[BRIDGE] start group=" + config.group() + " edge=" + config.edge()
+                + " policy=" + config.policyPath() + " registry=" + config.registryPath()
+                + " requireSignedCommand=" + config.requireSignedCommand()
+                + " requireSignedActivation=" + config.requireSignedActivation()
+                + " logOnly=" + config.enforcementLogOnly()
+                + " requireMatchingRule=" + requireMatchingRule
+                + " commandLedger=" + ledger
+                + (config.requireCommandLedger() ? " (required)" : "");
+    }
+
+    /**
+     * Read the command policy or stop with a coded reason: {@code policy.unreadable} for a missing or unreadable
+     * file, {@code policy.invalid} for one that does not parse or has no rules array or default.
+     */
+    static CommandPolicy loadPolicy(String policyPath) {
+        Path p = Path.of(policyPath);
+        if (!Files.isRegularFile(p) || !Files.isReadable(p)) {
+            throw new IllegalStateException("policy.unreadable: " + policyPath);
+        }
+        CommandPolicy policy;
+        try {
+            policy = AclMapperFactory.create().readValue(p.toFile(), CommandPolicy.class);
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException("policy.invalid: " + policyPath + ": " + e.getMessage(), e);
+        }
+        if (policy == null || policy.rules() == null || policy.defaultEffect() == null) {
+            throw new IllegalStateException("policy.invalid: " + policyPath + " has no rules array or no default");
+        }
+        return policy;
+    }
+
+    /** Rules whose target can match this edge: the same field rules {@code CommandAuthorizer} applies. */
+    static long rulesForEdge(CommandPolicy policy, String group, String edge) {
+        return policy.rules().stream()
+                .filter(r -> r.target() != null && fieldMatches(r.target().group(), group)
+                        && fieldMatches(r.target().edge(), edge))
+                .count();
+    }
+
+    private static boolean fieldMatches(String rule, String actual) {
+        return rule == null || "*".equals(rule) || rule.equals(actual);
+    }
+
+    /** With {@code REQUIRE_MATCHING_RULE} on, a policy that grants nothing on this edge stops the start. */
+    static void assertRuleForEdge(CommandPolicy policy, Config config, boolean requireMatchingRule) {
+        if (requireMatchingRule && rulesForEdge(policy, config.group(), config.edge()) == 0) {
+            throw new IllegalStateException("policy.no-rule-for-edge: " + config.policyPath() + " has no rule for "
+                    + config.group() + "/" + config.edge() + " and REQUIRE_MATCHING_RULE is on");
+        }
     }
 
     /** Heimdall's default Sparkplug edge id: its own command edge, next to Muninn's data edge. */
@@ -529,12 +601,15 @@ public final class NcmdOpcUaBridgeMain {
 
     public static void main(String[] args) throws Exception {
         Config config = resolve(System::getenv);
+        boolean requireMatchingRule = requireMatchingRule(System::getenv);
+        System.out.println(startupLine(config, requireMatchingRule));
         Path commandLedgerDir = requireCommandLedgerPath(config);
 
-        ObjectMapper mapper = AclMapperFactory.create();
-        CommandPolicy policy = mapper.readValue(Path.of(config.policyPath()).toFile(), CommandPolicy.class);
+        CommandPolicy policy = loadPolicy(config.policyPath());
         System.out.println("[BRIDGE] policy loaded " + config.policyPath() + " (rules=" + policy.rules().size()
-                + ", default=" + policy.defaultEffect() + ")");
+                + ", default=" + policy.defaultEffect() + ", rules for this edge="
+                + rulesForEdge(policy, config.group(), config.edge()) + ")");
+        assertRuleForEdge(policy, config, requireMatchingRule);
         // Same rule as the activation-trust audit line: a toggle that changes enforcement must be
         // readable from the log. This is the most consequential one in the system, so it prints in
         // both states rather than only when it is on.

@@ -242,6 +242,43 @@ invisible machine is transient, an untrustworthy model is not. The container in
 **Narrow the scope to one edge.** `SPB_GROUP` and `SPB_EDGE` are per-edge, so the first deployment
 covers one line or one cell and the blast radius is that one.
 
+**Match the policy to the edge.** Example `heimdall/registry/policy.json` grants `recipe-writer`
+`ns=2;s=Recipe/Rpm` and `ns=2;s=Recipe/Temp` (`Double`) and trigger `ns=2;s=Recipe/ApplyRecipe`
+on `Bifrost:Line1` / `recipe-edge`; older gates keep using it unchanged. Default `SPB_EDGE` is
+`recipe-edge-cmd` (Hermod's default); with no rule in `policy.json`, defaults refuse commands with
+`no-matching-rule`. Set `POLICY_PATH` to `heimdall/registry/policy.command.json` to grant those
+three to `recipe-writer` on `Bifrost:Line1` / `recipe-edge-cmd` only (no wildcard group, edge, or
+principal). `REQUIRE_MATCHING_RULE=on` (default off) stops at start with `policy.no-rule-for-edge`
+when no rule matches `SPB_GROUP` and `SPB_EDGE`; leave it off so a deny-all edge still starts.
+
+```text
+SPB_GROUP=Bifrost:Line1
+SPB_EDGE=recipe-edge-cmd
+POLICY_PATH=registry/policy.command.json
+REQUIRE_MATCHING_RULE=on
+COMMAND_LEDGER_PATH=/var/lib/heimdall/ledger
+```
+
+At start, before touching ledger, policy, or device, Heimdall prints `[BRIDGE] start ...`: group,
+edge, policy and registry paths, `requireSignedCommand`, `requireSignedActivation`, `logOnly`,
+`requireMatchingRule`, and `COMMAND_LEDGER_PATH` (unset, present, or still to be created). Paths
+only, never key material. The policy-loaded line logs how many rules match. Before any broker or
+device connection, start stops: `command.node` (ledger unset; existing check), `policy.unreadable`
+(missing or unreadable), or `policy.invalid` (does not parse, or no `rules` array or `default`).
+
+`gates policy-eval` checks a command's verdict before any edge runs. It reads files only, publishes
+nothing, and uses the edge's authorizer and policy parser. `--registry` requires a principal key
+in `identity/authorized-keys.jsonl` or answers `principal-not-registered`. JSON has `decision`,
+`reason`, `matchedRuleId`, checked inputs, and `notChecked` (bound activation, conformance range,
+device state, envelope signature). Exits `0` allowed, `1` refused, `2` usage or configuration error.
+`gates policy` lints file form; `gates command` verifies, approves, and publishes command envelopes.
+
+```text
+gates policy-eval --policy registry/policy.command.json --registry registry
+  --group Bifrost:Line1 --edge recipe-edge-cmd --principal recipe-writer
+  --command "ns=2;s=Recipe/Rpm" --type Double --value 1500
+```
+
 **Record what the edge did.** `COMMAND_LEDGER_PATH` makes the edge write a chained record of every
 command: an intent entry before the applier touches the plant, an outcome entry after. With
 `REQUIRE_COMMAND_LEDGER` on, a command whose intent cannot be written is refused before the applier

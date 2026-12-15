@@ -4,7 +4,7 @@ import java.util.Arrays;
 
 /**
  * Single dispatcher entrypoint for the Bifrost CI gate CLIs.
- * Usage: gates &lt;schema|spec|template|adapt-template|policy|provenance|activate|active|activation-log|activation|identity|federation|acl-project|command-log|model-reconcile|conduit-project&gt; &lt;args...&gt;
+ * Usage: gates &lt;schema|spec|template|adapt-template|policy|policy-eval|provenance|activate|active|activation-log|activation|identity|federation|acl-project|command-log|model-reconcile|conduit-project&gt; &lt;args...&gt;
  */
 public final class GatesCli {
 
@@ -12,7 +12,7 @@ public final class GatesCli {
 
     public static int run(String[] args) {
         if (args.length == 0) {
-            System.err.println("Usage: gates <mapping|command|schema|spec|template|adapt-template|policy|provenance|activate|active|activation-log|activation|identity|federation|acl-project|command-log|model-reconcile|conduit-project> <args...>");
+            System.err.println("Usage: gates <mapping|command|schema|spec|template|adapt-template|policy|policy-eval|provenance|activate|active|activation-log|activation|identity|federation|acl-project|command-log|model-reconcile|conduit-project> <args...>");
             return 2;
         }
         String sub = args[0];
@@ -32,6 +32,8 @@ public final class GatesCli {
                 return AdaptTemplate.run(rest);
             case "policy":
                 return PolicyGate.run(rest);
+            case "policy-eval":
+                return PolicyEvalGate.run(rest);
             case "provenance":
                 return ProvenancePublish.run(rest);
             case "activate":
