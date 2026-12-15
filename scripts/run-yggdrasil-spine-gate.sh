@@ -19,6 +19,9 @@
 #   (b)    : an out-of-range master spec (Rpm=9999) is REJECTED by conformance (exit 1).
 #   (c)    : a tampered published master-spec is REJECTED by provenance ③ verify (content-hash).
 #   (d)    : a non-conformant NDATA sample (--inject-bogus Secret) is DROPPED by egress-validate.
+#   (f)    : the recipe is published SIGNED by alice (key, trust anchor and policy made under build/gate,
+#            nothing signed is committed) and Muninn feeds it under --require-attestation, logging
+#            "attested by alice": what Bifrost signs, a verifier outside Bifrost accepts.
 #
 # Run from anywhere (needs Docker Desktop running + host port 1883 free):
 #   bash scripts/run-yggdrasil-spine-gate.sh
@@ -94,10 +97,12 @@ if [ ! -f "$MIMIR_JAR" ]; then
 fi
 [ -f "$MIMIR_JAR" ] || fail "$MIMIR_JAR missing after build"
 
-if [ ! -f "$MUNINN_JAR" ]; then
+# A jar older than ../muninn's last commit is rebuilt: this gate names Muninn flags an older jar rejects (exit 2).
+if [ ! -f "$MUNINN_JAR" ] || [ "$(stat -c %Y "$MUNINN_JAR")" -lt "$(git -C ../muninn log -1 --format=%ct)" ]; then
   ( cd ../muninn && mvn -q package )
 fi
 [ -f "$MUNINN_JAR" ] || fail "$MUNINN_JAR missing after build"
+echo "[GATE] muninn commit $(git -C ../muninn rev-parse --short HEAD)"
 
 # Mop up orphans + any foreign broker holding host :1883 BEFORE starting anything new.
 kill_by_mainclass "bifrost-sim.jar" || true
@@ -195,13 +200,26 @@ git -C "$SRCREPO_WIN" config user.name gate
 git -C "$SRCREPO_WIN" add "$REF-$VER.json"
 git -C "$SRCREPO_WIN" commit -qm seed
 
+# (f): alice publishes signed. Her key stays under build/gate; the registry trusts it and grants her `publish`.
+mkdir -p "$WORK/keys" "$WORK/registry/identity"
+KEYS_WIN="$(cygpath -m "$(pwd)/$WORK/keys")"
+java -jar "$GATES_JAR_WIN" identity keygen alice --out "$KEYS_WIN" 2>/dev/null | head -1 \
+  > "$WORK/registry/identity/authorized-keys.jsonl"
+grep -q '"alice"' "$WORK/registry/identity/authorized-keys.jsonl" || fail "(f) alice not registered"
+cat > "$WORK/registry/identity/activation-policy.json" <<JSON
+{"version":"1","default":"deny","rules":[
+ {"id":"publish-recipe","principal":"alice","action":"publish","target":"recipe-publication","kind":"recipe-setpoints","ref":"$REF"}]}
+JSON
+
 set +e
-java -jar "$GATES_JAR_WIN" provenance publish "$REGISTRY_WIN" "$SRCREPO_WIN" "$REF-$VER.json" "$REF" "$VER"
+java -jar "$GATES_JAR_WIN" provenance publish "$REGISTRY_WIN" "$SRCREPO_WIN" "$REF-$VER.json" "$REF" "$VER" \
+  --by alice --by-key "$KEYS_WIN/alice.key"
 code=$?
 set -e
 [ "$code" -eq 0 ] || fail "provenance publish returned $code — expected 0"
 RECIPE="$WORK/registry/recipe/$REF/$VER/recipe-setpoints.yaml"
 [ -f "$RECIPE" ] || fail "provenance publish did not write $RECIPE"
+[ -f "$WORK/registry/recipe/$REF/$VER/manifest.dsse.json" ] || fail "(f) signed publish wrote no manifest.dsse.json"
 echo "[GATE] provenance ③ minted recipe/$REF/$VER/recipe-setpoints.yaml"
 
 # ---------------------------------------------------------------------------
@@ -222,7 +240,7 @@ wait_observer_ready "$WORK/observe.log" || fail "happy: observer never printed '
 
 set +e
 java -jar "$MUNINN_JAR_WIN" feed "$REGISTRY_WIN" "$REF" "$VER" "$ENDPOINT" "$NS_URI" "$INSTANCE" \
-  "$MQTT" "$GROUP" "$EDGE" > "$WORK/feed-happy.log" 2>&1
+  "$MQTT" "$GROUP" "$EDGE" --require-attestation > "$WORK/feed-happy.log" 2>&1
 code=$?
 set -e
 [ "$code" -eq 0 ] || fail "feed (happy) returned $code — expected 0"
@@ -244,6 +262,9 @@ done
 ! grep -q '\[MUNINN\] drop' "$WORK/feed-happy.log" \
   || fail "happy: a member was DROPPED on the conformant path (vocabulary drift?)"
 echo "[GATE] HAPPY OK: Rpm/Temp/Running/Secret reached NDATA, 0 drops"
+grep -q "$REF@$VER attested by alice" "$WORK/feed-happy.log" \
+  || fail "(f) Muninn did not log the recipe as attested by alice under --require-attestation"
+echo "[GATE] (f) OK: signed recipe accepted by Muninn under --require-attestation (attested by alice)"
 
 # ---------------------------------------------------------------------------
 echo "[GATE] ===== (a) schema compat-break REJECT (Running omitted -> member.removed) ====="
@@ -312,7 +333,7 @@ wait_observer_ready "$WORK/observe-drop.log" || fail "drop: observer never print
 
 set +e
 java -jar "$MUNINN_JAR_WIN" feed "$REGISTRY_WIN" "$REF" "$VER" "$ENDPOINT" "$NS_URI" "$INSTANCE" \
-  "$MQTT" "$GROUP" "$EDGE" --inject-bogus Secret > "$WORK/feed-drop.log" 2>&1
+  "$MQTT" "$GROUP" "$EDGE" --require-attestation --inject-bogus Secret > "$WORK/feed-drop.log" 2>&1
 code=$?
 set -e
 [ "$code" -eq 0 ] || fail "feed (drop) returned $code — expected 0"
