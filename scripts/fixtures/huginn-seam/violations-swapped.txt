@@ -1,0 +1,3 @@
+# Declared edge 10.10.10.30 (swapped), Line1-Mixer=10.10.10.10. The finding follows the declaration.
+MEDIUM 10.10.10.20:49152 10.10.10.10:102 S7COMM READ db1.dbx0.0
+HIGH 10.10.10.20:49152 10.10.10.10:102 S7COMM WRITE db1.dbx0.0

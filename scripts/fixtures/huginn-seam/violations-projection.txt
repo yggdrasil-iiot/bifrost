@@ -1,0 +1,5 @@
+# Declared edge 10.10.10.20, Line1-Mixer=10.10.10.10. Only the undeclared sender is reported;
+# its Setup Communication is UNDECIDABLE and therefore counted, never listed.
+HIGH 10.10.10.30:49153 10.10.10.10:102 S7COMM WRITE db1.dbx4.0
+HIGH 10.10.10.30:49153 10.10.10.10:102 S7COMM WRITE m10.0
+MEDIUM 10.10.10.30:49153 10.10.10.10:102 S7COMM READ db1.dbx0.0

@@ -1,0 +1,8 @@
+# Expected Huginn coverage for huginn-seam-s7.pcap (scripts/make-huginn-seam-capture.py).
+# Derived from the generator, not from a Huginn run: 2 conversations x (3 handshake + 2 COTP
+# connect + 2 per S7 Job) = 11 + 13 packets; one Setup Communication Job per conversation is the
+# only function Huginn leaves UNDECIDABLE; 7 Jobs in all.
+processed=24
+undecidable_conversations=0
+undecidable_observations=2
+s7comm_observations=7

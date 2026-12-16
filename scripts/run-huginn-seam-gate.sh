@@ -44,11 +44,34 @@
 #       control that makes the property attributable rather than a second behaviour. Every defect
 #       that breaks it breaks H3, which runs earlier on the same report.
 #
-# Needs the Huginn repository beside Bifrost (or $HUGINN_HOME). SKIPS cleanly and exits 0 without
-# it, which is why this gate is NOT in CI. No broker, no Docker.
+# THREE ROWS PIN THE RUN TO EXACT NUMBERS, so a report that merely looks plausible cannot pass:
+#
+#   H9   the projection carries the bound equipment at the address the operator gave, and no other
+#        peer. Nothing is inferred from a name (the edge's own peer id is not an address)
+#   H10  every report processed exactly the packets the synthetic capture holds (> 0) and counts
+#        exactly the expected UNDECIDABLE observations. An empty capture stops here: it proved H1,
+#        a parse, and nothing else (status=PARSE-ONLY, exit 1)
+#   H11  the violation lists under the projection, the swapped projection and the control equal
+#        scripts/fixtures/huginn-seam/violations-*.txt line for line, in order
+#
+# THE CAPTURE is synthetic: scripts/make-huginn-seam-capture.py builds it from constants (no
+# recorded traffic, no personal data, RFC 1918 addresses), so it is redistributable and
+# byte-identical on every run; its SHA-256 is pinned in scripts/fixtures/huginn-seam/SHA256SUMS.
+# The expected counts and lists beside it were derived from the generator, not from a Huginn run.
+# HUGINN_SEAM_PCAP replaces it (controls only); a replacement without HUGINN_SEAM_EXPECTED, a
+# directory laid out like scripts/fixtures/huginn-seam, can at most end BLOCKED.
+#
+# Needs a Huginn checkout (beside Bifrost, or $HUGINN_HOME; $HUGINN_JAR names a prebuilt jar and
+# turns off the build), Java 17, Maven and Python 3. No broker, no Docker.
+#
+# EXIT 0 DOES NOT MEAN PASS. A missing checkout, jar, capture or generator prints [HS] SKIP and
+# "[HS] RESULT status=BLOCKED" and still exits 0, as it always has. Read the last line, or let
+# scripts/classify-huginn-seam-gate.sh read it: PASS needs exit 0, the GATE PASS marker, a
+# processed count above zero and violations=MATCH together. scripts/test-huginn-seam-gate.sh runs
+# the gate and its missing-input controls and fails if a control is ever classified PASS.
 #
 #   bash scripts/run-huginn-seam-gate.sh
-#   # expect: [HS] GATE PASS (H1-H8)  exit 0
+#   # expect: [HS] GATE PASS (H1-H11), then [HS] RESULT status=PASS ...  exit 0
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -59,26 +82,62 @@ PLC="10.10.10.10"          # the S7 device both hosts write to in the capture
 EDGE_HOST="10.10.10.20"    # declared as the governed edge in the main run
 OTHER_HOST="10.10.10.30"   # the bypass: writes to the PLC without being the edge
 
+FIXTURES="scripts/fixtures/huginn-seam"
+
 fail() {
   echo "[HS] FAIL: $*"
+  echo "[HS] RESULT status=FAIL"
   exit 1
+}
+
+# A missing prerequisite is not a pass and not a failure of the seam. Exit 0 is kept so existing
+# callers do not change, and the RESULT line says what the run actually was.
+blocked() {
+  echo "[HS] SKIP: $*"
+  echo "[HS] The seam cannot be proved without running the tool that reads the projection."
+  echo "[HS] RESULT status=BLOCKED reason=\"$*\""
+  exit 0
 }
 
 # ---------------------------------------------------------------------------
 HUGINN_HOME="${HUGINN_HOME:-$(pwd)/../huginn}"
-if [ ! -d "$HUGINN_HOME" ]; then
-  echo "[HS] SKIP: no Huginn checkout at $HUGINN_HOME (set HUGINN_HOME to point at one)."
-  echo "[HS] The seam cannot be proved without running the tool that reads the projection."
-  exit 0
+[ -d "$HUGINN_HOME" ] || blocked "no Huginn checkout at $HUGINN_HOME (set HUGINN_HOME to point at one)"
+if [ -n "${HUGINN_JAR:-}" ]; then
+  [ -f "$HUGINN_JAR" ] || blocked "no huginn.jar at $HUGINN_JAR (HUGINN_JAR is set, so nothing is built)"
+else
+  HUGINN_JAR="$HUGINN_HOME/cli/target/huginn.jar"
+  if [ ! -f "$HUGINN_JAR" ]; then
+    echo "[HS] building Huginn at $HUGINN_HOME"
+    ( cd "$HUGINN_HOME" && mvn -q install -DskipTests ) || fail "could not build Huginn"
+  fi
+  [ -f "$HUGINN_JAR" ] || blocked "no huginn.jar at $HUGINN_JAR"
 fi
-HUGINN_JAR="$HUGINN_HOME/cli/target/huginn.jar"
-PCAP="$HUGINN_HOME/samples/4SICS-GeekLounge-151020.pcap"
-if [ ! -f "$HUGINN_JAR" ]; then
-  echo "[HS] building Huginn at $HUGINN_HOME"
-  ( cd "$HUGINN_HOME" && mvn -q install -DskipTests ) || fail "could not build Huginn"
+HUGINN_COMMIT="$(git -C "$HUGINN_HOME" rev-parse HEAD 2>/dev/null || echo unknown)"
+echo "[HS] huginn commit=$HUGINN_COMMIT jar-sha256=$(sha256sum "$HUGINN_JAR" | cut -d' ' -f1)"
+
+# The capture: the synthetic one by default, regenerated and checked against its pinned hash.
+if [ -n "${HUGINN_SEAM_PCAP:-}" ]; then
+  PCAP="$HUGINN_SEAM_PCAP"
+  EXPECTED="${HUGINN_SEAM_EXPECTED:-}"
+  [ -f "$PCAP" ] || blocked "no capture at $PCAP (HUGINN_SEAM_PCAP)"
+else
+  PY=""
+  for c in python3 python; do "$c" -c "import sys" >/dev/null 2>&1 && { PY="$c"; break; }; done
+  [ -n "$PY" ] || blocked "python not found on PATH, so the synthetic capture cannot be generated"
+  CAPTURE_DIR="build/huginn-seam-capture"
+  mkdir -p "$CAPTURE_DIR"
+  PCAP="$CAPTURE_DIR/huginn-seam-s7.pcap"
+  rm -f "$PCAP"
+  "$PY" -X utf8 scripts/make-huginn-seam-capture.py "$PCAP" >/dev/null \
+    || blocked "the synthetic capture generator failed"
+  [ -f "$PCAP" ] || blocked "the synthetic capture generator wrote nothing at $PCAP"
+  want="$(awk '$2 == "huginn-seam-s7.pcap" { print $1 }' "$FIXTURES/SHA256SUMS")"
+  got="$(sha256sum "$PCAP" | cut -d' ' -f1)"
+  [ -n "$want" ] && [ "$got" = "$want" ] \
+    || fail "the synthetic capture hashes to $got, $FIXTURES/SHA256SUMS pins '$want' - the generator is no longer deterministic or was changed without re-pinning"
+  EXPECTED="$FIXTURES"
 fi
-[ -f "$HUGINN_JAR" ] || { echo "[HS] SKIP: no huginn.jar at $HUGINN_JAR"; exit 0; }
-[ -f "$PCAP" ] || { echo "[HS] SKIP: no sample capture at $PCAP"; exit 0; }
+echo "[HS] capture=$PCAP sha256=$(sha256sum "$PCAP" | cut -d' ' -f1)"
 
 echo "[HS] step 0: build the gates jar"
 mvn -q -pl core,gates -am install -DskipTests
@@ -90,14 +149,63 @@ gates() { java -jar "$GATES_JAR_WIN" "$@"; }
 
 # Huginn's report is in Korean. Match ONLY the ASCII parts -- addresses, S7COMM, WRITE, [HIGH] --
 # so this gate never couples a Bifrost assertion to another repository's prose.
-huginn() {  # $1 = policy file (bash path); writes $2; sets $hrc
+# stderr goes to $2.err so a JVM notice can never shift the report lines counts_of reads by position.
+huginn() {  # $1 = policy file (bash path); writes $2 and $2.err; sets $hrc
   set +e
-  java -jar "$HUGINN_JAR_WIN" "$PCAP_WIN" "$(cygpath -m "$(pwd)/$1")" >"$2" 2>&1
+  java -jar "$HUGINN_JAR_WIN" "$PCAP_WIN" "$(cygpath -m "$(pwd)/$1")" >"$2" 2>"$2.err"
   hrc=$?
   set -e
 }
 violates() {  # $1 = report, $2 = source host -> is that host reported writing to the PLC?
   grep -E "^ +\[HIGH\] $2:[0-9]+ .* $PLC:102 +S7COMM +WRITE" "$1" >/dev/null 2>&1
+}
+
+# The coverage block is read BY POSITION, not by label, for the same reason: the labels are Korean
+# prose. Line 1 is the title, lines 2-7 are the six counts in Report.render() order (processed
+# packets, skipped packets, decoded conversations, skipped conversations, UNDECIDABLE
+# conversations, UNDECIDABLE observations). The per-protocol table row is ASCII and is read by
+# name as a cross-check, so a layout change fails here instead of passing on the wrong number.
+count_line() {  # $1 = report, $2 = line number -> the trailing integer, commas removed
+  sed -n "${2}p" "$1" | tr -d '\r' | grep -oE '[0-9][0-9,]*$' | tr -d ','
+}
+counts_of() {  # $1 = report; sets c_processed c_undec_conv c_undec_obs c_s7_obs c_s7_undec
+  head -1 "$1" | grep -q '^Huginn' || { head -3 "$1"; fail "$1 does not start with the Huginn report title"; }
+  c_processed="$(count_line "$1" 2)"
+  c_undec_conv="$(count_line "$1" 6)"
+  c_undec_obs="$(count_line "$1" 7)"
+  local row
+  row="$(tr -d '\r' < "$1" | grep -E '^  S7COMM +[0-9]' | head -1)"
+  c_s7_obs="$(echo "$row" | awk '{ gsub(",", ""); print $4 }')"
+  c_s7_undec="$(echo "$row" | awk '{ gsub(",", ""); print $5 }')"
+  for v in "$c_processed" "$c_undec_conv" "$c_undec_obs" "$c_s7_obs" "$c_s7_undec"; do
+    [[ "$v" =~ ^[0-9]+$ ]] || { head -12 "$1"; fail "could not read the coverage counts from $1"; }
+  done
+}
+expected_count() {  # $1 = key in $EXPECTED/counts.txt
+  local v
+  v="$(tr -d '\r' < "$EXPECTED/counts.txt" | sed -n "s/^$1=\([0-9][0-9]*\)$/\1/p")"
+  [ -n "$v" ] || fail "$EXPECTED/counts.txt has no $1"
+  echo "$v"
+}
+# Every finding as "SEVERITY src dst PROTOCOL ACCESS objectRef", ASCII fields only, report order.
+findings_of() {  # $1 = report
+  tr -d '\r' < "$1" | sed -nE \
+    's/^  \[([A-Z]+)\] ([0-9.]+:[0-9]+) .* ([0-9.]+:[0-9]+)  ([A-Z0-9_]+) ([A-Z]+)  (.*)$/\1 \2 \3 \4 \5 \6/p'
+}
+check_list() {  # $1 = report, $2 = expected file, $3 = label
+  local got want all
+  got="$(findings_of "$1")"
+  want="$(tr -d '\r' < "$2" | grep -v '^#' | grep -v '^$')"
+  all="$(tr -d '\r' < "$1" | grep -cE '^  \[[A-Z]+\] ' || true)"
+  [ -n "$want" ] || fail "H11 $2 lists no violation - an empty expectation proves nothing"
+  [ "$all" -eq "$(printf '%s\n' "$got" | grep -c .)" ] \
+    || { tr -d '\r' < "$1" | grep -E '^  \[[A-Z]+\] '; fail "H11 $3: $all finding lines, but only some could be read field by field"; }
+  if [ "$got" != "$want" ]; then
+    echo "[HS] H11 $3 expected:"; printf '%s\n' "$want" | sed 's/^/    /'
+    echo "[HS] H11 $3 got:";      printf '%s\n' "$got"  | sed 's/^/    /'
+    fail "H11 the $3 violation list differs from $2"
+  fi
+  echo "[HS]    $3: $(printf '%s\n' "$want" | grep -c .) violation(s), exactly as listed in $2"
 }
 
 # ---------------------------------------------------------------------------
@@ -126,8 +234,45 @@ set -e
 [ -f "$POLICY" ] || fail "H1 no policy was written"
 
 huginn "$POLICY" "$WORK/h1-report.txt"
-[ "$hrc" -ne 2 ] || { tail -20 "$WORK/h1-report.txt"; fail "H1 Huginn rejected the projected policy (exit 2 = contract error)"; }
+[ "$hrc" -ne 2 ] || { tail -20 "$WORK/h1-report.txt" "$WORK/h1-report.txt.err"; fail "H1 Huginn rejected the projected policy (exit 2 = contract error)"; }
 echo "[HS] H1 => PASS (Huginn read a policy Bifrost wrote, with no Huginn changes)"
+
+# ---------------------------------------------------------------------------
+echo "[HS] ===== H9: the bound equipment is at the address the operator gave, and nothing else is ====="
+# The registry records no address and the edge is known to Bifrost by name. The only address the
+# equipment may carry is the one passed in --bind; equipment governed but not bound (Line2-Welder)
+# must not appear at all.
+peers="$(tr -d '\r' < "$POLICY" | sed -n 's/^    address: //p' | tr '\n' ' ')"
+[ "$peers" = "$EDGE_HOST $PLC " ] \
+  || { cat "$POLICY"; fail "H9 the projection declares peer addresses [$peers] - expected exactly [$EDGE_HOST $PLC ]"; }
+tr -d '\r' < "$POLICY" | grep -A1 -x "  - id: 'Line1-Mixer'" | grep -qx "    address: $PLC" \
+  || { cat "$POLICY"; fail "H9 Line1-Mixer is not declared at $PLC"; }
+! grep -q "Line2-Welder" "$POLICY" \
+  || { cat "$POLICY"; fail "H9 Line2-Welder is governed but was never bound, and still appears"; }
+echo "[HS] H9 => PASS (Line1-Mixer at $PLC as bound; the edge at $EDGE_HOST; no unbound equipment)"
+
+# ---------------------------------------------------------------------------
+echo "[HS] ===== H10: the capture was really processed, and its UNDECIDABLE count is exact ====="
+counts_of "$WORK/h1-report.txt"
+echo "[HS]    processed=$c_processed undecidable_observations=$c_undec_obs undecidable_conversations=$c_undec_conv s7comm_observations=$c_s7_obs"
+if [ "$c_processed" -eq 0 ]; then
+  echo "[HS] H10 => the capture holds no packet. H1 proved Huginn PARSES the projection; nothing"
+  echo "[HS]        about what crossed the wire was tested, so this run is not a gate pass."
+  echo "[HS] RESULT status=PARSE-ONLY processed=0"
+  exit 1
+fi
+if [ -z "$EXPECTED" ]; then
+  blocked "capture $PCAP has $c_processed packets but no expected counts or lists (set HUGINN_SEAM_EXPECTED)"
+fi
+[ "$c_processed" -eq "$(expected_count processed)" ] \
+  || fail "H10 Huginn processed $c_processed packets - the capture holds $(expected_count processed)"
+[ "$c_undec_obs" -eq "$(expected_count undecidable_observations)" ] \
+  || fail "H10 $c_undec_obs UNDECIDABLE observations - expected $(expected_count undecidable_observations)"
+[ "$c_undec_conv" -eq "$(expected_count undecidable_conversations)" ] \
+  || fail "H10 $c_undec_conv UNDECIDABLE conversations - expected $(expected_count undecidable_conversations)"
+[ "$c_s7_obs" -eq "$(expected_count s7comm_observations)" ] && [ "$c_s7_undec" -eq "$c_undec_obs" ] \
+  || fail "H10 the S7COMM row says $c_s7_obs observations / $c_s7_undec UNDECIDABLE - expected $(expected_count s7comm_observations) / $c_undec_obs"
+echo "[HS] H10 => PASS ($c_processed packets processed, $c_undec_obs UNDECIDABLE counted and not listed)"
 
 # ---------------------------------------------------------------------------
 echo "[HS] ===== H2/H3/H4: the bypass is found, the declared edge is not ====="
@@ -172,6 +317,7 @@ set -e
 grep -q "conduit.equipment.ungoverned" "$WORK/h6.txt" \
   || { cat "$WORK/h6.txt"; fail "H6 missing conduit.equipment.ungoverned"; }
 [ ! -f "$GHOST" ] || fail "H6 a refused projection wrote a file"
+! grep -q "^version:" "$WORK/h6.txt" || { cat "$WORK/h6.txt"; fail "H6 a refused projection printed a policy"; }
 echo "[HS] H6 => PASS (the registry check is what separates this from a YAML template)"
 
 # ---------------------------------------------------------------------------
@@ -223,6 +369,25 @@ violates "$WORK/h1-report.txt" "$EDGE_HOST"   && fail "H8 the projection did not
 violates "$WORK/h1-report.txt" "$OTHER_HOST"   || fail "H8 the projection exempted more than the declared edge"
 echo "[HS] H8 => PASS (control flags both hosts; the projection exempts the declared edge and only it)"
 
+# ---------------------------------------------------------------------------
+echo "[HS] ===== H11: each violation list is exactly the expected one ====="
+# H2-H8 ask whether a host appears. This asks for the whole list: an extra finding (a READ the
+# projection should have allowed, an UNDECIDABLE listed as a violation) or a missing one fails here.
+for r in h5-report.txt h8-control.txt; do
+  counts_of "$WORK/$r"
+  [ "$c_processed" -eq "$(expected_count processed)" ] && [ "$c_undec_obs" -eq "$(expected_count undecidable_observations)" ] \
+    || fail "H11 $r processed=$c_processed undecidable=$c_undec_obs - the policy must not change what is observed"
+done
+[ "$hrc" -eq 1 ] || fail "H11 Huginn exited $hrc on the control - expected 1"
+check_list "$WORK/h1-report.txt"  "$EXPECTED/violations-projection.txt" projection
+check_list "$WORK/h5-report.txt"  "$EXPECTED/violations-swapped.txt"    swapped
+check_list "$WORK/h8-control.txt" "$EXPECTED/violations-control.txt"    control
+echo "[HS] H11 => PASS (the declared edge's traffic is the only difference between control and projection)"
+
+n_proj="$(findings_of "$WORK/h1-report.txt" | grep -c .)"
+n_swap="$(findings_of "$WORK/h5-report.txt" | grep -c .)"
+n_ctrl="$(findings_of "$WORK/h8-control.txt" | grep -c .)"
 echo ""
-echo "[HS] GATE PASS (H1-H8)"
+echo "[HS] GATE PASS (H1-H11)"
+echo "[HS] RESULT status=PASS processed=$c_processed undecidable=$c_undec_obs violations=MATCH projection=$n_proj swapped=$n_swap control=$n_ctrl huginn=$HUGINN_COMMIT"
 exit 0
