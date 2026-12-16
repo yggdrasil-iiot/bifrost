@@ -156,6 +156,77 @@ class ConduitProjectGateTest {
         assertTrue(r.out().contains("conduit.address.not-ipv4"), r.out());
     }
 
+    // ----- addresses are given, never inferred -----
+
+    /** The peer addresses of a projection, in document order. */
+    private static java.util.List<String> addresses(String yaml) {
+        return yaml.lines().filter(l -> l.startsWith("    address: "))
+                .map(l -> l.substring("    address: ".length())).toList();
+    }
+
+    /**
+     * The registry records no address, so the only address the equipment may carry is the one the
+     * operator bound. Governed equipment that was not bound must not appear at all.
+     */
+    @Test void the_projection_carries_exactly_the_bound_address(@TempDir Path reg, @TempDir Path dir)
+            throws Exception {
+        govern(reg, "Line1-Mixer");
+        govern(reg, "Line2-Welder");
+        Path out = dir.resolve("conduits.yaml");
+        Run r = run(reg.toString(), "--edge", "10.10.10.20",
+                "--bind", "Line1-Mixer=10.10.10.10", "--out", out.toString());
+        assertEquals(0, r.code(), r.out());
+        String yaml = Files.readString(out);
+        assertEquals(java.util.List.of("10.10.10.20", "10.10.10.10"), addresses(yaml), yaml);
+        assertTrue(yaml.contains("  - id: 'Line1-Mixer'\n    address: 10.10.10.10\n"), yaml);
+        assertFalse(yaml.contains("Line2-Welder"), "unbound equipment was projected: " + yaml);
+    }
+
+    /**
+     * An MQTT edge is known by a name (a Sparkplug edge node id, Heimdall's peer id). A name is not
+     * an address: given as the edge, it is refused rather than resolved or guessed, and no file is
+     * written.
+     */
+    @Test void an_edge_given_by_name_is_refused_and_writes_nothing(@TempDir Path reg, @TempDir Path dir)
+            throws Exception {
+        govern(reg, "Line1-Mixer");
+        for (String name : java.util.List.of("heimdall-edge", "Line1-Edge", "spBv1.0/Plant1/Edge1")) {
+            Path out = dir.resolve("conduits.yaml");
+            Run r = run(reg.toString(), "--edge", name,
+                    "--bind", "Line1-Mixer=10.10.10.10", "--out", out.toString());
+            assertEquals(2, r.code(), name + ": " + r.out());
+            assertTrue(r.out().contains("conduit.address.not-ipv4"), name + ": " + r.out());
+            assertTrue(Files.notExists(out), name + ": a refused projection must write nothing");
+            assertFalse(r.out().contains("version: 1"), name + ": " + r.out());
+        }
+    }
+
+    /** Equipment bound to an edge's name, or to nothing, is refused; no address is derived for it. */
+    @Test void equipment_without_an_explicit_address_is_refused_and_writes_nothing(@TempDir Path reg,
+            @TempDir Path dir) throws Exception {
+        govern(reg, "Line1-Mixer");
+        for (String bind : java.util.List.of("Line1-Mixer=Line1-Edge", "Line1-Mixer=heimdall-edge",
+                "Line1-Mixer")) {
+            Path out = dir.resolve("conduits.yaml");
+            Run r = run(reg.toString(), "--edge", "10.10.10.20", "--bind", bind, "--out", out.toString());
+            assertEquals(2, r.code(), bind + ": " + r.out());
+            assertTrue(Files.notExists(out), bind + ": a refused projection must write nothing");
+            assertFalse(r.out().contains("version: 1"), bind + ": " + r.out());
+        }
+    }
+
+    /** No side effect at all: not even the directory the file would have gone into. */
+    @Test void a_refused_projection_creates_no_directory_either(@TempDir Path reg, @TempDir Path dir)
+            throws Exception {
+        govern(reg, "Line1-Mixer");
+        Path out = dir.resolve("not-yet").resolve("conduits.yaml");
+        Run r = run(reg.toString(), "--edge", "10.10.10.20",
+                "--bind", "NoSuchEquipment=10.10.10.10", "--out", out.toString());
+        assertEquals(2, r.code(), r.out());
+        assertTrue(r.out().contains("conduit.equipment.ungoverned"), r.out());
+        assertTrue(Files.notExists(out.getParent()), "a refused projection created " + out.getParent());
+    }
+
     // ----- what the operator is told -----
 
     @Test void it_says_the_binding_is_declared_and_the_output_a_fragment(@TempDir Path reg)

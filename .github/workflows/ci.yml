@@ -1,8 +1,8 @@
 # Tests, plus the seven gates and the B2 test-material generator, which need neither a broker nor
-# a sibling checkout. Of the other nineteen gates, eighteen stand up HiveMQ CE and an OPC-UA sim
-# themselves and one needs the Huginn repository; they are deliberately not run here, so a red
-# badge always means a real regression rather than a flaky container. Run those locally:
-# scripts/run-*-gate.sh
+# a sibling checkout, and the Huginn seam gate against a pinned Huginn commit (job huginn-seam).
+# The other eighteen gates stand up HiveMQ CE and an OPC-UA sim themselves; they are deliberately
+# not run here, so a red badge always means a real regression rather than a flaky container. Run
+# those locally: scripts/run-*-gate.sh
 name: CI
 
 on:
@@ -84,6 +84,35 @@ jobs:
           name: bifrost-sbom
           path: target/bifrost-sbom.*
           if-no-files-found: error
+
+  # The seam needs the real Huginn, so it is checked out at a pinned commit (bump HUGINN_REF to move
+  # it). The gate exits 0 when an input is missing, so the step runs the self-test, which fails
+  # unless the real run classifies PASS (processed > 0, exact violation lists) and every
+  # missing-input control classifies BLOCKED or PARSE-ONLY, never PASS. No broker, no Docker.
+  huginn-seam:
+    name: Huginn seam gate (synthetic capture)
+    runs-on: ubuntu-latest
+    env:
+      HUGINN_REF: 2a77cd5a1c03827ca5cbee0f22ed1dc459901ffe
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: yggdrasil-iiot/huginn
+          ref: ${{ env.HUGINN_REF }}
+          path: huginn-checkout
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+          cache: maven
+
+      - name: 'Huginn seam gate H1-H11 and its controls'
+        run: bash scripts/test-huginn-seam-gate.sh
+        env:
+          HUGINN_HOME: ${{ github.workspace }}/huginn-checkout
 
   # Hashed and signed bytes must not depend on the OS that wrote them. A byte golden taken on one OS
   # passes there by construction, so the tests also run on the other one.

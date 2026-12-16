@@ -139,6 +139,7 @@ scripts/run-break-glass-gate.sh            # break-glass — four-eyes moved to 
 scripts/run-key-rotation-gate.sh           # a signing key rotates without breaking history; an expiring certificate is announced
 scripts/run-model-reconciliation-gate.sh   # the vendor's copy of a model against the governed one; divergence named per member
 scripts/run-huginn-seam-gate.sh            # a write to governed equipment that is not the edge, found by running the real Huginn
+scripts/test-huginn-seam-gate.sh           # the seam gate on its synthetic capture plus missing-input controls; exit 0 alone is never PASS
 scripts/run-federation-gate.sh             # multi-site — enterprise template + cross-domain anchor + federated audit
 scripts/run-yggdrasil-spine-gate.sh        # Mimir → Bifrost → Muninn northbound spine
 scripts/run-yggdrasil-full-loop-gate.sh    # closed loop: observe → command → observe
