@@ -707,6 +707,12 @@ public final class NcmdOpcUaBridgeMain {
 
         bridge.connect(config.broker());
         System.out.println("[BRIDGE] ready");
+        // Keep the process alive until it is stopped. Without this, main returns here and the JVM lives
+        // only as long as some non-daemon thread does: Paho's threads end on a broker loss and the
+        // reconnect loop runs on a daemon thread, so with HEALTH_PORT=0 (no HTTP server thread) a broker
+        // loss ended the process before the first reconnect attempt. The shutdown hook above still runs
+        // on SIGTERM/SIGINT, and the JVM exits after it.
+        new java.util.concurrent.CountDownLatch(1).await();
     }
 
     private static String env(Function<String, String> getenv, String key, String dflt) {
