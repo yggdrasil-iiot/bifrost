@@ -1,0 +1,4389 @@
+{
+  "kind" : "interpretation-snapshot",
+  "contractVersion" : "1.1.0",
+  "id" : "p2/mi02/snapshot",
+  "version" : "1.0.0",
+  "body" : {
+    "bundleRef" : {
+      "kind" : "source-bundle",
+      "id" : "p2/mi02/bundle",
+      "version" : "1.0.0",
+      "digest" : "abcca12d1d98be8cea9a9efae6026e3ec8769d99c4c1b55f175f8ee0c67d975d"
+    },
+    "profileRef" : {
+      "kind" : "interpretation-profile",
+      "id" : "ignition83/profile",
+      "version" : "1.0.0",
+      "digest" : "81dea3ae2f6337b6325e419a8c222969bf76f05bf0f9947591aa2b7cddc399d3"
+    },
+    "inputManifest" : [
+      {
+        "artifactId" : "export",
+        "sha256" : "cf4dc711d29c5081871f66d0ed7aa2576a17ed25a2fb7b58bc45e14203c8880b"
+      }
+    ],
+    "context" : [ ],
+    "nativeNodes" : [
+      {
+        "nodeId" : "n.0",
+        "namespace" : "ignition83",
+        "nativeId" : "Line1",
+        "nativePath" : [
+          "Line1"
+        ],
+        "kind" : "group",
+        "locator" : {
+          "artifactId" : "export",
+          "at" : {
+            "kind" : "json-pointer",
+            "pointer" : "/tags/0"
+          }
+        }
+      },
+      {
+        "nodeId" : "n.1",
+        "namespace" : "ignition83",
+        "nativeId" : "Line1/SpeedAlias",
+        "nativePath" : [
+          "Line1",
+          "SpeedAlias"
+        ],
+        "kind" : "tag",
+        "locator" : {
+          "artifactId" : "export",
+          "at" : {
+            "kind" : "json-pointer",
+            "pointer" : "/tags/0/tags/0"
+          }
+        }
+      },
+      {
+        "nodeId" : "n.2",
+        "namespace" : "ignition83",
+        "nativeId" : "Line1/Setpoint",
+        "nativePath" : [
+          "Line1",
+          "Setpoint"
+        ],
+        "kind" : "tag",
+        "locator" : {
+          "artifactId" : "export",
+          "at" : {
+            "kind" : "json-pointer",
+            "pointer" : "/tags/0/tags/1"
+          }
+        }
+      },
+      {
+        "nodeId" : "n.3",
+        "namespace" : "ignition83",
+        "nativeId" : "@external/opc/Ignition OPC UA Server",
+        "kind" : "connection",
+        "locator" : {
+          "artifactId" : "export",
+          "at" : {
+            "kind" : "json-pointer",
+            "pointer" : "/tags/0/tags/1/opcServer"
+          }
+        }
+      },
+      {
+        "nodeId" : "n.4",
+        "namespace" : "ignition83",
+        "nativeId" : "Line1/Counter",
+        "nativePath" : [
+          "Line1",
+          "Counter"
+        ],
+        "kind" : "tag",
+        "locator" : {
+          "artifactId" : "export",
+          "at" : {
+            "kind" : "json-pointer",
+            "pointer" : "/tags/0/tags/2"
+          }
+        }
+      },
+      {
+        "nodeId" : "n.5",
+        "namespace" : "ignition83",
+        "nativeId" : "Line1/Counter#event/valueChanged",
+        "kind" : "opaque",
+        "locator" : {
+          "artifactId" : "export",
+          "at" : {
+            "kind" : "json-pointer",
+            "pointer" : "/tags/0/tags/2/eventScripts/0"
+          }
+        },
+        "payload" : {
+          "artifactId" : "export",
+          "at" : {
+            "kind" : "json-pointer",
+            "pointer" : "/tags/0/tags/2/eventScripts/0/script"
+          }
+        },
+        "state" : "unknown"
+      },
+      {
+        "nodeId" : "n.6",
+        "namespace" : "ignition83",
+        "nativeId" : "Line1/Motor1",
+        "nativePath" : [
+          "Line1",
+          "Motor1"
+        ],
+        "kind" : "group",
+        "locator" : {
+          "artifactId" : "export",
+          "at" : {
+            "kind" : "json-pointer",
+            "pointer" : "/tags/0/tags/3"
+          }
+        }
+      },
+      {
+        "nodeId" : "n.7",
+        "namespace" : "ignition83",
+        "nativeId" : "Line1/Motor1/Running",
+        "nativePath" : [
+          "Line1",
+          "Motor1",
+          "Running"
+        ],
+        "kind" : "tag",
+        "locator" : {
+          "artifactId" : "export",
+          "at" : {
+            "kind" : "json-pointer",
+            "pointer" : "/tags/0/tags/3/tags/1"
+          }
+        }
+      },
+      {
+        "nodeId" : "n.8",
+        "namespace" : "ignition83",
+        "nativeId" : "Line1/Motor1/Speed",
+        "nativePath" : [
+          "Line1",
+          "Motor1",
+          "Speed"
+        ],
+        "kind" : "tag",
+        "locator" : {
+          "artifactId" : "export",
+          "at" : {
+            "kind" : "json-pointer",
+            "pointer" : "/tags/0/tags/3/tags/0"
+          }
+        }
+      },
+      {
+        "nodeId" : "n.9",
+        "namespace" : "ignition83",
+        "nativeId" : "Line1/Motor1/Load",
+        "nativePath" : [
+          "Line1",
+          "Motor1",
+          "Load"
+        ],
+        "kind" : "operation",
+        "locator" : {
+          "artifactId" : "export",
+          "at" : {
+            "kind" : "json-pointer",
+            "pointer" : "/tags/0/tags/3/tags/2"
+          }
+        },
+        "state" : "stateless",
+        "stateClaimId" : "c.125"
+      },
+      {
+        "nodeId" : "n.10",
+        "namespace" : "ignition83",
+        "nativeId" : "Line1/SetpointScaled",
+        "nativePath" : [
+          "Line1",
+          "SetpointScaled"
+        ],
+        "kind" : "tag",
+        "locator" : {
+          "artifactId" : "export",
+          "at" : {
+            "kind" : "json-pointer",
+            "pointer" : "/tags/0/tags/4"
+          }
+        }
+      },
+      {
+        "nodeId" : "n.11",
+        "namespace" : "ignition83",
+        "nativeId" : "Line1/Motor2",
+        "nativePath" : [
+          "Line1",
+          "Motor2"
+        ],
+        "kind" : "group",
+        "locator" : {
+          "artifactId" : "export",
+          "at" : {
+            "kind" : "json-pointer",
+            "pointer" : "/tags/0/tags/5"
+          }
+        }
+      },
+      {
+        "nodeId" : "n.12",
+        "namespace" : "ignition83",
+        "nativeId" : "Line1/Motor2/Running",
+        "nativePath" : [
+          "Line1",
+          "Motor2",
+          "Running"
+        ],
+        "kind" : "tag",
+        "locator" : {
+          "artifactId" : "export",
+          "at" : {
+            "kind" : "json-pointer",
+            "pointer" : "/tags/0/tags/5/tags/2"
+          }
+        }
+      },
+      {
+        "nodeId" : "n.13",
+        "namespace" : "ignition83",
+        "nativeId" : "Line1/Motor2/Speed",
+        "nativePath" : [
+          "Line1",
+          "Motor2",
+          "Speed"
+        ],
+        "kind" : "tag",
+        "locator" : {
+          "artifactId" : "export",
+          "at" : {
+            "kind" : "json-pointer",
+            "pointer" : "/tags/0/tags/5/tags/1"
+          }
+        }
+      },
+      {
+        "nodeId" : "n.14",
+        "namespace" : "ignition83",
+        "nativeId" : "Line1/Motor2/Load",
+        "nativePath" : [
+          "Line1",
+          "Motor2",
+          "Load"
+        ],
+        "kind" : "operation",
+        "locator" : {
+          "artifactId" : "export",
+          "at" : {
+            "kind" : "json-pointer",
+            "pointer" : "/tags/0/tags/5/tags/3"
+          }
+        },
+        "state" : "stateless",
+        "stateClaimId" : "c.126"
+      },
+      {
+        "nodeId" : "n.15",
+        "namespace" : "ignition83",
+        "nativeId" : "Line1/Motor2/Temperature",
+        "nativePath" : [
+          "Line1",
+          "Motor2",
+          "Temperature"
+        ],
+        "kind" : "tag",
+        "locator" : {
+          "artifactId" : "export",
+          "at" : {
+            "kind" : "json-pointer",
+            "pointer" : "/tags/0/tags/5/tags/0"
+          }
+        }
+      },
+      {
+        "nodeId" : "n.16",
+        "namespace" : "ignition83",
+        "nativeId" : "Line1/SpeedPct",
+        "nativePath" : [
+          "Line1",
+          "SpeedPct"
+        ],
+        "kind" : "operation",
+        "locator" : {
+          "artifactId" : "export",
+          "at" : {
+            "kind" : "json-pointer",
+            "pointer" : "/tags/0/tags/6"
+          }
+        },
+        "state" : "stateless",
+        "stateClaimId" : "c.127"
+      },
+      {
+        "nodeId" : "n.17",
+        "namespace" : "ignition83",
+        "nativeId" : "Line1/Batch",
+        "nativePath" : [
+          "Line1",
+          "Batch"
+        ],
+        "kind" : "tag",
+        "locator" : {
+          "artifactId" : "export",
+          "at" : {
+            "kind" : "json-pointer",
+            "pointer" : "/tags/0/tags/7"
+          }
+        }
+      },
+      {
+        "nodeId" : "n.18",
+        "namespace" : "ignition83",
+        "nativeId" : "@external/db/MES",
+        "kind" : "connection",
+        "locator" : {
+          "artifactId" : "export",
+          "at" : {
+            "kind" : "json-pointer",
+            "pointer" : "/tags/0/tags/7/datasource"
+          }
+        }
+      },
+      {
+        "nodeId" : "n.19",
+        "namespace" : "ignition83",
+        "nativeId" : "Line1/Scripted",
+        "nativePath" : [
+          "Line1",
+          "Scripted"
+        ],
+        "kind" : "operation",
+        "locator" : {
+          "artifactId" : "export",
+          "at" : {
+            "kind" : "json-pointer",
+            "pointer" : "/tags/0/tags/8"
+          }
+        },
+        "state" : "unknown"
+      },
+      {
+        "nodeId" : "n.20",
+        "namespace" : "ignition83",
+        "nativeId" : "Line1/Speed",
+        "nativePath" : [
+          "Line1",
+          "Speed"
+        ],
+        "kind" : "tag",
+        "locator" : {
+          "artifactId" : "export",
+          "at" : {
+            "kind" : "json-pointer",
+            "pointer" : "/tags/0/tags/9"
+          }
+        }
+      },
+      {
+        "nodeId" : "n.21",
+        "namespace" : "ignition83",
+        "nativeId" : "Line1/Speed#alarm/Overspeed",
+        "kind" : "policy",
+        "locator" : {
+          "artifactId" : "export",
+          "at" : {
+            "kind" : "json-pointer",
+            "pointer" : "/tags/0/tags/9/alarms/0"
+          }
+        }
+      },
+      {
+        "nodeId" : "n.22",
+        "namespace" : "ignition83",
+        "nativeId" : "Line1/SpeedChanged",
+        "nativePath" : [
+          "Line1",
+          "SpeedChanged"
+        ],
+        "kind" : "operation",
+        "locator" : {
+          "artifactId" : "export",
+          "at" : {
+            "kind" : "json-pointer",
+            "pointer" : "/tags/0/tags/10"
+          }
+        },
+        "state" : "stateful",
+        "stateKinds" : [
+          "edge-detect",
+          "previous-value"
+        ],
+        "stateClaimId" : "c.128"
+      },
+      {
+        "nodeId" : "n.23",
+        "namespace" : "ignition83",
+        "nativeId" : "Line1/Mode",
+        "nativePath" : [
+          "Line1",
+          "Mode"
+        ],
+        "kind" : "tag",
+        "locator" : {
+          "artifactId" : "export",
+          "at" : {
+            "kind" : "json-pointer",
+            "pointer" : "/tags/0/tags/11"
+          }
+        }
+      },
+      {
+        "nodeId" : "n.24",
+        "namespace" : "ignition83",
+        "nativeId" : "_types_",
+        "nativePath" : [
+          "_types_"
+        ],
+        "kind" : "group",
+        "locator" : {
+          "artifactId" : "export",
+          "at" : {
+            "kind" : "json-pointer",
+            "pointer" : "/tags/1"
+          }
+        }
+      },
+      {
+        "nodeId" : "n.25",
+        "namespace" : "ignition83",
+        "nativeId" : "_types_/SmartMotor",
+        "nativePath" : [
+          "_types_",
+          "SmartMotor"
+        ],
+        "kind" : "group",
+        "locator" : {
+          "artifactId" : "export",
+          "at" : {
+            "kind" : "json-pointer",
+            "pointer" : "/tags/1/tags/0"
+          }
+        }
+      },
+      {
+        "nodeId" : "n.26",
+        "namespace" : "ignition83",
+        "nativeId" : "_types_/SmartMotor/Running",
+        "nativePath" : [
+          "_types_",
+          "SmartMotor",
+          "Running"
+        ],
+        "kind" : "tag",
+        "locator" : {
+          "artifactId" : "export",
+          "at" : {
+            "kind" : "json-pointer",
+            "pointer" : "/tags/1/tags/0/tags/1"
+          }
+        }
+      },
+      {
+        "nodeId" : "n.27",
+        "namespace" : "ignition83",
+        "nativeId" : "_types_/SmartMotor/Speed",
+        "nativePath" : [
+          "_types_",
+          "SmartMotor",
+          "Speed"
+        ],
+        "kind" : "tag",
+        "locator" : {
+          "artifactId" : "export",
+          "at" : {
+            "kind" : "json-pointer",
+            "pointer" : "/tags/1/tags/0/tags/0"
+          }
+        }
+      },
+      {
+        "nodeId" : "n.28",
+        "namespace" : "ignition83",
+        "nativeId" : "_types_/SmartMotor/Load",
+        "nativePath" : [
+          "_types_",
+          "SmartMotor",
+          "Load"
+        ],
+        "kind" : "operation",
+        "locator" : {
+          "artifactId" : "export",
+          "at" : {
+            "kind" : "json-pointer",
+            "pointer" : "/tags/1/tags/0/tags/2"
+          }
+        },
+        "state" : "stateless",
+        "stateClaimId" : "c.129"
+      },
+      {
+        "nodeId" : "n.29",
+        "namespace" : "ignition83",
+        "nativeId" : "_types_/SmartMotor/Temperature",
+        "nativePath" : [
+          "_types_",
+          "SmartMotor",
+          "Temperature"
+        ],
+        "kind" : "tag",
+        "locator" : {
+          "artifactId" : "export",
+          "at" : {
+            "kind" : "json-pointer",
+            "pointer" : "/tags/1/tags/0/tags/3"
+          }
+        }
+      },
+      {
+        "nodeId" : "n.30",
+        "namespace" : "ignition83",
+        "nativeId" : "_types_/Motor",
+        "nativePath" : [
+          "_types_",
+          "Motor"
+        ],
+        "kind" : "group",
+        "locator" : {
+          "artifactId" : "export",
+          "at" : {
+            "kind" : "json-pointer",
+            "pointer" : "/tags/1/tags/1"
+          }
+        }
+      },
+      {
+        "nodeId" : "n.31",
+        "namespace" : "ignition83",
+        "nativeId" : "_types_/Motor/Running",
+        "nativePath" : [
+          "_types_",
+          "Motor",
+          "Running"
+        ],
+        "kind" : "tag",
+        "locator" : {
+          "artifactId" : "export",
+          "at" : {
+            "kind" : "json-pointer",
+            "pointer" : "/tags/1/tags/1/tags/0"
+          }
+        }
+      },
+      {
+        "nodeId" : "n.32",
+        "namespace" : "ignition83",
+        "nativeId" : "_types_/Motor/Speed",
+        "nativePath" : [
+          "_types_",
+          "Motor",
+          "Speed"
+        ],
+        "kind" : "tag",
+        "locator" : {
+          "artifactId" : "export",
+          "at" : {
+            "kind" : "json-pointer",
+            "pointer" : "/tags/1/tags/1/tags/1"
+          }
+        }
+      },
+      {
+        "nodeId" : "n.33",
+        "namespace" : "ignition83",
+        "nativeId" : "_types_/Motor/Load",
+        "nativePath" : [
+          "_types_",
+          "Motor",
+          "Load"
+        ],
+        "kind" : "operation",
+        "locator" : {
+          "artifactId" : "export",
+          "at" : {
+            "kind" : "json-pointer",
+            "pointer" : "/tags/1/tags/1/tags/2"
+          }
+        },
+        "state" : "stateless",
+        "stateClaimId" : "c.130"
+      }
+    ],
+    "referenceEdges" : [
+      {
+        "edgeId" : "e.0",
+        "owner" : {
+          "nodeId" : "n.0",
+          "field" : "tags"
+        },
+        "relation" : "contains",
+        "targetText" : "Line1/SpeedAlias",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.1",
+        "basis" : "nesting in the export"
+      },
+      {
+        "edgeId" : "e.3",
+        "owner" : {
+          "nodeId" : "n.0",
+          "field" : "tags"
+        },
+        "relation" : "contains",
+        "targetText" : "Line1/Setpoint",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.2",
+        "basis" : "nesting in the export"
+      },
+      {
+        "edgeId" : "e.6",
+        "owner" : {
+          "nodeId" : "n.0",
+          "field" : "tags"
+        },
+        "relation" : "contains",
+        "targetText" : "Line1/Counter",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.4",
+        "basis" : "nesting in the export"
+      },
+      {
+        "edgeId" : "e.7",
+        "owner" : {
+          "nodeId" : "n.4",
+          "field" : "tags"
+        },
+        "relation" : "contains",
+        "targetText" : "Line1/Counter#event/valueChanged",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.5",
+        "basis" : "nesting in the export"
+      },
+      {
+        "edgeId" : "e.10",
+        "owner" : {
+          "nodeId" : "n.0",
+          "field" : "tags"
+        },
+        "relation" : "contains",
+        "targetText" : "Line1/Motor1",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.6",
+        "basis" : "nesting in the export"
+      },
+      {
+        "edgeId" : "e.12",
+        "owner" : {
+          "nodeId" : "n.6",
+          "field" : "tags"
+        },
+        "relation" : "contains",
+        "targetText" : "Line1/Motor1/Running",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.7",
+        "basis" : "nesting in the export"
+      },
+      {
+        "edgeId" : "e.13",
+        "owner" : {
+          "nodeId" : "n.6",
+          "field" : "tags"
+        },
+        "relation" : "contains",
+        "targetText" : "Line1/Motor1/Speed",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.8",
+        "basis" : "nesting in the export"
+      },
+      {
+        "edgeId" : "e.16",
+        "owner" : {
+          "nodeId" : "n.6",
+          "field" : "tags"
+        },
+        "relation" : "contains",
+        "targetText" : "Line1/Motor1/Load",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.9",
+        "basis" : "nesting in the export"
+      },
+      {
+        "edgeId" : "e.18",
+        "owner" : {
+          "nodeId" : "n.0",
+          "field" : "tags"
+        },
+        "relation" : "contains",
+        "targetText" : "Line1/SetpointScaled",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.10",
+        "basis" : "nesting in the export"
+      },
+      {
+        "edgeId" : "e.21",
+        "owner" : {
+          "nodeId" : "n.0",
+          "field" : "tags"
+        },
+        "relation" : "contains",
+        "targetText" : "Line1/Motor2",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.11",
+        "basis" : "nesting in the export"
+      },
+      {
+        "edgeId" : "e.23",
+        "owner" : {
+          "nodeId" : "n.11",
+          "field" : "tags"
+        },
+        "relation" : "contains",
+        "targetText" : "Line1/Motor2/Running",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.12",
+        "basis" : "nesting in the export"
+      },
+      {
+        "edgeId" : "e.24",
+        "owner" : {
+          "nodeId" : "n.11",
+          "field" : "tags"
+        },
+        "relation" : "contains",
+        "targetText" : "Line1/Motor2/Speed",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.13",
+        "basis" : "nesting in the export"
+      },
+      {
+        "edgeId" : "e.27",
+        "owner" : {
+          "nodeId" : "n.11",
+          "field" : "tags"
+        },
+        "relation" : "contains",
+        "targetText" : "Line1/Motor2/Load",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.14",
+        "basis" : "nesting in the export"
+      },
+      {
+        "edgeId" : "e.29",
+        "owner" : {
+          "nodeId" : "n.11",
+          "field" : "tags"
+        },
+        "relation" : "contains",
+        "targetText" : "Line1/Motor2/Temperature",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.15",
+        "basis" : "nesting in the export"
+      },
+      {
+        "edgeId" : "e.32",
+        "owner" : {
+          "nodeId" : "n.0",
+          "field" : "tags"
+        },
+        "relation" : "contains",
+        "targetText" : "Line1/SpeedPct",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.16",
+        "basis" : "nesting in the export"
+      },
+      {
+        "edgeId" : "e.34",
+        "owner" : {
+          "nodeId" : "n.0",
+          "field" : "tags"
+        },
+        "relation" : "contains",
+        "targetText" : "Line1/Batch",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.17",
+        "basis" : "nesting in the export"
+      },
+      {
+        "edgeId" : "e.36",
+        "owner" : {
+          "nodeId" : "n.0",
+          "field" : "tags"
+        },
+        "relation" : "contains",
+        "targetText" : "Line1/Scripted",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.19",
+        "basis" : "nesting in the export"
+      },
+      {
+        "edgeId" : "e.38",
+        "owner" : {
+          "nodeId" : "n.0",
+          "field" : "tags"
+        },
+        "relation" : "contains",
+        "targetText" : "Line1/Speed",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.20",
+        "basis" : "nesting in the export"
+      },
+      {
+        "edgeId" : "e.41",
+        "owner" : {
+          "nodeId" : "n.20",
+          "field" : "tags"
+        },
+        "relation" : "contains",
+        "targetText" : "Line1/Speed#alarm/Overspeed",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.21",
+        "basis" : "nesting in the export"
+      },
+      {
+        "edgeId" : "e.43",
+        "owner" : {
+          "nodeId" : "n.0",
+          "field" : "tags"
+        },
+        "relation" : "contains",
+        "targetText" : "Line1/SpeedChanged",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.22",
+        "basis" : "nesting in the export"
+      },
+      {
+        "edgeId" : "e.45",
+        "owner" : {
+          "nodeId" : "n.0",
+          "field" : "tags"
+        },
+        "relation" : "contains",
+        "targetText" : "Line1/Mode",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.23",
+        "basis" : "nesting in the export"
+      },
+      {
+        "edgeId" : "e.46",
+        "owner" : {
+          "nodeId" : "n.24",
+          "field" : "tags"
+        },
+        "relation" : "contains",
+        "targetText" : "_types_/SmartMotor",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.25",
+        "basis" : "nesting in the export"
+      },
+      {
+        "edgeId" : "e.48",
+        "owner" : {
+          "nodeId" : "n.25",
+          "field" : "tags"
+        },
+        "relation" : "contains",
+        "targetText" : "_types_/SmartMotor/Running",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.26",
+        "basis" : "nesting in the export"
+      },
+      {
+        "edgeId" : "e.49",
+        "owner" : {
+          "nodeId" : "n.25",
+          "field" : "tags"
+        },
+        "relation" : "contains",
+        "targetText" : "_types_/SmartMotor/Speed",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.27",
+        "basis" : "nesting in the export"
+      },
+      {
+        "edgeId" : "e.52",
+        "owner" : {
+          "nodeId" : "n.25",
+          "field" : "tags"
+        },
+        "relation" : "contains",
+        "targetText" : "_types_/SmartMotor/Load",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.28",
+        "basis" : "nesting in the export"
+      },
+      {
+        "edgeId" : "e.54",
+        "owner" : {
+          "nodeId" : "n.25",
+          "field" : "tags"
+        },
+        "relation" : "contains",
+        "targetText" : "_types_/SmartMotor/Temperature",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.29",
+        "basis" : "nesting in the export"
+      },
+      {
+        "edgeId" : "e.57",
+        "owner" : {
+          "nodeId" : "n.24",
+          "field" : "tags"
+        },
+        "relation" : "contains",
+        "targetText" : "_types_/Motor",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.30",
+        "basis" : "nesting in the export"
+      },
+      {
+        "edgeId" : "e.58",
+        "owner" : {
+          "nodeId" : "n.30",
+          "field" : "tags"
+        },
+        "relation" : "contains",
+        "targetText" : "_types_/Motor/Running",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.31",
+        "basis" : "nesting in the export"
+      },
+      {
+        "edgeId" : "e.59",
+        "owner" : {
+          "nodeId" : "n.30",
+          "field" : "tags"
+        },
+        "relation" : "contains",
+        "targetText" : "_types_/Motor/Speed",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.32",
+        "basis" : "nesting in the export"
+      },
+      {
+        "edgeId" : "e.62",
+        "owner" : {
+          "nodeId" : "n.30",
+          "field" : "tags"
+        },
+        "relation" : "contains",
+        "targetText" : "_types_/Motor/Load",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.33",
+        "basis" : "nesting in the export"
+      },
+      {
+        "edgeId" : "e.1",
+        "owner" : {
+          "nodeId" : "n.1",
+          "field" : "sourceTagPath"
+        },
+        "relation" : "reference",
+        "access" : "read",
+        "targetText" : "Line1/Speed",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.20",
+        "basis" : "reference tag source: [.]Speed"
+      },
+      {
+        "edgeId" : "e.2",
+        "owner" : {
+          "nodeId" : "n.1",
+          "field" : "sourceTagPath"
+        },
+        "relation" : "reference",
+        "access" : "write",
+        "targetText" : "Line1/Speed",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.20",
+        "basis" : "reference tag writes through to its source: [.]Speed"
+      },
+      {
+        "edgeId" : "e.4",
+        "owner" : {
+          "nodeId" : "n.2",
+          "field" : "opcServer"
+        },
+        "relation" : "external",
+        "access" : "read",
+        "targetText" : "@external/opc/Ignition OPC UA Server",
+        "resolution" : "external-required",
+        "basis" : "OPC tag reads its server: @external/opc/Ignition OPC UA Server"
+      },
+      {
+        "edgeId" : "e.5",
+        "owner" : {
+          "nodeId" : "n.2",
+          "field" : "opcServer"
+        },
+        "relation" : "external",
+        "access" : "write",
+        "targetText" : "@external/opc/Ignition OPC UA Server",
+        "resolution" : "external-required",
+        "basis" : "OPC tag writes to its server: @external/opc/Ignition OPC UA Server"
+      },
+      {
+        "edgeId" : "e.8",
+        "owner" : {
+          "nodeId" : "n.5",
+          "field" : "eventid"
+        },
+        "relation" : "input",
+        "access" : "event",
+        "targetText" : "Line1/Counter",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.4",
+        "basis" : "the script runs on this tag's event: valueChanged"
+      },
+      {
+        "edgeId" : "e.9",
+        "owner" : {
+          "nodeId" : "n.5",
+          "field" : "script"
+        },
+        "relation" : "reference",
+        "access" : "write",
+        "targetText" : "Line1/Mode",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.23",
+        "basis" : "literal target of system.tag.writeBlocking: [.]Mode"
+      },
+      {
+        "edgeId" : "e.11",
+        "owner" : {
+          "nodeId" : "n.6",
+          "field" : "typeId"
+        },
+        "relation" : "inherits",
+        "access" : "read",
+        "targetText" : "_types_/Motor",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.30",
+        "basis" : "the effective configuration is read from the type: Motor"
+      },
+      {
+        "edgeId" : "e.14",
+        "owner" : {
+          "nodeId" : "n.8",
+          "field" : "opcServer"
+        },
+        "relation" : "external",
+        "access" : "read",
+        "targetText" : "@external/opc/Ignition OPC UA Server",
+        "resolution" : "external-required",
+        "basis" : "OPC tag reads its server: @external/opc/Ignition OPC UA Server"
+      },
+      {
+        "edgeId" : "e.15",
+        "owner" : {
+          "nodeId" : "n.8",
+          "field" : "opcServer"
+        },
+        "relation" : "external",
+        "access" : "write",
+        "targetText" : "@external/opc/Ignition OPC UA Server",
+        "resolution" : "external-required",
+        "basis" : "OPC tag writes to its server: @external/opc/Ignition OPC UA Server"
+      },
+      {
+        "edgeId" : "e.17",
+        "owner" : {
+          "nodeId" : "n.9",
+          "field" : "expression"
+        },
+        "relation" : "input",
+        "access" : "read",
+        "targetText" : "Line1/Motor1/Speed",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.8",
+        "basis" : "expression reference: [.]Speed"
+      },
+      {
+        "edgeId" : "e.19",
+        "owner" : {
+          "nodeId" : "n.10",
+          "field" : "sourceTagPath"
+        },
+        "relation" : "reference",
+        "access" : "read",
+        "targetText" : "Line1/Setpoint",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.2",
+        "basis" : "derived tag source: [.]Setpoint"
+      },
+      {
+        "edgeId" : "e.20",
+        "owner" : {
+          "nodeId" : "n.10",
+          "field" : "sourceTagPath"
+        },
+        "relation" : "reference",
+        "access" : "write",
+        "targetText" : "Line1/Setpoint",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.2",
+        "basis" : "derived tag writes through to its source: [.]Setpoint"
+      },
+      {
+        "edgeId" : "e.22",
+        "owner" : {
+          "nodeId" : "n.11",
+          "field" : "typeId"
+        },
+        "relation" : "inherits",
+        "access" : "read",
+        "targetText" : "_types_/SmartMotor",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.25",
+        "basis" : "the effective configuration is read from the type: SmartMotor"
+      },
+      {
+        "edgeId" : "e.25",
+        "owner" : {
+          "nodeId" : "n.13",
+          "field" : "opcServer"
+        },
+        "relation" : "external",
+        "access" : "read",
+        "targetText" : "@external/opc/Ignition OPC UA Server",
+        "resolution" : "external-required",
+        "basis" : "OPC tag reads its server: @external/opc/Ignition OPC UA Server"
+      },
+      {
+        "edgeId" : "e.26",
+        "owner" : {
+          "nodeId" : "n.13",
+          "field" : "opcServer"
+        },
+        "relation" : "external",
+        "access" : "write",
+        "targetText" : "@external/opc/Ignition OPC UA Server",
+        "resolution" : "external-required",
+        "basis" : "OPC tag writes to its server: @external/opc/Ignition OPC UA Server"
+      },
+      {
+        "edgeId" : "e.28",
+        "owner" : {
+          "nodeId" : "n.14",
+          "field" : "expression"
+        },
+        "relation" : "input",
+        "access" : "read",
+        "targetText" : "Line1/Motor2/Speed",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.13",
+        "basis" : "expression reference: [.]Speed"
+      },
+      {
+        "edgeId" : "e.30",
+        "owner" : {
+          "nodeId" : "n.15",
+          "field" : "opcServer"
+        },
+        "relation" : "external",
+        "access" : "read",
+        "targetText" : "@external/opc/Ignition OPC UA Server",
+        "resolution" : "external-required",
+        "basis" : "OPC tag reads its server: @external/opc/Ignition OPC UA Server"
+      },
+      {
+        "edgeId" : "e.31",
+        "owner" : {
+          "nodeId" : "n.15",
+          "field" : "opcServer"
+        },
+        "relation" : "external",
+        "access" : "write",
+        "targetText" : "@external/opc/Ignition OPC UA Server",
+        "resolution" : "external-required",
+        "basis" : "OPC tag writes to its server: @external/opc/Ignition OPC UA Server"
+      },
+      {
+        "edgeId" : "e.33",
+        "owner" : {
+          "nodeId" : "n.16",
+          "field" : "expression"
+        },
+        "relation" : "input",
+        "access" : "read",
+        "targetText" : "Line1/Speed",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.20",
+        "basis" : "expression reference: [.]Speed"
+      },
+      {
+        "edgeId" : "e.35",
+        "owner" : {
+          "nodeId" : "n.17",
+          "field" : "datasource"
+        },
+        "relation" : "external",
+        "access" : "read",
+        "targetText" : "@external/db/MES",
+        "resolution" : "external-required",
+        "basis" : "query tag uses its datasource: @external/db/MES"
+      },
+      {
+        "edgeId" : "e.37",
+        "owner" : {
+          "nodeId" : "n.19",
+          "field" : "expression"
+        },
+        "relation" : "input",
+        "access" : "read",
+        "targetText" : "Line1/Speed",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.20",
+        "basis" : "expression reference: [.]Speed"
+      },
+      {
+        "edgeId" : "e.39",
+        "owner" : {
+          "nodeId" : "n.20",
+          "field" : "opcServer"
+        },
+        "relation" : "external",
+        "access" : "read",
+        "targetText" : "@external/opc/Ignition OPC UA Server",
+        "resolution" : "external-required",
+        "basis" : "OPC tag reads its server: @external/opc/Ignition OPC UA Server"
+      },
+      {
+        "edgeId" : "e.40",
+        "owner" : {
+          "nodeId" : "n.20",
+          "field" : "opcServer"
+        },
+        "relation" : "external",
+        "access" : "write",
+        "targetText" : "@external/opc/Ignition OPC UA Server",
+        "resolution" : "external-required",
+        "basis" : "OPC tag writes to its server: @external/opc/Ignition OPC UA Server"
+      },
+      {
+        "edgeId" : "e.42",
+        "owner" : {
+          "nodeId" : "n.21",
+          "field" : "name"
+        },
+        "relation" : "policy",
+        "access" : "read",
+        "targetText" : "Line1/Speed",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.20",
+        "basis" : "an alarm watches its tag: Line1/Speed"
+      },
+      {
+        "edgeId" : "e.44",
+        "owner" : {
+          "nodeId" : "n.22",
+          "field" : "expression"
+        },
+        "relation" : "input",
+        "access" : "read",
+        "targetText" : "Line1/Speed",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.20",
+        "basis" : "expression reference: [.]Speed"
+      },
+      {
+        "edgeId" : "e.47",
+        "owner" : {
+          "nodeId" : "n.25",
+          "field" : "typeId"
+        },
+        "relation" : "inherits",
+        "access" : "read",
+        "targetText" : "_types_/Motor",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.30",
+        "basis" : "the effective configuration is read from the type: Motor"
+      },
+      {
+        "edgeId" : "e.50",
+        "owner" : {
+          "nodeId" : "n.27",
+          "field" : "opcServer"
+        },
+        "relation" : "external",
+        "access" : "read",
+        "targetText" : "@external/opc/Ignition OPC UA Server",
+        "resolution" : "external-required",
+        "basis" : "OPC tag reads its server: @external/opc/Ignition OPC UA Server"
+      },
+      {
+        "edgeId" : "e.51",
+        "owner" : {
+          "nodeId" : "n.27",
+          "field" : "opcServer"
+        },
+        "relation" : "external",
+        "access" : "write",
+        "targetText" : "@external/opc/Ignition OPC UA Server",
+        "resolution" : "external-required",
+        "basis" : "OPC tag writes to its server: @external/opc/Ignition OPC UA Server"
+      },
+      {
+        "edgeId" : "e.53",
+        "owner" : {
+          "nodeId" : "n.28",
+          "field" : "expression"
+        },
+        "relation" : "input",
+        "access" : "read",
+        "targetText" : "_types_/SmartMotor/Speed",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.27",
+        "basis" : "expression reference: [.]Speed"
+      },
+      {
+        "edgeId" : "e.55",
+        "owner" : {
+          "nodeId" : "n.29",
+          "field" : "opcServer"
+        },
+        "relation" : "external",
+        "access" : "read",
+        "targetText" : "@external/opc/Ignition OPC UA Server",
+        "resolution" : "external-required",
+        "basis" : "OPC tag reads its server: @external/opc/Ignition OPC UA Server"
+      },
+      {
+        "edgeId" : "e.56",
+        "owner" : {
+          "nodeId" : "n.29",
+          "field" : "opcServer"
+        },
+        "relation" : "external",
+        "access" : "write",
+        "targetText" : "@external/opc/Ignition OPC UA Server",
+        "resolution" : "external-required",
+        "basis" : "OPC tag writes to its server: @external/opc/Ignition OPC UA Server"
+      },
+      {
+        "edgeId" : "e.60",
+        "owner" : {
+          "nodeId" : "n.32",
+          "field" : "opcServer"
+        },
+        "relation" : "external",
+        "access" : "read",
+        "targetText" : "@external/opc/Ignition OPC UA Server",
+        "resolution" : "external-required",
+        "basis" : "OPC tag reads its server: @external/opc/Ignition OPC UA Server"
+      },
+      {
+        "edgeId" : "e.61",
+        "owner" : {
+          "nodeId" : "n.32",
+          "field" : "opcServer"
+        },
+        "relation" : "external",
+        "access" : "write",
+        "targetText" : "@external/opc/Ignition OPC UA Server",
+        "resolution" : "external-required",
+        "basis" : "OPC tag writes to its server: @external/opc/Ignition OPC UA Server"
+      },
+      {
+        "edgeId" : "e.63",
+        "owner" : {
+          "nodeId" : "n.33",
+          "field" : "expression"
+        },
+        "relation" : "input",
+        "access" : "read",
+        "targetText" : "_types_/Motor/Speed",
+        "resolution" : "resolved",
+        "targetNodeId" : "n.32",
+        "basis" : "expression reference: [.]Speed"
+      }
+    ],
+    "claims" : [
+      {
+        "claimId" : "c.0",
+        "subject" : {
+          "nodeId" : "n.1",
+          "field" : "dataType"
+        },
+        "value" : "Float8",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/0/dataType"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.1",
+        "subject" : {
+          "nodeId" : "n.1",
+          "field" : "valueSource"
+        },
+        "value" : "reference",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/0/valueSource"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.2",
+        "subject" : {
+          "nodeId" : "n.1",
+          "field" : "sourceTagPath"
+        },
+        "value" : "[.]Speed",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/0/sourceTagPath"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.3",
+        "subject" : {
+          "nodeId" : "n.2",
+          "field" : "dataType"
+        },
+        "value" : "Float8",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/1/dataType"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.4",
+        "subject" : {
+          "nodeId" : "n.2",
+          "field" : "valueSource"
+        },
+        "value" : "opc",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/1/valueSource"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.5",
+        "subject" : {
+          "nodeId" : "n.2",
+          "field" : "readOnly"
+        },
+        "value" : false,
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/1/readOnly"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.6",
+        "subject" : {
+          "nodeId" : "n.2",
+          "field" : "opcServer"
+        },
+        "value" : "Ignition OPC UA Server",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/1/opcServer"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.7",
+        "subject" : {
+          "nodeId" : "n.2",
+          "field" : "opcItemPath.raw"
+        },
+        "value" : "ns=1;s=[Sim]_Meta:Writeable/WriteableFloat1",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/1/opcItemPath"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.8",
+        "subject" : {
+          "nodeId" : "n.4",
+          "field" : "dataType"
+        },
+        "value" : "Int4",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/2/dataType"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.9",
+        "subject" : {
+          "nodeId" : "n.4",
+          "field" : "valueSource"
+        },
+        "value" : "memory",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/2/valueSource"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.10",
+        "subject" : {
+          "nodeId" : "n.4",
+          "field" : "historyEnabled"
+        },
+        "value" : true,
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/2/historyEnabled"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.11",
+        "subject" : {
+          "nodeId" : "n.6",
+          "field" : "tagType"
+        },
+        "value" : "UdtInstance",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/3/tagType"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.12",
+        "subject" : {
+          "nodeId" : "n.6",
+          "field" : "parameters.DeviceName"
+        },
+        "value" : "Sim",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/parameters/DeviceName"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.13",
+        "subject" : {
+          "nodeId" : "n.6",
+          "field" : "parameters.Index"
+        },
+        "value" : 2,
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/3/parameters/Index"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.14",
+        "subject" : {
+          "nodeId" : "n.7",
+          "field" : "dataType"
+        },
+        "value" : "Boolean",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/0/dataType"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.15",
+        "subject" : {
+          "nodeId" : "n.7",
+          "field" : "valueSource"
+        },
+        "value" : "memory",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/0/valueSource"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.16",
+        "subject" : {
+          "nodeId" : "n.8",
+          "field" : "dataType"
+        },
+        "value" : "Float8",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/1/dataType"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.17",
+        "subject" : {
+          "nodeId" : "n.8",
+          "field" : "valueSource"
+        },
+        "value" : "opc",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/1/valueSource"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.18",
+        "subject" : {
+          "nodeId" : "n.8",
+          "field" : "engUnit"
+        },
+        "value" : "rpm",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/1/engUnit"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.19",
+        "subject" : {
+          "nodeId" : "n.8",
+          "field" : "engLow"
+        },
+        "value" : 0,
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/1/engLow"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.20",
+        "subject" : {
+          "nodeId" : "n.8",
+          "field" : "engHigh"
+        },
+        "value" : 1500,
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/1/engHigh"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.21",
+        "subject" : {
+          "nodeId" : "n.8",
+          "field" : "opcServer"
+        },
+        "value" : "Ignition OPC UA Server",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/1/opcServer"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.22",
+        "subject" : {
+          "nodeId" : "n.8",
+          "field" : "opcItemPath.raw"
+        },
+        "value" : "ns=1;s=[{DeviceName}]_Meta:Ramp/Ramp{Index}",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/1/opcItemPath"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.claims",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.23",
+        "subject" : {
+          "nodeId" : "n.8",
+          "field" : "opcItemPath.bindType"
+        },
+        "value" : "parameter",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/1/opcItemPath"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.claims",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.24",
+        "subject" : {
+          "nodeId" : "n.8",
+          "field" : "opcItemPath.resolved"
+        },
+        "value" : "ns=1;s=[Sim]_Meta:Ramp/Ramp2",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/1/opcItemPath"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.25",
+        "subject" : {
+          "nodeId" : "n.9",
+          "field" : "dataType"
+        },
+        "value" : "Float8",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/2/dataType"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.26",
+        "subject" : {
+          "nodeId" : "n.9",
+          "field" : "valueSource"
+        },
+        "value" : "expr",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/2/valueSource"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.27",
+        "subject" : {
+          "nodeId" : "n.9",
+          "field" : "expression"
+        },
+        "value" : "{[.]Speed} / 15",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/2/expression"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.28",
+        "subject" : {
+          "nodeId" : "n.10",
+          "field" : "dataType"
+        },
+        "value" : "Float8",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/4/dataType"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.29",
+        "subject" : {
+          "nodeId" : "n.10",
+          "field" : "valueSource"
+        },
+        "value" : "derived",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/4/valueSource"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.30",
+        "subject" : {
+          "nodeId" : "n.10",
+          "field" : "sourceTagPath"
+        },
+        "value" : "[.]Setpoint",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/4/sourceTagPath"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.31",
+        "subject" : {
+          "nodeId" : "n.10",
+          "field" : "deriveExpressionGetter"
+        },
+        "value" : "{source} * 10",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/4/deriveExpressionGetter"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.32",
+        "subject" : {
+          "nodeId" : "n.10",
+          "field" : "deriveExpressionSetter"
+        },
+        "value" : "{value} / 10",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/4/deriveExpressionSetter"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.33",
+        "subject" : {
+          "nodeId" : "n.11",
+          "field" : "tagType"
+        },
+        "value" : "UdtInstance",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/5/tagType"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.34",
+        "subject" : {
+          "nodeId" : "n.11",
+          "field" : "parameters.DeviceName"
+        },
+        "value" : "Sim",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/parameters/DeviceName"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.35",
+        "subject" : {
+          "nodeId" : "n.11",
+          "field" : "parameters.Index"
+        },
+        "value" : 3,
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/5/parameters/Index"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.36",
+        "subject" : {
+          "nodeId" : "n.12",
+          "field" : "dataType"
+        },
+        "value" : "Boolean",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/0/dataType"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.37",
+        "subject" : {
+          "nodeId" : "n.12",
+          "field" : "valueSource"
+        },
+        "value" : "memory",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/0/valueSource"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.38",
+        "subject" : {
+          "nodeId" : "n.13",
+          "field" : "dataType"
+        },
+        "value" : "Float8",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/1/dataType"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.39",
+        "subject" : {
+          "nodeId" : "n.13",
+          "field" : "valueSource"
+        },
+        "value" : "opc",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/1/valueSource"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.40",
+        "subject" : {
+          "nodeId" : "n.13",
+          "field" : "engUnit"
+        },
+        "value" : "rpm",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/1/engUnit"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.41",
+        "subject" : {
+          "nodeId" : "n.13",
+          "field" : "engLow"
+        },
+        "value" : 0,
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/1/engLow"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.42",
+        "subject" : {
+          "nodeId" : "n.13",
+          "field" : "engHigh"
+        },
+        "value" : 1800,
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/5/tags/1/engHigh"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.43",
+        "subject" : {
+          "nodeId" : "n.13",
+          "field" : "opcServer"
+        },
+        "value" : "Ignition OPC UA Server",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/1/opcServer"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.44",
+        "subject" : {
+          "nodeId" : "n.13",
+          "field" : "opcItemPath.raw"
+        },
+        "value" : "ns=1;s=[{DeviceName}]_Meta:Ramp/Ramp{Index}",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/1/opcItemPath"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.claims",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.45",
+        "subject" : {
+          "nodeId" : "n.13",
+          "field" : "opcItemPath.bindType"
+        },
+        "value" : "parameter",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/1/opcItemPath"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.claims",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.46",
+        "subject" : {
+          "nodeId" : "n.13",
+          "field" : "opcItemPath.resolved"
+        },
+        "value" : "ns=1;s=[Sim]_Meta:Ramp/Ramp3",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/1/opcItemPath"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.47",
+        "subject" : {
+          "nodeId" : "n.14",
+          "field" : "dataType"
+        },
+        "value" : "Float8",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/2/dataType"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.48",
+        "subject" : {
+          "nodeId" : "n.14",
+          "field" : "valueSource"
+        },
+        "value" : "expr",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/2/valueSource"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.49",
+        "subject" : {
+          "nodeId" : "n.14",
+          "field" : "expression"
+        },
+        "value" : "{[.]Speed} / 15",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/2/expression"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.50",
+        "subject" : {
+          "nodeId" : "n.15",
+          "field" : "dataType"
+        },
+        "value" : "Float8",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/0/tags/3/dataType"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.51",
+        "subject" : {
+          "nodeId" : "n.15",
+          "field" : "valueSource"
+        },
+        "value" : "opc",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/0/tags/3/valueSource"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.52",
+        "subject" : {
+          "nodeId" : "n.15",
+          "field" : "engUnit"
+        },
+        "value" : "degC",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/0/tags/3/engUnit"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.53",
+        "subject" : {
+          "nodeId" : "n.15",
+          "field" : "opcServer"
+        },
+        "value" : "Ignition OPC UA Server",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/0/tags/3/opcServer"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.54",
+        "subject" : {
+          "nodeId" : "n.15",
+          "field" : "opcItemPath.raw"
+        },
+        "value" : "ns=1;s=[{DeviceName}]_Meta:Sine/Sine{Index}",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/0/tags/3/opcItemPath"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.claims",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.55",
+        "subject" : {
+          "nodeId" : "n.15",
+          "field" : "opcItemPath.bindType"
+        },
+        "value" : "parameter",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/0/tags/3/opcItemPath"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.claims",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.56",
+        "subject" : {
+          "nodeId" : "n.15",
+          "field" : "opcItemPath.resolved"
+        },
+        "value" : "ns=1;s=[Sim]_Meta:Sine/Sine3",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/0/tags/3/opcItemPath"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.57",
+        "subject" : {
+          "nodeId" : "n.16",
+          "field" : "dataType"
+        },
+        "value" : "Float8",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/6/dataType"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.58",
+        "subject" : {
+          "nodeId" : "n.16",
+          "field" : "valueSource"
+        },
+        "value" : "expr",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/6/valueSource"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.59",
+        "subject" : {
+          "nodeId" : "n.16",
+          "field" : "expression"
+        },
+        "value" : "{[.]Speed} / 15",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/6/expression"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.60",
+        "subject" : {
+          "nodeId" : "n.17",
+          "field" : "dataType"
+        },
+        "value" : "String",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/7/dataType"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.61",
+        "subject" : {
+          "nodeId" : "n.17",
+          "field" : "valueSource"
+        },
+        "value" : "db",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/7/valueSource"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.62",
+        "subject" : {
+          "nodeId" : "n.17",
+          "field" : "datasource"
+        },
+        "value" : "MES",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/7/datasource"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.63",
+        "subject" : {
+          "nodeId" : "n.17",
+          "field" : "queryType"
+        },
+        "value" : "Select",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/7/queryType"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.64",
+        "subject" : {
+          "nodeId" : "n.17",
+          "field" : "query"
+        },
+        "value" : "SELECT batch_id FROM batches WHERE line = 1 ORDER BY started DESC LIMIT 1",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/7/query"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.65",
+        "subject" : {
+          "nodeId" : "n.19",
+          "field" : "dataType"
+        },
+        "value" : "Float8",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/8/dataType"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.66",
+        "subject" : {
+          "nodeId" : "n.19",
+          "field" : "valueSource"
+        },
+        "value" : "expr",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/8/valueSource"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.67",
+        "subject" : {
+          "nodeId" : "n.19",
+          "field" : "expression"
+        },
+        "value" : "runScript(\"project.calc.load\", 0, {[.]Speed})",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/8/expression"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.68",
+        "subject" : {
+          "nodeId" : "n.20",
+          "field" : "dataType"
+        },
+        "value" : "Float8",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/9/dataType"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.69",
+        "subject" : {
+          "nodeId" : "n.20",
+          "field" : "valueSource"
+        },
+        "value" : "opc",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/9/valueSource"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.70",
+        "subject" : {
+          "nodeId" : "n.20",
+          "field" : "engUnit"
+        },
+        "value" : "rpm",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/9/engUnit"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.71",
+        "subject" : {
+          "nodeId" : "n.20",
+          "field" : "engLow"
+        },
+        "value" : 0,
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/9/engLow"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.72",
+        "subject" : {
+          "nodeId" : "n.20",
+          "field" : "engHigh"
+        },
+        "value" : 1500,
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/9/engHigh"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.73",
+        "subject" : {
+          "nodeId" : "n.20",
+          "field" : "documentation"
+        },
+        "value" : "Line speed from the simulator",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/9/documentation"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.74",
+        "subject" : {
+          "nodeId" : "n.20",
+          "field" : "opcServer"
+        },
+        "value" : "Ignition OPC UA Server",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/9/opcServer"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.75",
+        "subject" : {
+          "nodeId" : "n.20",
+          "field" : "opcItemPath.raw"
+        },
+        "value" : "ns=1;s=[Sim]_Meta:Ramp/Ramp0",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/9/opcItemPath"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.76",
+        "subject" : {
+          "nodeId" : "n.21",
+          "field" : "mode"
+        },
+        "value" : "AboveValue",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/9/alarms/0/mode"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.77",
+        "subject" : {
+          "nodeId" : "n.21",
+          "field" : "priority"
+        },
+        "value" : "High",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/9/alarms/0/priority"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.78",
+        "subject" : {
+          "nodeId" : "n.21",
+          "field" : "setpointA"
+        },
+        "value" : 1400,
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/9/alarms/0/setpointA"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.79",
+        "subject" : {
+          "nodeId" : "n.22",
+          "field" : "dataType"
+        },
+        "value" : "Boolean",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/10/dataType"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.80",
+        "subject" : {
+          "nodeId" : "n.22",
+          "field" : "valueSource"
+        },
+        "value" : "expr",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/10/valueSource"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.81",
+        "subject" : {
+          "nodeId" : "n.22",
+          "field" : "expression"
+        },
+        "value" : "hasChanged({[.]Speed})",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/10/expression"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.82",
+        "subject" : {
+          "nodeId" : "n.23",
+          "field" : "dataType"
+        },
+        "value" : "Int4",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/11/dataType"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.83",
+        "subject" : {
+          "nodeId" : "n.23",
+          "field" : "valueSource"
+        },
+        "value" : "memory",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/11/valueSource"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.84",
+        "subject" : {
+          "nodeId" : "n.25",
+          "field" : "tagType"
+        },
+        "value" : "UdtType",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/0/tagType"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.85",
+        "subject" : {
+          "nodeId" : "n.25",
+          "field" : "parameters.DeviceName"
+        },
+        "value" : "Sim",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/parameters/DeviceName"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.86",
+        "subject" : {
+          "nodeId" : "n.25",
+          "field" : "parameters.Index"
+        },
+        "value" : 1,
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/parameters/Index"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.87",
+        "subject" : {
+          "nodeId" : "n.26",
+          "field" : "dataType"
+        },
+        "value" : "Boolean",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/0/dataType"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.88",
+        "subject" : {
+          "nodeId" : "n.26",
+          "field" : "valueSource"
+        },
+        "value" : "memory",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/0/valueSource"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.89",
+        "subject" : {
+          "nodeId" : "n.27",
+          "field" : "dataType"
+        },
+        "value" : "Float8",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/1/dataType"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.90",
+        "subject" : {
+          "nodeId" : "n.27",
+          "field" : "valueSource"
+        },
+        "value" : "opc",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/1/valueSource"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.91",
+        "subject" : {
+          "nodeId" : "n.27",
+          "field" : "engUnit"
+        },
+        "value" : "rpm",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/1/engUnit"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.92",
+        "subject" : {
+          "nodeId" : "n.27",
+          "field" : "engLow"
+        },
+        "value" : 0,
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/1/engLow"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.93",
+        "subject" : {
+          "nodeId" : "n.27",
+          "field" : "engHigh"
+        },
+        "value" : 1500,
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/1/engHigh"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.94",
+        "subject" : {
+          "nodeId" : "n.27",
+          "field" : "opcServer"
+        },
+        "value" : "Ignition OPC UA Server",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/1/opcServer"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.95",
+        "subject" : {
+          "nodeId" : "n.27",
+          "field" : "opcItemPath.raw"
+        },
+        "value" : "ns=1;s=[{DeviceName}]_Meta:Ramp/Ramp{Index}",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/1/opcItemPath"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.claims",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.96",
+        "subject" : {
+          "nodeId" : "n.27",
+          "field" : "opcItemPath.bindType"
+        },
+        "value" : "parameter",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/1/opcItemPath"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.claims",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.97",
+        "subject" : {
+          "nodeId" : "n.27",
+          "field" : "opcItemPath.resolved"
+        },
+        "value" : "ns=1;s=[Sim]_Meta:Ramp/Ramp1",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/1/opcItemPath"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.98",
+        "subject" : {
+          "nodeId" : "n.28",
+          "field" : "dataType"
+        },
+        "value" : "Float8",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/2/dataType"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.99",
+        "subject" : {
+          "nodeId" : "n.28",
+          "field" : "valueSource"
+        },
+        "value" : "expr",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/2/valueSource"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.100",
+        "subject" : {
+          "nodeId" : "n.28",
+          "field" : "expression"
+        },
+        "value" : "{[.]Speed} / 15",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/2/expression"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.101",
+        "subject" : {
+          "nodeId" : "n.29",
+          "field" : "dataType"
+        },
+        "value" : "Float8",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/0/tags/3/dataType"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.102",
+        "subject" : {
+          "nodeId" : "n.29",
+          "field" : "valueSource"
+        },
+        "value" : "opc",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/0/tags/3/valueSource"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.103",
+        "subject" : {
+          "nodeId" : "n.29",
+          "field" : "engUnit"
+        },
+        "value" : "degC",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/0/tags/3/engUnit"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.104",
+        "subject" : {
+          "nodeId" : "n.29",
+          "field" : "opcServer"
+        },
+        "value" : "Ignition OPC UA Server",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/0/tags/3/opcServer"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.105",
+        "subject" : {
+          "nodeId" : "n.29",
+          "field" : "opcItemPath.raw"
+        },
+        "value" : "ns=1;s=[{DeviceName}]_Meta:Sine/Sine{Index}",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/0/tags/3/opcItemPath"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.106",
+        "subject" : {
+          "nodeId" : "n.29",
+          "field" : "opcItemPath.bindType"
+        },
+        "value" : "parameter",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/0/tags/3/opcItemPath"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.107",
+        "subject" : {
+          "nodeId" : "n.29",
+          "field" : "opcItemPath.resolved"
+        },
+        "value" : "ns=1;s=[Sim]_Meta:Sine/Sine1",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/0/tags/3/opcItemPath"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.108",
+        "subject" : {
+          "nodeId" : "n.30",
+          "field" : "tagType"
+        },
+        "value" : "UdtType",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tagType"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.109",
+        "subject" : {
+          "nodeId" : "n.30",
+          "field" : "parameters.DeviceName"
+        },
+        "value" : "Sim",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/parameters/DeviceName"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.110",
+        "subject" : {
+          "nodeId" : "n.30",
+          "field" : "parameters.Index"
+        },
+        "value" : 1,
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/parameters/Index"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.111",
+        "subject" : {
+          "nodeId" : "n.31",
+          "field" : "dataType"
+        },
+        "value" : "Boolean",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/0/dataType"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.112",
+        "subject" : {
+          "nodeId" : "n.31",
+          "field" : "valueSource"
+        },
+        "value" : "memory",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/0/valueSource"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.113",
+        "subject" : {
+          "nodeId" : "n.32",
+          "field" : "dataType"
+        },
+        "value" : "Float8",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/1/dataType"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.114",
+        "subject" : {
+          "nodeId" : "n.32",
+          "field" : "valueSource"
+        },
+        "value" : "opc",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/1/valueSource"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.115",
+        "subject" : {
+          "nodeId" : "n.32",
+          "field" : "engUnit"
+        },
+        "value" : "rpm",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/1/engUnit"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.116",
+        "subject" : {
+          "nodeId" : "n.32",
+          "field" : "engLow"
+        },
+        "value" : 0,
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/1/engLow"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.117",
+        "subject" : {
+          "nodeId" : "n.32",
+          "field" : "engHigh"
+        },
+        "value" : 1500,
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/1/engHigh"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.118",
+        "subject" : {
+          "nodeId" : "n.32",
+          "field" : "opcServer"
+        },
+        "value" : "Ignition OPC UA Server",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/1/opcServer"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.119",
+        "subject" : {
+          "nodeId" : "n.32",
+          "field" : "opcItemPath.raw"
+        },
+        "value" : "ns=1;s=[{DeviceName}]_Meta:Ramp/Ramp{Index}",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/1/opcItemPath"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.120",
+        "subject" : {
+          "nodeId" : "n.32",
+          "field" : "opcItemPath.bindType"
+        },
+        "value" : "parameter",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/1/opcItemPath"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.121",
+        "subject" : {
+          "nodeId" : "n.32",
+          "field" : "opcItemPath.resolved"
+        },
+        "value" : "ns=1;s=[Sim]_Meta:Ramp/Ramp1",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/1/opcItemPath"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.effective-config",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.122",
+        "subject" : {
+          "nodeId" : "n.33",
+          "field" : "dataType"
+        },
+        "value" : "Float8",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/2/dataType"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.123",
+        "subject" : {
+          "nodeId" : "n.33",
+          "field" : "valueSource"
+        },
+        "value" : "expr",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/2/valueSource"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.124",
+        "subject" : {
+          "nodeId" : "n.33",
+          "field" : "expression"
+        },
+        "value" : "{[.]Speed} / 15",
+        "evidenceBasis" : "observed-in-artifact",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/2/expression"
+            }
+          }
+        ],
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.125",
+        "subject" : {
+          "nodeId" : "n.9",
+          "field" : "state"
+        },
+        "value" : "stateless",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/2/expression"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.expression-state",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.126",
+        "subject" : {
+          "nodeId" : "n.14",
+          "field" : "state"
+        },
+        "value" : "stateless",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/2/expression"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.expression-state",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.127",
+        "subject" : {
+          "nodeId" : "n.16",
+          "field" : "state"
+        },
+        "value" : "stateless",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/6/expression"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.expression-state",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.128",
+        "subject" : {
+          "nodeId" : "n.22",
+          "field" : "state"
+        },
+        "value" : "stateful",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/0/tags/10/expression"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.expression-state",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.129",
+        "subject" : {
+          "nodeId" : "n.28",
+          "field" : "state"
+        },
+        "value" : "stateless",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/2/expression"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.expression-state",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      },
+      {
+        "claimId" : "c.130",
+        "subject" : {
+          "nodeId" : "n.33",
+          "field" : "state"
+        },
+        "value" : "stateless",
+        "evidenceBasis" : "derived-by-rule",
+        "locators" : [
+          {
+            "artifactId" : "export",
+            "at" : {
+              "kind" : "json-pointer",
+              "pointer" : "/tags/1/tags/1/tags/2/expression"
+            }
+          }
+        ],
+        "rule" : {
+          "ruleId" : "ignition83.expression-state",
+          "version" : "1.2.0"
+        },
+        "status" : "asserted"
+      }
+    ],
+    "unresolved" : [
+      {
+        "issueId" : "u.0",
+        "code" : "external-required",
+        "nodeId" : "n.3",
+        "reason" : "the opc connection is configured on the gateway, not in this export",
+        "affectedNodeIds" : [
+          "n.3"
+        ]
+      },
+      {
+        "issueId" : "u.1",
+        "code" : "behavior-unknown",
+        "nodeId" : "n.5",
+        "reason" : "a tag event script is not executed",
+        "affectedNodeIds" : [
+          "n.5"
+        ]
+      },
+      {
+        "issueId" : "u.2",
+        "code" : "external-required",
+        "nodeId" : "n.18",
+        "reason" : "the db connection is configured on the gateway, not in this export",
+        "affectedNodeIds" : [
+          "n.18"
+        ]
+      },
+      {
+        "issueId" : "u.3",
+        "code" : "behavior-unknown",
+        "nodeId" : "n.17",
+        "field" : "query",
+        "reason" : "SQL is never run; what it returns is not known",
+        "affectedNodeIds" : [
+          "n.17"
+        ]
+      },
+      {
+        "issueId" : "u.4",
+        "code" : "behavior-unknown",
+        "nodeId" : "n.19",
+        "field" : "expression",
+        "reason" : "the expression calls a function this profile does not classify",
+        "affectedNodeIds" : [
+          "n.19"
+        ]
+      },
+      {
+        "issueId" : "u.5",
+        "code" : "external-required",
+        "nodeId" : "n.2",
+        "field" : "opcServer",
+        "reason" : "the target is outside this export",
+        "affectedNodeIds" : [
+          "n.2"
+        ],
+        "edgeId" : "e.4"
+      },
+      {
+        "issueId" : "u.6",
+        "code" : "external-required",
+        "nodeId" : "n.2",
+        "field" : "opcServer",
+        "reason" : "the target is outside this export",
+        "affectedNodeIds" : [
+          "n.2"
+        ],
+        "edgeId" : "e.5"
+      },
+      {
+        "issueId" : "u.7",
+        "code" : "external-required",
+        "nodeId" : "n.8",
+        "field" : "opcServer",
+        "reason" : "the target is outside this export",
+        "affectedNodeIds" : [
+          "n.8"
+        ],
+        "edgeId" : "e.14"
+      },
+      {
+        "issueId" : "u.8",
+        "code" : "external-required",
+        "nodeId" : "n.8",
+        "field" : "opcServer",
+        "reason" : "the target is outside this export",
+        "affectedNodeIds" : [
+          "n.8"
+        ],
+        "edgeId" : "e.15"
+      },
+      {
+        "issueId" : "u.9",
+        "code" : "external-required",
+        "nodeId" : "n.13",
+        "field" : "opcServer",
+        "reason" : "the target is outside this export",
+        "affectedNodeIds" : [
+          "n.13"
+        ],
+        "edgeId" : "e.25"
+      },
+      {
+        "issueId" : "u.10",
+        "code" : "external-required",
+        "nodeId" : "n.13",
+        "field" : "opcServer",
+        "reason" : "the target is outside this export",
+        "affectedNodeIds" : [
+          "n.13"
+        ],
+        "edgeId" : "e.26"
+      },
+      {
+        "issueId" : "u.11",
+        "code" : "external-required",
+        "nodeId" : "n.15",
+        "field" : "opcServer",
+        "reason" : "the target is outside this export",
+        "affectedNodeIds" : [
+          "n.15"
+        ],
+        "edgeId" : "e.30"
+      },
+      {
+        "issueId" : "u.12",
+        "code" : "external-required",
+        "nodeId" : "n.15",
+        "field" : "opcServer",
+        "reason" : "the target is outside this export",
+        "affectedNodeIds" : [
+          "n.15"
+        ],
+        "edgeId" : "e.31"
+      },
+      {
+        "issueId" : "u.13",
+        "code" : "external-required",
+        "nodeId" : "n.17",
+        "field" : "datasource",
+        "reason" : "the target is outside this export",
+        "affectedNodeIds" : [
+          "n.17"
+        ],
+        "edgeId" : "e.35"
+      },
+      {
+        "issueId" : "u.14",
+        "code" : "external-required",
+        "nodeId" : "n.20",
+        "field" : "opcServer",
+        "reason" : "the target is outside this export",
+        "affectedNodeIds" : [
+          "n.20"
+        ],
+        "edgeId" : "e.39"
+      },
+      {
+        "issueId" : "u.15",
+        "code" : "external-required",
+        "nodeId" : "n.20",
+        "field" : "opcServer",
+        "reason" : "the target is outside this export",
+        "affectedNodeIds" : [
+          "n.20"
+        ],
+        "edgeId" : "e.40"
+      },
+      {
+        "issueId" : "u.16",
+        "code" : "external-required",
+        "nodeId" : "n.27",
+        "field" : "opcServer",
+        "reason" : "the target is outside this export",
+        "affectedNodeIds" : [
+          "n.27"
+        ],
+        "edgeId" : "e.50"
+      },
+      {
+        "issueId" : "u.17",
+        "code" : "external-required",
+        "nodeId" : "n.27",
+        "field" : "opcServer",
+        "reason" : "the target is outside this export",
+        "affectedNodeIds" : [
+          "n.27"
+        ],
+        "edgeId" : "e.51"
+      },
+      {
+        "issueId" : "u.18",
+        "code" : "external-required",
+        "nodeId" : "n.29",
+        "field" : "opcServer",
+        "reason" : "the target is outside this export",
+        "affectedNodeIds" : [
+          "n.29"
+        ],
+        "edgeId" : "e.55"
+      },
+      {
+        "issueId" : "u.19",
+        "code" : "external-required",
+        "nodeId" : "n.29",
+        "field" : "opcServer",
+        "reason" : "the target is outside this export",
+        "affectedNodeIds" : [
+          "n.29"
+        ],
+        "edgeId" : "e.56"
+      },
+      {
+        "issueId" : "u.20",
+        "code" : "external-required",
+        "nodeId" : "n.32",
+        "field" : "opcServer",
+        "reason" : "the target is outside this export",
+        "affectedNodeIds" : [
+          "n.32"
+        ],
+        "edgeId" : "e.60"
+      },
+      {
+        "issueId" : "u.21",
+        "code" : "external-required",
+        "nodeId" : "n.32",
+        "field" : "opcServer",
+        "reason" : "the target is outside this export",
+        "affectedNodeIds" : [
+          "n.32"
+        ],
+        "edgeId" : "e.61"
+      }
+    ],
+    "coverage" : {
+      "capture" : "unknown",
+      "artifactsRead" : 1,
+      "artifactsSkipped" : 0
+    },
+    "diagnostics" : [ ]
+  },
+  "digest" : "d701e953500452fc347b9506dd6f6e09ae053ad661402d42ccca4ef6be0f74ee"
+}

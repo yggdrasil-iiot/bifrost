@@ -1,0 +1,36 @@
+{
+  "kind": "review-decision",
+  "contractVersion": "2.0.0",
+  "id": "p4f-d0/line1-counter/decision-5",
+  "version": "1.0.0",
+  "body": {
+    "snapshotRef": {
+      "kind": "interpretation-snapshot",
+      "id": "p2/mi02/snapshot",
+      "version": "1.0.0",
+      "digest": "d701e953500452fc347b9506dd6f6e09ae053ad661402d42ccca4ef6be0f74ee"
+    },
+    "target": {
+      "type": "node",
+      "id": "n.4"
+    },
+    "decision": "confirm",
+    "evidenceBasis": "verified-by-virtual-case",
+    "reviewer": "synthetic-reviewer:d0-fixture",
+    "reason": "the independent oracle p4f-d0/counter-int32 passed in Tyr's virtual mapping preview of a typed Int32 input; scope is the preview only",
+    "decidedAt": "2026-12-18T00:00:05Z",
+    "previousDecisionDigest": "49ea3e1ac3529599ddda8e779f5d0c8cd6411b7211b9e140fc9d3455cba009f2",
+    "evidenceRefs": [
+      "fixtures/p4f-d0/oracle/cases.json",
+      "fixtures/p4f-d0/oracle/result.json"
+    ],
+    "virtualCase": {
+      "caseId": "p4f-d0/counter-int32",
+      "harnessVersion": "1.0.0",
+      "inputDigest": "0efd0d0dd98d3f21ab16baa4fbeebb2da8ac8b3848ad3616f0a1853102411972",
+      "expectedDigest": "beddcf9fbd4e4a07babd6e31f51635240dd0c06bc98d045dce78e3385b3672a3",
+      "observedDigest": "beddcf9fbd4e4a07babd6e31f51635240dd0c06bc98d045dce78e3385b3672a3"
+    }
+  },
+  "digest": "2aeb279f06dfc4580dd8fdd322057b6236a76885271976d31905ce3a653cb1fe"
+}

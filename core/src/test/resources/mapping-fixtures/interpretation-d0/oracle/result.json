@@ -1,0 +1,206 @@
+{
+  "oracle": "p4f-d0/counter-int32",
+  "harnessVersion": "1.0.0",
+  "casesSha256": "6143b14cb6aa00cea1bca921f6935226bd2f36a984759344b67dda14258e0b90",
+  "workspaceSha256": "2a8b566aec09a8f04dc47c1f9c987bae2315959ac023421df91d8d55d2051be5",
+  "mappingSetId": "d0-line1-counter-mapping",
+  "mappingId": "counter",
+  "evaluationContext": {
+    "at": "2026-12-18T00:00:01Z",
+    "triggerSequence": null
+  },
+  "cases": [
+    {
+      "caseId": "zero",
+      "sample": {
+        "value": {
+          "typedValue": "0"
+        },
+        "quality": "good",
+        "sourceTimestamp": "2026-12-18T00:00:00.500Z",
+        "serverTimestamp": "2026-12-18T00:00:00.500Z",
+        "sequence": null
+      },
+      "expected": {
+        "quality": "good",
+        "value": 0,
+        "valueType": "Int32",
+        "unit": {
+          "status": "known",
+          "code": "1"
+        }
+      },
+      "observed": {
+        "quality": "good",
+        "value": 0,
+        "valueType": "Int32",
+        "unit": {
+          "status": "known",
+          "code": "1"
+        }
+      }
+    },
+    {
+      "caseId": "one",
+      "sample": {
+        "value": {
+          "typedValue": "1"
+        },
+        "quality": "good",
+        "sourceTimestamp": "2026-12-18T00:00:00.500Z",
+        "serverTimestamp": "2026-12-18T00:00:00.500Z",
+        "sequence": null
+      },
+      "expected": {
+        "quality": "good",
+        "value": 1,
+        "valueType": "Int32",
+        "unit": {
+          "status": "known",
+          "code": "1"
+        }
+      },
+      "observed": {
+        "quality": "good",
+        "value": 1,
+        "valueType": "Int32",
+        "unit": {
+          "status": "known",
+          "code": "1"
+        }
+      }
+    },
+    {
+      "caseId": "int32-max",
+      "sample": {
+        "value": {
+          "typedValue": "2147483647"
+        },
+        "quality": "good",
+        "sourceTimestamp": "2026-12-18T00:00:00.500Z",
+        "serverTimestamp": "2026-12-18T00:00:00.500Z",
+        "sequence": null
+      },
+      "expected": {
+        "quality": "good",
+        "value": 2147483647,
+        "valueType": "Int32",
+        "unit": {
+          "status": "known",
+          "code": "1"
+        }
+      },
+      "observed": {
+        "quality": "good",
+        "value": 2147483647,
+        "valueType": "Int32",
+        "unit": {
+          "status": "known",
+          "code": "1"
+        }
+      }
+    },
+    {
+      "caseId": "int32-min",
+      "sample": {
+        "value": {
+          "typedValue": "-2147483648"
+        },
+        "quality": "good",
+        "sourceTimestamp": "2026-12-18T00:00:00.500Z",
+        "serverTimestamp": "2026-12-18T00:00:00.500Z",
+        "sequence": null
+      },
+      "expected": {
+        "quality": "good",
+        "value": -2147483648,
+        "valueType": "Int32",
+        "unit": {
+          "status": "known",
+          "code": "1"
+        }
+      },
+      "observed": {
+        "quality": "good",
+        "value": -2147483648,
+        "valueType": "Int32",
+        "unit": {
+          "status": "known",
+          "code": "1"
+        }
+      }
+    },
+    {
+      "caseId": "missing",
+      "sample": null,
+      "expected": {
+        "quality": "bad",
+        "value": null
+      },
+      "observed": {
+        "quality": "bad",
+        "value": null
+      }
+    },
+    {
+      "caseId": "bad-quality",
+      "sample": {
+        "value": {
+          "typedValue": "5"
+        },
+        "quality": "bad",
+        "sourceTimestamp": "2026-12-18T00:00:00.500Z",
+        "serverTimestamp": "2026-12-18T00:00:00.500Z",
+        "sequence": null
+      },
+      "expected": {
+        "quality": "bad",
+        "value": null
+      },
+      "observed": {
+        "quality": "bad",
+        "value": null
+      }
+    },
+    {
+      "caseId": "above-int32",
+      "sample": {
+        "value": {
+          "typedValue": "2147483648"
+        },
+        "quality": "good",
+        "sourceTimestamp": "2026-12-18T00:00:00.500Z",
+        "serverTimestamp": "2026-12-18T00:00:00.500Z",
+        "sequence": null
+      },
+      "expected": {
+        "quality": "bad",
+        "value": null
+      },
+      "observed": {
+        "quality": "bad",
+        "value": null
+      }
+    },
+    {
+      "caseId": "below-int32",
+      "sample": {
+        "value": {
+          "typedValue": "-2147483649"
+        },
+        "quality": "good",
+        "sourceTimestamp": "2026-12-18T00:00:00.500Z",
+        "serverTimestamp": "2026-12-18T00:00:00.500Z",
+        "sequence": null
+      },
+      "expected": {
+        "quality": "bad",
+        "value": null
+      },
+      "observed": {
+        "quality": "bad",
+        "value": null
+      }
+    }
+  ]
+}

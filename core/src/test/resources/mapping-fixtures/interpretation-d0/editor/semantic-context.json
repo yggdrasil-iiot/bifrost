@@ -1,0 +1,56 @@
+{
+  "kind": "semantic-context",
+  "contractVersion": "2.2.0",
+  "id": "p4f-d0/line1-counter/semantic-context",
+  "version": "1.0.0",
+  "body": {
+    "snapshotRef": {
+      "kind": "interpretation-snapshot",
+      "id": "p2/mi02/snapshot",
+      "version": "1.0.0",
+      "digest": "d701e953500452fc347b9506dd6f6e09ae053ad661402d42ccca4ef6be0f74ee"
+    },
+    "semanticDefinition": {
+      "kind": "semantic-definition",
+      "id": "d0-line1-counter-model",
+      "version": "1.0.0",
+      "sha256": "69cd4539ad9d4eafbd5bc258a35520663940f83eadbd632d45ecdb7d2663f238"
+    },
+    "memberPath": [
+      {
+        "kind": "member",
+        "memberId": "count"
+      }
+    ],
+    "scope": {
+      "text": "the integer value of Ignition tag Line1/Counter as read",
+      "confirmation": {
+        "status": "confirmed",
+        "basis": "a reviewer declaration (synthetic reviewer)",
+        "decisionRefs": [
+          {
+            "kind": "review-decision",
+            "id": "p4f-d0/line1-counter/decision-1",
+            "version": "1.0.0",
+            "digest": "a232ac221c070246d19011f9e7ce1dd75ba38ac2d0bbf95903fef29353f5b4b9"
+          }
+        ]
+      }
+    },
+    "valueCategory": {
+      "value": "unknown",
+      "confirmation": {
+        "status": "unknown",
+        "basis": "nothing states whether the value accumulates, resets or covers a work order",
+        "decisionRefs": []
+      }
+    },
+    "codeDictionary": [],
+    "unconfirmed": [
+      "whether the value is cumulative, and when or how it resets",
+      "any work-order, shift or batch scope",
+      "the behaviour of the tag's valueChanged event script (n.5), which writes Line1/Mode"
+    ]
+  },
+  "digest": "237a525057a9303e1ecce6a4f93ed3364b4374b191d4f5c4f8d2d47a7024d470"
+}

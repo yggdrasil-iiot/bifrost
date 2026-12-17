@@ -1,0 +1,28 @@
+{
+  "kind": "review-decision",
+  "contractVersion": "2.0.0",
+  "id": "p4f-d0/line1-counter/decision-4",
+  "version": "1.0.0",
+  "body": {
+    "snapshotRef": {
+      "kind": "interpretation-snapshot",
+      "id": "p2/mi02/snapshot",
+      "version": "1.0.0",
+      "digest": "d701e953500452fc347b9506dd6f6e09ae053ad661402d42ccca4ef6be0f74ee"
+    },
+    "target": {
+      "type": "node",
+      "id": "n.4"
+    },
+    "decision": "confirm",
+    "evidenceBasis": "declared-by-reviewer",
+    "reviewer": "synthetic-reviewer:d0-fixture",
+    "reason": "Tyr maps this tag in the read direction only (accessMode read). This is a mapping direction choice, not a product fact: the snapshot has no readOnly claim for n.4",
+    "decidedAt": "2026-12-18T00:00:04Z",
+    "previousDecisionDigest": "d92e635b4d64f8f0ea5fd51d58e2f4397f7612d3a21b6e30cb8e8dd765346ad7",
+    "evidenceRefs": [
+      "no readOnly claim on n.4 in the MI-02 snapshot"
+    ]
+  },
+  "digest": "49ea3e1ac3529599ddda8e779f5d0c8cd6411b7211b9e140fc9d3455cba009f2"
+}

@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tyr:editor:2.2.0:semantic-context.schema.json",
+  "title": "SemanticContextContract: the business context of one semantic member, pinned to the wire semantic definition; it confirms only what a reviewer stated and leaves the rest unknown",
+  "type": "object",
+  "properties": {
+    "kind": { "const": "semantic-context" },
+    "contractVersion": { "const": "2.2.0" },
+    "id": { "$ref": "urn:tyr:editor:2.2.0:common.schema.json#/$defs/id" },
+    "version": { "$ref": "urn:tyr:editor:2.2.0:common.schema.json#/$defs/version" },
+    "body": {
+      "type": "object",
+      "properties": {
+        "snapshotRef": { "$ref": "urn:tyr:editor:2.2.0:common.schema.json#/$defs/snapshotRef" },
+        "semanticDefinition": {
+          "description": "The wire semantic-definition file this context is about.",
+          "allOf": [ { "$ref": "urn:tyr:editor:2.2.0:common.schema.json#/$defs/wireDocumentPin" }, { "properties": { "kind": { "const": "semantic-definition" } } } ]
+        },
+        "memberPath": { "$ref": "urn:tyr:editor:2.2.0:common.schema.json#/$defs/memberPath" },
+        "scope": {
+          "type": "object",
+          "properties": {
+            "text": { "$ref": "urn:tyr:editor:2.2.0:common.schema.json#/$defs/text" },
+            "confirmation": { "$ref": "urn:tyr:editor:2.2.0:common.schema.json#/$defs/confirmation" }
+          },
+          "required": ["text", "confirmation"],
+          "additionalProperties": false
+        },
+        "valueCategory": {
+          "description": "Instantaneous, cumulative or interval value; unknown when nobody confirmed it. A name or a unit is not evidence of a category.",
+          "type": "object",
+          "properties": {
+            "value": { "enum": ["instantaneous", "cumulative", "interval", "unknown"] },
+            "confirmation": { "$ref": "urn:tyr:editor:2.2.0:common.schema.json#/$defs/confirmation" }
+          },
+          "required": ["value", "confirmation"],
+          "additionalProperties": false,
+          "if": { "properties": { "value": { "const": "unknown" } } },
+          "then": { "properties": { "confirmation": { "properties": { "status": { "const": "unknown" } } } } }
+        },
+        "codeDictionary": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": { "$ref": "urn:tyr:editor:2.2.0:common.schema.json#/$defs/scalar" },
+              "meaning": { "$ref": "urn:tyr:editor:2.2.0:common.schema.json#/$defs/text" }
+            },
+            "required": ["code", "meaning"],
+            "additionalProperties": false
+          }
+        },
+        "unconfirmed": {
+          "description": "What this context does not confirm, stated so a consumer cannot read it as confirmed.",
+          "type": "array",
+          "items": { "$ref": "urn:tyr:editor:2.2.0:common.schema.json#/$defs/text" }
+        }
+      },
+      "required": ["snapshotRef", "semanticDefinition", "memberPath", "scope", "valueCategory", "codeDictionary", "unconfirmed"],
+      "additionalProperties": false
+    },
+    "digest": { "$ref": "urn:tyr:editor:2.2.0:common.schema.json#/$defs/sha256" },
+    "envelope": { "$ref": "urn:tyr:editor:2.2.0:common.schema.json#/$defs/envelope" }
+  },
+  "required": ["kind", "contractVersion", "id", "version", "body", "digest"],
+  "additionalProperties": false
+}

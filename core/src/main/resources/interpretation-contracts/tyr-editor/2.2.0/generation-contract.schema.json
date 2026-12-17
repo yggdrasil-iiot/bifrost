@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tyr:editor:2.2.0:generation-contract.schema.json",
+  "title": "GenerationContract: how one snapshot endpoint becomes existing wire documents; it assembles existing contracts and adds no execution language",
+  "type": "object",
+  "properties": {
+    "kind": { "const": "generation-contract" },
+    "contractVersion": { "const": "2.2.0" },
+    "id": { "$ref": "urn:tyr:editor:2.2.0:common.schema.json#/$defs/id" },
+    "version": { "$ref": "urn:tyr:editor:2.2.0:common.schema.json#/$defs/version" },
+    "body": {
+      "type": "object",
+      "properties": {
+        "snapshotRef": { "$ref": "urn:tyr:editor:2.2.0:common.schema.json#/$defs/snapshotRef" },
+        "bundleRef": { "$ref": "urn:tyr:editor:2.2.0:common.schema.json#/$defs/bundleRef" },
+        "profileRef": { "$ref": "urn:tyr:editor:2.2.0:common.schema.json#/$defs/profileRef" },
+        "semanticContextRef": { "$ref": "urn:tyr:editor:2.2.0:common.schema.json#/$defs/semanticContextRef" },
+        "endpoint": { "$ref": "urn:tyr:editor:2.2.0:common.schema.json#/$defs/endpointPin" },
+        "closure": { "$ref": "urn:tyr:editor:2.2.0:common.schema.json#/$defs/closurePin" },
+        "captureScope": {
+          "description": "The snapshot's own coverage.capture, carried as is; it is never raised here.",
+          "enum": ["unknown", "partial", "declared-complete"]
+        },
+        "transform": {
+          "type": "object",
+          "properties": {
+            "ruleId": { "$ref": "urn:tyr:editor:2.2.0:common.schema.json#/$defs/transformRuleId" },
+            "decisionRef": { "$ref": "urn:tyr:editor:2.2.0:common.schema.json#/$defs/decisionRef" }
+          },
+          "required": ["ruleId", "decisionRef"],
+          "additionalProperties": false
+        },
+        "declarations": {
+          "description": "Values the snapshot does not state and a reviewer declared. accessMode is the direction Tyr maps, not a product fact.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "field": { "enum": ["unit", "accessMode"] },
+              "value": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "decisionRef": { "$ref": "urn:tyr:editor:2.2.0:common.schema.json#/$defs/decisionRef" }
+            },
+            "required": ["field", "value", "decisionRef"],
+            "additionalProperties": false
+          }
+        },
+        "targets": {
+          "type": "object",
+          "properties": {
+            "sourceDefinition": { "allOf": [ { "$ref": "urn:tyr:editor:2.2.0:common.schema.json#/$defs/wireDocumentPin" }, { "properties": { "kind": { "const": "source-definition" } } } ] },
+            "semanticDefinition": { "allOf": [ { "$ref": "urn:tyr:editor:2.2.0:common.schema.json#/$defs/wireDocumentPin" }, { "properties": { "kind": { "const": "semantic-definition" } } } ] },
+            "targetInstance": { "allOf": [ { "$ref": "urn:tyr:editor:2.2.0:common.schema.json#/$defs/wireDocumentPin" }, { "properties": { "kind": { "const": "target-instance" } } } ] },
+            "mappingSet": { "allOf": [ { "$ref": "urn:tyr:editor:2.2.0:common.schema.json#/$defs/wireDocumentPin" }, { "properties": { "kind": { "const": "mapping-set" } } } ] },
+            "mappingId": { "$ref": "urn:tyr:editor:2.2.0:common.schema.json#/$defs/id" },
+            "memberPath": { "$ref": "urn:tyr:editor:2.2.0:common.schema.json#/$defs/memberPath" }
+          },
+          "required": ["sourceDefinition", "semanticDefinition", "targetInstance", "mappingSet", "mappingId", "memberPath"],
+          "additionalProperties": false
+        },
+        "exclusions": {
+          "description": "Exactly the snapshot's unresolved items that touch neither the closure nor its edges; each one is excluded, not resolved.",
+          "type": "array",
+          "items": { "$ref": "urn:tyr:editor:2.2.0:common.schema.json#/$defs/exclusion" }
+        }
+      },
+      "required": ["snapshotRef", "bundleRef", "profileRef", "semanticContextRef", "endpoint", "closure", "captureScope", "transform", "declarations", "targets", "exclusions"],
+      "additionalProperties": false
+    },
+    "digest": { "$ref": "urn:tyr:editor:2.2.0:common.schema.json#/$defs/sha256" },
+    "envelope": { "$ref": "urn:tyr:editor:2.2.0:common.schema.json#/$defs/envelope" }
+  },
+  "required": ["kind", "contractVersion", "id", "version", "body", "digest"],
+  "additionalProperties": false
+}

@@ -1,0 +1,41 @@
+{
+  "kind" : "source-bundle",
+  "contractVersion" : "1.1.0",
+  "id" : "p2/mi02/bundle",
+  "version" : "1.0.0",
+  "body" : {
+    "origin" : "synthetic",
+    "captureScope" : "unknown",
+    "artifacts" : [
+      {
+        "artifactId" : "export",
+        "path" : "export.json",
+        "sha256" : "cf4dc711d29c5081871f66d0ed7aa2576a17ed25a2fb7b58bc45e14203c8880b",
+        "sizeBytes" : 6652,
+        "role" : "configuration",
+        "obtained" : {
+          "at" : "2026-12-16T00:00:00Z",
+          "method" : "export"
+        }
+      }
+    ],
+    "productClaims" : [
+      {
+        "subject" : "product",
+        "value" : "ignition",
+        "basis" : "stated-by-provider"
+      },
+      {
+        "subject" : "version",
+        "value" : "8.3.10",
+        "basis" : "stated-by-provider"
+      },
+      {
+        "subject" : "format",
+        "value" : "tags/export json",
+        "basis" : "stated-by-provider"
+      }
+    ]
+  },
+  "digest" : "abcca12d1d98be8cea9a9efae6026e3ec8769d99c4c1b55f175f8ee0c67d975d"
+}

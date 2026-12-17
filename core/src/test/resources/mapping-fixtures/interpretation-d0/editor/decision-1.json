@@ -1,0 +1,28 @@
+{
+  "kind": "review-decision",
+  "contractVersion": "2.0.0",
+  "id": "p4f-d0/line1-counter/decision-1",
+  "version": "1.0.0",
+  "body": {
+    "snapshotRef": {
+      "kind": "interpretation-snapshot",
+      "id": "p2/mi02/snapshot",
+      "version": "1.0.0",
+      "digest": "d701e953500452fc347b9506dd6f6e09ae053ad661402d42ccca4ef6be0f74ee"
+    },
+    "target": {
+      "type": "node",
+      "id": "n.4"
+    },
+    "decision": "confirm",
+    "evidenceBasis": "declared-by-reviewer",
+    "reviewer": "synthetic-reviewer:d0-fixture",
+    "reason": "meaning confirmed within scope: the integer value of Ignition tag Line1/Counter as read. Not confirmed: whether it is cumulative, when it resets, any work-order or shift scope.",
+    "decidedAt": "2026-12-18T00:00:01Z",
+    "previousDecisionDigest": null,
+    "evidenceRefs": [
+      "MI-02 snapshot claims c.8 (dataType Int4), c.9 (valueSource memory), c.10 (historyEnabled true)"
+    ]
+  },
+  "digest": "a232ac221c070246d19011f9e7ce1dd75ba38ac2d0bbf95903fef29353f5b4b9"
+}
