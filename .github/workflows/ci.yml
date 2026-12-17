@@ -73,9 +73,10 @@ jobs:
       - name: 'Gate ⑦ vendor model reconciliation (divergence per member, granularity)'
         run: bash scripts/run-model-reconciliation-gate.sh
 
-      # Broker-free: publishes the B2 signed test material under build/b2 and checks each variant
-      # with provenance verify-attestation. Nothing it writes is uploaded or committed.
-      - name: 'B2 signed test material (positive, three tampers, revoked grant)'
+      # Broker-free: publishes the B2 signed test material under build/b2 (and the Muninn UDT and
+      # hierarchy under build/b2/muninn) and checks each variant with Bifrost's verifiers. Nothing
+      # it writes is uploaded or committed.
+      - name: 'B2 signed test material (positive, three tampers, revoked grant, Muninn UDT and hierarchy)'
         run: bash scripts/make-b2-fixtures.sh
 
       - name: Upload SBOM
