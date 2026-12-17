@@ -95,6 +95,32 @@ Each directory under `OUT` is a complete registry. Every variant changes one thi
 
 The script checks every variant with `gates provenance verify-attestation` and fails on any unexpected result: `positive` exits 0; `tamper-body` and `tamper-manifest` are refused with `recipe.attestation-subject`; `tamper-attestation` with `recipe.attestation-signature:identity.dsse.signature`; `revoked` with `recipe.publish-denied`. It also checks that `b2-no-grant` (`recipe.publish-denied`) and `b2-unregistered` (`identity.key.principal-mismatch`) cannot publish and that refused publishes write nothing. It writes `SHA256SUMS` over every output file and `b2-summary.json` with the bifrost commit, principals, and each case's check, expected and observed exit codes, and reason.
 
-Private keys are generated under `OUT/.keys` and deleted on exit unless `KEEP_KEYS=1`. The script refuses any trust anchor containing a public key committed to this repository (test keys under `core/src/test/resources/mapping-attestation/` include their private halves), so no publicly known key can sign B2 material.
+### Muninn material
+
+Muninn births a UDT definition and locates it in a signed equipment hierarchy. `mix-recipe` is a setpoint spec, not a UDT, so the script also writes `OUT/muninn` and Muninn no longer has to extend the registry itself. `muninn/positive/registry` is a copy of `positive` with two more registered principals, `proposer` and `approver` (the hierarchy bundle's submission names `proposer`). Its policy keeps the `mix-recipe` grant and adds three rules: `b2-publish-udt` (`b2-publisher` may publish `Line1-Mixer`), `b2-publish-hierarchy` (`proposer` may publish on mapping stream `hierarchy-line`), and `b2-approve-hierarchy` (`approver` may approve on it). Both publications use Bifrost's own CLIs:
+
+- UDT `Line1-Mixer` version `1.0.0`, published from `scripts/fixtures/activation/udt-Line1-Mixer.json` by `provenance publish --by b2-publisher`. The kind is the default `recipe-setpoints`, so the canonical is `recipe/Line1-Mixer/1.0.0/recipe-setpoints.yaml`, byte-identical to the fixture.
+- Release `release` version `1.0.0` of stream `hierarchy-line`, built from the bundle `core/src/test/resources/mapping-fixtures/equipment-hierarchy` (equipment `synthetic-site`, `record-line-a`, `record-line-b`). It is published by `mapping approve` (approval `approval-1`) and `mapping publish`, both signed by `proposer` and `approver`, at head version 1.
+
+The other directories under `muninn` each make one change to `muninn/positive`, except `other-head`:
+
+- `head-v2`: head renewed to version 2 by `mapping sign-head`. Same head bytes, new head attestation.
+- `other-head`: release `1.0.1` published on the registry before the hierarchy was added, then renewed to head version 2. Its version 2 is validly signed but names different head bytes than `head-v2`, which is the input a head floor must refuse.
+- `tamper-udt-body`: one digit of a member range bound in the UDT changed. The file is still a UDT.
+- `revoked-udt`: `b2-publish-udt` removed. The UDT files are byte-identical to `muninn/positive`.
+- `tamper-hierarchy`: one character of the `record-line-a` label in `mappings/releases/release/1.0.0/payload/hierarchy/0.json` changed.
+- `tamper-head-attestation`: one character of a DSSE signature in `mappings/head-attestations/hierarchy-line.dsse.json` changed.
+- `revoked-hierarchy`: `b2-approve-hierarchy` removed. `mappings/` is byte-identical to `muninn/positive`.
+
+Expected results:
+
+- `gates provenance verify-attestation ... Line1-Mixer 1.0.0`: `muninn/positive` exits 0. `tamper-udt-body` is refused with `recipe.attestation-subject` and `revoked-udt` with `recipe.publish-denied`.
+- `gates mapping verify-head ... hierarchy-line`: `muninn/positive` reports head version 1, and `head-v2` and `other-head` report head version 2, all signed by `proposer` and `approver`. `tamper-hierarchy` is refused with `mapping.release-file`, `tamper-head-attestation` with `mapping.head-attestation-signature:identity.dsse.signature`, and `revoked-hierarchy` with `mapping.approve-denied`.
+- `gates mapping verify-attestation` on the release exits 0.
+- `gates schema` loads the published UDT as a `UdtDefinition`, and the script checks it against Muninn's UDT shape rule: no `kind` field, `templateRef` and `version` equal to the requested ones, every member has a `name` and a `type`, and `params` is absent, null, or an array. `mix-recipe` fails both checks (`gates schema` exits 2; the shape rule reports `no templateRef`).
+
+`b2-summary.json` names these refs, principals and registries under `muninn`. The generator prints `[B2] PASS muninn material` before its final PASS line. Head attestations expire 90 days after the run (`MappingRegistry.DEFAULT_HEAD_LIFETIME`), so a copy kept as fixed bytes stops verifying after that.
+
+Private keys (`b2-publisher`, `b2-no-grant`, `b2-unregistered`, `proposer`, `approver`) are generated under `OUT/.keys` and deleted on exit unless `KEEP_KEYS=1`. The script refuses any trust anchor containing a public key committed to this repository (test keys under `core/src/test/resources/mapping-attestation/` include their private halves), so no publicly known key can sign B2 material.
 
 Each run generates new keys, signatures, and `publishedAt`, so hashes differ between runs. A consumer needing fixed bytes copies one run's output and `SHA256SUMS` lines into its repository; a test needing new signatures runs the script itself and keeps the output under its build directory. The CI workflow runs it on every pull request.
