@@ -1,0 +1,53 @@
+{
+  "kind": "mapping-set",
+  "schemaVersion": "2.3.0",
+  "id": "d0-line1-counter-mapping",
+  "version": "1.0.0",
+  "equipmentInstanceId": "d0-line1",
+  "targetInstanceRef": {
+    "id": "d0-line1",
+    "version": "1.0.0"
+  },
+  "mappings": [
+    {
+      "mappingId": "counter",
+      "valueRef": {
+        "kind": "source",
+        "sourceRef": {
+          "id": "d0-line1-counter",
+          "version": "1.0.0"
+        }
+      },
+      "memberPath": [
+        {
+          "kind": "member",
+          "memberId": "count"
+        }
+      ],
+      "transform": [],
+      "outputUnit": {
+        "status": "known",
+        "code": "1"
+      },
+      "invalidValuePolicy": "bad-quality",
+      "evidenceRefs": [
+        {
+          "artifactId": "manual-d0-line1-counter",
+          "locator": {
+            "kind": "text-line",
+            "line": 1
+          }
+        }
+      ],
+      "temporalPolicy": {
+        "timestampBasis": "source",
+        "maxAgeMs": 5000,
+        "maxSkewMs": 0,
+        "uncertainInput": "reject",
+        "missingInput": "reject",
+        "badInput": "propagate",
+        "assembly": "latest"
+      }
+    }
+  ]
+}

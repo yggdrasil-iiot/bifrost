@@ -1,0 +1,456 @@
+{
+  "type": "object",
+  "description": "The structured link from a Mimir interpretation snapshot to the wire documents of this proposal (P4-F D0). Exactly one travels in a 2.28.0 proposal. Every file it names travels as an evidence-artifact 1.1.0 whose id starts with interp- and whose file.mediaType is the one listed for that role; the manifest names the evidence-artifact by id and version and pins the carried file's raw SHA-256. Mimir and Tyr editor documents are also pinned by their JCS digest (SHA-256 of the RFC 8785 form without top-level digest and envelope). It claims no product equivalence: capture scope and unconfirmed items are stated, not resolved.",
+  "properties": {
+    "kind": {
+      "const": "interpretation-evidence"
+    },
+    "schemaVersion": {
+      "const": "2.28.0"
+    },
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "version": {
+      "$ref": "common.schema.json#/$defs/version"
+    },
+    "mimir": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "description": "Mimir interpretation contract version of the three documents; one supported version.",
+          "const": "1.1.0"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/documentPin",
+          "description": "mediaType application/vnd.yggdrasil.mimir.interpretation-snapshot+json"
+        },
+        "bundle": {
+          "$ref": "#/$defs/documentPin",
+          "description": "mediaType application/vnd.yggdrasil.mimir.source-bundle+json"
+        },
+        "profile": {
+          "$ref": "#/$defs/documentPin",
+          "description": "mediaType application/vnd.yggdrasil.mimir.interpretation-profile+json"
+        }
+      },
+      "required": [
+        "contractVersion",
+        "snapshot",
+        "bundle",
+        "profile"
+      ],
+      "additionalProperties": false
+    },
+    "inputManifest": {
+      "type": "object",
+      "properties": {
+        "evidence": {
+          "$ref": "#/$defs/evidence",
+          "description": "mediaType application/vnd.yggdrasil.mimir.input-manifest+json: the external input manifest the snapshot was produced from, raw bytes"
+        },
+        "sha256": {
+          "$ref": "common.schema.json#/$defs/sha256"
+        },
+        "entries": {
+          "description": "The snapshot's body.inputManifest, copied.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4096,
+          "items": {
+            "type": "object",
+            "properties": {
+              "artifactId": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9._/-]*$",
+                "maxLength": 200
+              },
+              "sha256": {
+                "$ref": "common.schema.json#/$defs/sha256"
+              }
+            },
+            "required": [
+              "artifactId",
+              "sha256"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "evidence",
+        "sha256",
+        "entries"
+      ],
+      "additionalProperties": false
+    },
+    "endpoint": {
+      "type": "object",
+      "properties": {
+        "nativeNodeId": {
+          "$ref": "#/$defs/snapshotId"
+        },
+        "nodeKey": {
+          "type": "object",
+          "properties": {
+            "namespace": {
+              "$ref": "#/$defs/snapshotId"
+            },
+            "nativeId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            }
+          },
+          "required": [
+            "namespace",
+            "nativeId"
+          ],
+          "additionalProperties": false
+        },
+        "claimIds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/snapshotId"
+          }
+        }
+      },
+      "required": [
+        "nativeNodeId",
+        "nodeKey",
+        "claimIds"
+      ],
+      "additionalProperties": false
+    },
+    "closure": {
+      "type": "object",
+      "properties": {
+        "nodeIds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4096,
+          "items": {
+            "$ref": "#/$defs/snapshotId"
+          }
+        },
+        "edgeIds": {
+          "type": "array",
+          "maxItems": 4096,
+          "items": {
+            "$ref": "#/$defs/snapshotId"
+          }
+        },
+        "digest": {
+          "description": "SHA-256 of the JCS form of {snapshotDigest, endpoint, nodeIds, edgeIds}, id lists sorted by code point (Tyr editor 2.2.0 closurePin).",
+          "$ref": "common.schema.json#/$defs/sha256"
+        }
+      },
+      "required": [
+        "nodeIds",
+        "edgeIds",
+        "digest"
+      ],
+      "additionalProperties": false
+    },
+    "captureScope": {
+      "enum": [
+        "unknown",
+        "partial",
+        "declared-complete"
+      ]
+    },
+    "transformRule": {
+      "description": "Closed set; int4-to-int32 is an Ignition Int4 carried as a typed Int32 source with no transform step.",
+      "enum": [
+        "int4-to-int32"
+      ]
+    },
+    "exclusions": {
+      "type": "array",
+      "maxItems": 4096,
+      "items": {
+        "type": "object",
+        "properties": {
+          "unresolvedId": {
+            "$ref": "#/$defs/snapshotId"
+          },
+          "relation": {
+            "enum": [
+              "outside-closure",
+              "contained-by-endpoint"
+            ]
+          }
+        },
+        "required": [
+          "unresolvedId",
+          "relation"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "editor": {
+      "type": "object",
+      "properties": {
+        "assessment": {
+          "$ref": "#/$defs/documentPin",
+          "description": "mediaType application/vnd.yggdrasil.tyr.endpoint-assessment+json"
+        },
+        "decisions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/documentPin"
+          },
+          "description": "mediaType application/vnd.yggdrasil.tyr.review-decision+json"
+        },
+        "semanticContext": {
+          "$ref": "#/$defs/documentPin",
+          "description": "mediaType application/vnd.yggdrasil.tyr.semantic-context+json"
+        },
+        "generationContract": {
+          "$ref": "#/$defs/documentPin",
+          "description": "mediaType application/vnd.yggdrasil.tyr.generation-contract+json"
+        },
+        "conversionPlan": {
+          "$ref": "#/$defs/documentPin",
+          "description": "mediaType application/vnd.yggdrasil.tyr.conversion-plan+json"
+        }
+      },
+      "required": [
+        "assessment",
+        "decisions",
+        "semanticContext",
+        "generationContract",
+        "conversionPlan"
+      ],
+      "additionalProperties": false
+    },
+    "equivalence": {
+      "type": "object",
+      "properties": {
+        "scope": {
+          "$ref": "#/$defs/text"
+        },
+        "caseIds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._/-]*$",
+            "maxLength": 200
+          }
+        },
+        "oracle": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "$ref": "#/$defs/evidence",
+              "description": "mediaType application/vnd.yggdrasil.tyr.oracle-result+json"
+            },
+            "sha256": {
+              "$ref": "common.schema.json#/$defs/sha256"
+            }
+          },
+          "required": [
+            "evidence",
+            "sha256"
+          ],
+          "additionalProperties": false
+        },
+        "oracleSource": {
+          "$ref": "#/$defs/text"
+        },
+        "harnessVersion": {
+          "$ref": "common.schema.json#/$defs/version"
+        }
+      },
+      "required": [
+        "scope",
+        "caseIds",
+        "oracle",
+        "oracleSource",
+        "harnessVersion"
+      ],
+      "additionalProperties": false
+    },
+    "unconfirmed": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/text"
+      }
+    },
+    "targets": {
+      "type": "object",
+      "properties": {
+        "sourceDefinition": {
+          "$ref": "#/$defs/wirePin"
+        },
+        "semanticDefinition": {
+          "$ref": "#/$defs/wirePin"
+        },
+        "targetInstance": {
+          "$ref": "#/$defs/wirePin"
+        },
+        "mappingSet": {
+          "$ref": "#/$defs/wirePin"
+        },
+        "mappingId": {
+          "$ref": "common.schema.json#/$defs/id"
+        }
+      },
+      "required": [
+        "sourceDefinition",
+        "semanticDefinition",
+        "targetInstance",
+        "mappingSet",
+        "mappingId"
+      ],
+      "additionalProperties": false
+    },
+    "planWorkspace": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "$ref": "common.schema.json#/$defs/sha256"
+        }
+      },
+      "required": [
+        "revision",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "submissionWorkspaceSha256": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    }
+  },
+  "required": [
+    "kind",
+    "schemaVersion",
+    "id",
+    "version",
+    "mimir",
+    "inputManifest",
+    "endpoint",
+    "closure",
+    "captureScope",
+    "transformRule",
+    "exclusions",
+    "editor",
+    "equivalence",
+    "unconfirmed",
+    "targets",
+    "planWorkspace",
+    "submissionWorkspaceSha256"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^interp-[a-z0-9._/-]+$",
+          "maxLength": 200
+        },
+        "version": {
+          "$ref": "common.schema.json#/$defs/version"
+        }
+      },
+      "required": [
+        "id",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "snapshotId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "documentPin": {
+      "type": "object",
+      "properties": {
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        },
+        "sha256": {
+          "description": "Raw SHA-256 of the carried file.",
+          "$ref": "common.schema.json#/$defs/sha256"
+        },
+        "document": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "pattern": "^[a-z][a-z-]*$",
+              "maxLength": 64
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._/-]*$",
+              "maxLength": 200
+            },
+            "version": {
+              "$ref": "common.schema.json#/$defs/version"
+            },
+            "digest": {
+              "description": "JCS digest of the document.",
+              "$ref": "common.schema.json#/$defs/sha256"
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "version",
+            "digest"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "evidence",
+        "sha256",
+        "document"
+      ],
+      "additionalProperties": false
+    },
+    "wirePin": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "version": {
+          "$ref": "common.schema.json#/$defs/version"
+        },
+        "sha256": {
+          "$ref": "common.schema.json#/$defs/sha256"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "sha256"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tyr:contract:2.28.0:interpretation-evidence"
+}

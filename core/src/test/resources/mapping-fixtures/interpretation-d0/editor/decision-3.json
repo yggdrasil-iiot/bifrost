@@ -1,0 +1,28 @@
+{
+  "kind": "review-decision",
+  "contractVersion": "2.0.0",
+  "id": "p4f-d0/line1-counter/decision-3",
+  "version": "1.0.0",
+  "body": {
+    "snapshotRef": {
+      "kind": "interpretation-snapshot",
+      "id": "p2/mi02/snapshot",
+      "version": "1.0.0",
+      "digest": "d701e953500452fc347b9506dd6f6e09ae053ad661402d42ccca4ef6be0f74ee"
+    },
+    "target": {
+      "type": "claim",
+      "id": "c.8"
+    },
+    "decision": "confirm",
+    "evidenceBasis": "declared-by-reviewer",
+    "reviewer": "synthetic-reviewer:d0-fixture",
+    "reason": "Ignition Int4 (claim c.8) is carried as a typed Int32 source with no transform step (rule int4-to-int32)",
+    "decidedAt": "2026-12-18T00:00:03Z",
+    "previousDecisionDigest": "81885b9c3de64e659e41eaac6fcd828113d970f1392664ea36601fcd20b98db6",
+    "evidenceRefs": [
+      "MI-02 snapshot claim c.8"
+    ]
+  },
+  "digest": "d92e635b4d64f8f0ea5fd51d58e2f4397f7612d3a21b6e30cb8e8dd765346ad7"
+}

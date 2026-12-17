@@ -1,0 +1,10 @@
+{
+  "source" : "fixtures/ignition/8.3.10/dev-1/export.json",
+  "artifactId" : "export",
+  "sha256" : "cf4dc711d29c5081871f66d0ed7aa2576a17ed25a2fb7b58bc45e14203c8880b",
+  "sizeBytes" : 6652,
+  "name" : "p2/mi02",
+  "exportPath" : "export.json",
+  "obtainedAt" : "2026-12-16T00:00:00Z",
+  "productVersion" : "8.3.10"
+}

@@ -1,0 +1,21 @@
+{
+  "kind": "target-instance",
+  "schemaVersion": "2.0.0",
+  "id": "d0-line1",
+  "version": "1.0.0",
+  "equipmentInstanceId": "d0-line1",
+  "label": "Line1 counter (synthetic D0 fixture)",
+  "semanticDefinitionRef": {
+    "id": "d0-line1-counter-model",
+    "version": "1.0.0"
+  },
+  "evidenceRefs": [
+    {
+      "artifactId": "manual-d0-line1-counter",
+      "locator": {
+        "kind": "text-line",
+        "line": 1
+      }
+    }
+  ]
+}

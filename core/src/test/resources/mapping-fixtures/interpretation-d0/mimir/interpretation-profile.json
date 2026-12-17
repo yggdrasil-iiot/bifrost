@@ -1,0 +1,75 @@
+{
+  "kind" : "interpretation-profile",
+  "contractVersion" : "1.1.0",
+  "id" : "ignition83/profile",
+  "version" : "1.0.0",
+  "body" : {
+    "interpreter" : {
+      "name" : "mimir-ignition83",
+      "version" : "0.3.0",
+      "implementationDigest" : "81f9a64a2bdc674369ce2542e0b9c786c003d1d8ae14adddeb541ed651671d8b"
+    },
+    "supports" : [
+      {
+        "product" : "ignition",
+        "versions" : [
+          "8.3.10"
+        ],
+        "inputFormats" : [
+          "tags/export json"
+        ]
+      }
+    ],
+    "unknownVersionPolicy" : "reject",
+    "rules" : [
+      {
+        "ruleId" : "ignition83.identity",
+        "version" : "1.2.0"
+      },
+      {
+        "ruleId" : "ignition83.node-kind",
+        "version" : "1.2.0"
+      },
+      {
+        "ruleId" : "ignition83.effective-config",
+        "version" : "1.2.0"
+      },
+      {
+        "ruleId" : "ignition83.dependencies",
+        "version" : "1.2.0"
+      },
+      {
+        "ruleId" : "ignition83.references",
+        "version" : "1.2.0"
+      },
+      {
+        "ruleId" : "ignition83.expression-state",
+        "version" : "1.2.0"
+      },
+      {
+        "ruleId" : "ignition83.claims",
+        "version" : "1.2.0"
+      },
+      {
+        "ruleId" : "ignition83.coverage",
+        "version" : "1.2.0"
+      },
+      {
+        "ruleId" : "ignition83.remaining-config",
+        "version" : "1.2.0"
+      }
+    ],
+    "limits" : {
+      "maxArtifacts" : 1,
+      "maxTotalBytes" : 16777216,
+      "maxReferenceDepth" : 64,
+      "maxNodes" : 100000
+    },
+    "knownGaps" : [
+      "expressions, scripts and SQL are read, never run; functions outside the profile leave state unknown",
+      "an unqualified script path or another provider's path is left external-required",
+      "history, alarm pipelines, tag groups and other gateway resources are named, not read"
+    ]
+  },
+  "digest" : "81dea3ae2f6337b6325e419a8c222969bf76f05bf0f9947591aa2b7cddc399d3"
+}

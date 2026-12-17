@@ -1,0 +1,185 @@
+{
+  "kind": "conversion-plan",
+  "contractVersion": "2.2.0",
+  "id": "p4f-d0/line1-counter/plan",
+  "version": "1.0.0",
+  "body": {
+    "assessmentRef": {
+      "kind": "endpoint-assessment",
+      "id": "p4f-d0/line1-counter/assessment",
+      "version": "1.0.0",
+      "digest": "511818f0c1357b41715f0602728d75cb156d854b5c49e4416c88a2bfbe7fe8ac"
+    },
+    "semanticContextRef": {
+      "kind": "semantic-context",
+      "id": "p4f-d0/line1-counter/semantic-context",
+      "version": "1.0.0",
+      "digest": "237a525057a9303e1ecce6a4f93ed3364b4374b191d4f5c4f8d2d47a7024d470"
+    },
+    "generationContractRef": {
+      "kind": "generation-contract",
+      "id": "p4f-d0/line1-counter/generation-contract",
+      "version": "1.0.0",
+      "digest": "2224f319ac0fb0cfa4106c243d5aef41ace7034a6461cfd62e41ead7b0ebb7cf"
+    },
+    "snapshotRef": {
+      "kind": "interpretation-snapshot",
+      "id": "p2/mi02/snapshot",
+      "version": "1.0.0",
+      "digest": "d701e953500452fc347b9506dd6f6e09ae053ad661402d42ccca4ef6be0f74ee"
+    },
+    "bundleRef": {
+      "kind": "source-bundle",
+      "id": "p2/mi02/bundle",
+      "version": "1.0.0",
+      "digest": "abcca12d1d98be8cea9a9efae6026e3ec8769d99c4c1b55f175f8ee0c67d975d"
+    },
+    "profileRef": {
+      "kind": "interpretation-profile",
+      "id": "ignition83/profile",
+      "version": "1.0.0",
+      "digest": "81dea3ae2f6337b6325e419a8c222969bf76f05bf0f9947591aa2b7cddc399d3"
+    },
+    "closureDigest": "d86ac46a1d70541efb6695f2c4466686d292bb20c3c552e034ac4a54535f0b83",
+    "decisionRefs": [
+      {
+        "kind": "review-decision",
+        "id": "p4f-d0/line1-counter/decision-1",
+        "version": "1.0.0",
+        "digest": "a232ac221c070246d19011f9e7ce1dd75ba38ac2d0bbf95903fef29353f5b4b9"
+      },
+      {
+        "kind": "review-decision",
+        "id": "p4f-d0/line1-counter/decision-2",
+        "version": "1.0.0",
+        "digest": "81885b9c3de64e659e41eaac6fcd828113d970f1392664ea36601fcd20b98db6"
+      },
+      {
+        "kind": "review-decision",
+        "id": "p4f-d0/line1-counter/decision-3",
+        "version": "1.0.0",
+        "digest": "d92e635b4d64f8f0ea5fd51d58e2f4397f7612d3a21b6e30cb8e8dd765346ad7"
+      },
+      {
+        "kind": "review-decision",
+        "id": "p4f-d0/line1-counter/decision-4",
+        "version": "1.0.0",
+        "digest": "49ea3e1ac3529599ddda8e779f5d0c8cd6411b7211b9e140fc9d3455cba009f2"
+      },
+      {
+        "kind": "review-decision",
+        "id": "p4f-d0/line1-counter/decision-5",
+        "version": "1.0.0",
+        "digest": "2aeb279f06dfc4580dd8fdd322057b6236a76885271976d31905ce3a653cb1fe"
+      }
+    ],
+    "meaningDecisionRef": {
+      "kind": "review-decision",
+      "id": "p4f-d0/line1-counter/decision-1",
+      "version": "1.0.0",
+      "digest": "a232ac221c070246d19011f9e7ce1dd75ba38ac2d0bbf95903fef29353f5b4b9"
+    },
+    "equivalenceDecisionRef": {
+      "kind": "review-decision",
+      "id": "p4f-d0/line1-counter/decision-5",
+      "version": "1.0.0",
+      "digest": "2aeb279f06dfc4580dd8fdd322057b6236a76885271976d31905ce3a653cb1fe"
+    },
+    "oracle": {
+      "oracle": "p4f-d0/counter-int32",
+      "harnessVersion": "1.0.0",
+      "resultSha256": "7ba493e1c24a0318e0aa49036e17207dc91783d66ee2da8cc4f1836c2551084b",
+      "caseIds": [
+        "zero",
+        "one",
+        "int32-max",
+        "int32-min",
+        "missing",
+        "bad-quality",
+        "above-int32",
+        "below-int32"
+      ]
+    },
+    "workspace": {
+      "revision": 2,
+      "sha256": "2a8b566aec09a8f04dc47c1f9c987bae2315959ac023421df91d8d55d2051be5"
+    },
+    "mappings": [
+      {
+        "nativeNodeId": "n.4",
+        "nodeKey": {
+          "namespace": "ignition83",
+          "nativeId": "Line1/Counter"
+        },
+        "target": {
+          "kind": "source-definition",
+          "id": "d0-line1-counter",
+          "version": "1.0.0",
+          "sha256": "c66231cb7031919c9869c2b2ee29fd9b81ecde2012bf19c039babbc0f1abe002"
+        },
+        "basis": "tag Line1/Counter read as a typed Int32 solution-tag source",
+        "assumptions": [
+          "accessMode read is Tyr's mapping direction, not a product fact"
+        ]
+      },
+      {
+        "nativeNodeId": "n.4",
+        "nodeKey": {
+          "namespace": "ignition83",
+          "nativeId": "Line1/Counter"
+        },
+        "target": {
+          "kind": "semantic-definition",
+          "id": "d0-line1-counter-model",
+          "version": "1.0.0",
+          "sha256": "69cd4539ad9d4eafbd5bc258a35520663940f83eadbd632d45ecdb7d2663f238"
+        },
+        "basis": "one Int32 member count with unit 1",
+        "assumptions": [
+          "the value category (cumulative or not) is unknown"
+        ]
+      },
+      {
+        "nativeNodeId": "n.4",
+        "nodeKey": {
+          "namespace": "ignition83",
+          "nativeId": "Line1/Counter"
+        },
+        "target": {
+          "kind": "target-instance",
+          "id": "d0-line1",
+          "version": "1.0.0",
+          "sha256": "2dd4ad5e1833a3d453df9b7788fa4857e753211dc49f78feeda6fa4009d3f7f0"
+        },
+        "basis": "one target instance of that semantic definition",
+        "assumptions": []
+      },
+      {
+        "nativeNodeId": "n.4",
+        "nodeKey": {
+          "namespace": "ignition83",
+          "nativeId": "Line1/Counter"
+        },
+        "target": {
+          "kind": "mapping-set",
+          "id": "d0-line1-counter-mapping",
+          "version": "1.0.0",
+          "sha256": "0110c3acb9cc9ba229f952344bdef34cd68c848c562503372a367c66a4da8fa5"
+        },
+        "basis": "mapping counter: source to member count, no transform step",
+        "assumptions": [
+          "the event script n.5 is not carried"
+        ]
+      }
+    ],
+    "losses": [],
+    "validation": {
+      "status": "passed",
+      "results": [
+        "oracle p4f-d0/counter-int32: 8 of 8 cases equal their expected values"
+      ]
+    },
+    "status": "candidate"
+  },
+  "digest": "210d76d1cc134e31777c6f99e2d7e8e575d19e93ad4192eee4c29201b591a0d9"
+}

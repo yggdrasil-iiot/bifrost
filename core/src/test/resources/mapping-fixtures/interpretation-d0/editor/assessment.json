@@ -1,0 +1,91 @@
+{
+  "kind": "endpoint-assessment",
+  "contractVersion": "2.0.0",
+  "id": "p4f-d0/line1-counter/assessment",
+  "version": "1.0.0",
+  "body": {
+    "snapshotRef": {
+      "kind": "interpretation-snapshot",
+      "id": "p2/mi02/snapshot",
+      "version": "1.0.0",
+      "digest": "d701e953500452fc347b9506dd6f6e09ae053ad661402d42ccca4ef6be0f74ee"
+    },
+    "endpoint": {
+      "nodeId": "n.4"
+    },
+    "closure": {
+      "nodeIds": [
+        "n.4"
+      ],
+      "edgeIds": [],
+      "completeness": "complete",
+      "basis": "computed by interpretation_closure: a memory tag with no evaluation edges and asserted claims"
+    },
+    "axes": {
+      "capture": {
+        "status": "unknown",
+        "basis": "the snapshot's coverage.capture is unknown; no final-value equivalence is claimed",
+        "blockers": []
+      },
+      "structure": {
+        "status": "complete",
+        "basis": "closure {n.4} is complete with no evaluation edges",
+        "blockers": []
+      },
+      "representation": {
+        "status": "representable",
+        "basis": "a typed Int32 solution-tag source and one Int32 member (rule int4-to-int32)",
+        "blockers": []
+      },
+      "virtualEquivalence": {
+        "status": "passed-within-scope",
+        "basis": "oracle p4f-d0/counter-int32 in Tyr's virtual preview of a typed Int32 input only",
+        "blockers": []
+      },
+      "meaning": {
+        "status": "reviewer-confirmed",
+        "basis": "scope only: the integer value of Ignition tag Line1/Counter as read; the value category stays unknown",
+        "blockers": []
+      },
+      "approval": {
+        "status": "not-submitted",
+        "basis": "nothing has been sent to Bifrost; adoption and submission stay locked",
+        "blockers": []
+      }
+    },
+    "decisionRefs": [
+      {
+        "kind": "review-decision",
+        "id": "p4f-d0/line1-counter/decision-1",
+        "version": "1.0.0",
+        "digest": "a232ac221c070246d19011f9e7ce1dd75ba38ac2d0bbf95903fef29353f5b4b9"
+      },
+      {
+        "kind": "review-decision",
+        "id": "p4f-d0/line1-counter/decision-2",
+        "version": "1.0.0",
+        "digest": "81885b9c3de64e659e41eaac6fcd828113d970f1392664ea36601fcd20b98db6"
+      },
+      {
+        "kind": "review-decision",
+        "id": "p4f-d0/line1-counter/decision-3",
+        "version": "1.0.0",
+        "digest": "d92e635b4d64f8f0ea5fd51d58e2f4397f7612d3a21b6e30cb8e8dd765346ad7"
+      },
+      {
+        "kind": "review-decision",
+        "id": "p4f-d0/line1-counter/decision-4",
+        "version": "1.0.0",
+        "digest": "49ea3e1ac3529599ddda8e779f5d0c8cd6411b7211b9e140fc9d3455cba009f2"
+      },
+      {
+        "kind": "review-decision",
+        "id": "p4f-d0/line1-counter/decision-5",
+        "version": "1.0.0",
+        "digest": "2aeb279f06dfc4580dd8fdd322057b6236a76885271976d31905ce3a653cb1fe"
+      }
+    ],
+    "assessedAt": "2026-12-18T00:00:06Z"
+  },
+  "digest": "511818f0c1357b41715f0602728d75cb156d854b5c49e4416c88a2bfbe7fe8ac"
+}
