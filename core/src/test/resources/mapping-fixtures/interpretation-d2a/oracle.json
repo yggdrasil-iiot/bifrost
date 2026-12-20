@@ -1,18 +1,10 @@
 {
- "about": "Expected results written by an independent reviewer from RULES.md, cases.json, the D1a fixtures and the bundled schemas only, with its own SHA-256, RFC 8785 and schema code; it did not read the Java code. The last 8 cases were added after fault injection; the reviewer added only those entries.",
+ "about": "Expected results written by an independent reviewer from RULES.md, cases.json, the D1a fixtures and the bundled schemas only, with its own SHA-256, RFC 8785, schema and closure code; it did not read the Java code. Cases 57 to 64 were added after D2a fault injection; the D2b cases were added with the support rules, which changed only the six entries that had expected support pending, and ten cases after D2b fault injection.",
  "cases": {
-  "valid-g23-temp": [
-   "capability.interpretation-support-pending"
-  ],
-  "valid-g211-recipe-a": [
-   "capability.interpretation-support-pending"
-  ],
-  "stage-valid-g23-temp": [
-   "capability.interpretation-support-pending"
-  ],
-  "stage-valid-g211-recipe-a": [
-   "capability.interpretation-support-pending"
-  ],
+  "valid-g23-temp": [],
+  "valid-g211-recipe-a": [],
+  "stage-valid-g23-temp": [],
+  "stage-valid-g211-recipe-a": [],
   "full-proposal-2-28-0": [
    "interpretation.envelope"
   ],
@@ -166,9 +158,6 @@
   "submission-workspace": [
    "interpretation.workspace"
   ],
-  "no-reseal-wire": [
-   "capability.interpretation-support-pending"
-  ],
   "evidence-twice": [
    "interpretation.evidence-missing"
   ],
@@ -187,11 +176,155 @@
   "plan-input-extra": [
    "interpretation.plan-inputs"
   ],
-  "plan-inputs-reordered": [
-   "capability.interpretation-support-pending"
-  ],
+  "plan-inputs-reordered": [],
   "plan-subject-contract-version": [
    "interpretation.plan-ref"
+  ],
+  "endpoint-differs": [
+   "interpretation.closure-endpoint"
+  ],
+  "endpoint-key": [
+   "interpretation.closure-endpoint"
+  ],
+  "closure-differs": [
+   "interpretation.closure-mismatch"
+  ],
+  "closure-computed": [
+   "interpretation.closure-mismatch"
+  ],
+  "closure-incomplete": [
+   "interpretation.closure-incomplete"
+  ],
+  "closure-cycle": [
+   "interpretation.closure-cycle"
+  ],
+  "closure-state": [
+   "interpretation.closure-state"
+  ],
+  "closure-write": [
+   "interpretation.closure-write"
+  ],
+  "inbound-write": [
+   "interpretation.inbound-write"
+  ],
+  "closure-digest": [
+   "interpretation.closure-digest"
+  ],
+  "capture-differs": [
+   "interpretation.capture-mismatch"
+  ],
+  "exclusion-relation": [
+   "interpretation.exclusions-mismatch"
+  ],
+  "exclusion-dropped": [
+   "interpretation.exclusions-mismatch"
+  ],
+  "closure-touched": [
+   "interpretation.closure-touched"
+  ],
+  "run-summary": [
+   "interpretation.run-record"
+  ],
+  "run-status-failed": [
+   "interpretation.run-record"
+  ],
+  "run-case-order": [
+   "interpretation.run-record"
+  ],
+  "run-not-covered": [
+   "interpretation.run-record"
+  ],
+  "plan-blocked": [
+   "interpretation.plan-axes"
+  ],
+  "plan-blocker": [
+   "interpretation.plan-axes"
+  ],
+  "plan-meaning": [
+   "interpretation.plan-axes"
+  ],
+  "business-fit-manifest": [
+   "interpretation.business-fit"
+  ],
+  "business-fit-decision": [
+   "interpretation.business-fit"
+  ],
+  "virtual-test-manifest": [
+   "interpretation.virtual-test"
+  ],
+  "virtual-test-plan": [
+   "interpretation.plan-axes"
+  ],
+  "loss-declared": [
+   "interpretation.loss"
+  ],
+  "target-chain": [
+   "interpretation.target-chain"
+  ],
+  "source-shape-two": [
+   "capability.interpretation-subject"
+  ],
+  "mapping-missing": [
+   "interpretation.mapping-missing"
+  ],
+  "mapping-source": [
+   "interpretation.mapping-source"
+  ],
+  "member-path-differs": [
+   "interpretation.member-path"
+  ],
+  "member-path-unresolved": [
+   "interpretation.member-path"
+  ],
+  "source-not-ready": [
+   "interpretation.equipment"
+  ],
+  "equipment": [
+   "interpretation.equipment"
+  ],
+  "value-facts-source-type": [
+   "interpretation.value-facts"
+  ],
+  "value-facts-unit": [
+   "interpretation.value-facts"
+  ],
+  "value-facts-transform": [
+   "interpretation.value-facts"
+  ],
+  "value-facts-member-type": [
+   "interpretation.value-facts"
+  ],
+  "rewire-only-valid": [],
+  "no-reseal-wire": [],
+  "endpoint-contract-only": [
+   "interpretation.closure-endpoint"
+  ],
+  "closure-contract-order": [
+   "interpretation.closure-mismatch"
+  ],
+  "closure-edge-dropped": [
+   "interpretation.closure-mismatch"
+  ],
+  "closure-node-dropped": [
+   "interpretation.closure-mismatch"
+  ],
+  "inbound-write-unresolved": [
+   "interpretation.inbound-write"
+  ],
+  "exclusion-contained": [
+   "interpretation.closure-digest"
+  ],
+  "mapping-duplicate": [
+   "interpretation.mapping-missing"
+  ],
+  "equipment-mapping-set": [
+   "interpretation.equipment"
+  ],
+  "closure-edge-swapped": [
+   "interpretation.closure-mismatch"
+  ],
+  "closure-node-swapped": [
+   "interpretation.closure-mismatch"
   ]
  },
  "facts": {

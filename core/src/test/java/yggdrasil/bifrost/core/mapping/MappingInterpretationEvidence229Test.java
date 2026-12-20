@@ -9,11 +9,10 @@ import java.util.*;
 import static yggdrasil.bifrost.core.mapping.MappingJson.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-/** P4-F D2a: the first half of receiving Tyr's proposed wire 2.29.0 (capability, integrity, references, the
- *  recomputed plan workspace). The bundles are data copies of Tyr's D1a fixtures; the expected codes of every case in
+/** P4-F D2a and D2b: receiving Tyr's proposed wire 2.29.0 (capability, integrity, references, the recomputed plan
+ *  workspace, then the support rules that judge the content). The bundles are data copies of Tyr's D1a fixtures; the expected codes of every case in
  *  interpretation-d2a/cases.json come from an independent oracle (interpretation-d2a/oracle.json) written from
- *  RULES.md, the fixtures and the schemas, without this code. Until the support rules are added, a bundle that passes
- *  every check is refused with capability.interpretation-support-pending. */
+ *  RULES.md, the fixtures and the schemas, without this code. */
 class MappingInterpretationEvidence229Test {
     @TempDir Path tmp;
 
@@ -51,10 +50,12 @@ class MappingInterpretationEvidence229Test {
         }
     }
 
-    @Test void aValidBundlePassesTheBaseChecksAndIsRefusedOnlyForPendingSupport() throws Exception {
+    @Test void aValidBundleIsAccepted() throws Exception {
         for (String scenario : List.of("g23-temp", "g211-recipe-a")) {
             Evidence229Bundle b = Evidence229Bundle.create(tmp.resolve(scenario), scenario);
-            assertEquals(List.of("capability.interpretation-support-pending"), new MappingBundle().validate(b.root).report().path("findings").findValuesAsText("ruleCode"), scenario);
+            var checked = new MappingBundle().validate(b.root);
+            assertTrue(checked.accepted(), scenario + " " + checked.report());
+            assertEquals("2.29.0", text(checked.proposal(), "schemaVersion"));
             // Without the receiving stage the base receiver accepts it: every refusal above is the stage's own.
             assertTrue(new MappingBundle(false).validate(b.root).accepted(), scenario);
         }

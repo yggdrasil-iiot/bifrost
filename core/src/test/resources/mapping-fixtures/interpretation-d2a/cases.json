@@ -1,5 +1,5 @@
 {
- "about": "P4-F D2a receiving-check cases; rules in RULES.md, fixtures in ../interpretation-d1a/.",
+ "about": "P4-F D2a and D2b receiving-check cases; rules in RULES.md, fixtures in ../interpretation-d1a/.",
  "cases": [
   {
    "name": "valid-g23-temp",
@@ -848,6 +848,1139 @@
     }
    ],
    "redigest": "data/interp/interp-conversion-plan.json"
+  },
+  {
+   "name": "endpoint-differs",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "interpretation/0.json",
+     "pointer": "/endpoint/nodeKey/nativeId",
+     "value": "Line1.Other"
+    }
+   ]
+  },
+  {
+   "name": "endpoint-key",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "interpretation/0.json",
+     "pointer": "/endpoint/nodeKey/nativeId",
+     "value": "Line1.Other"
+    },
+    {
+     "op": "set",
+     "file": "data/interp/interp-generation-contract.json",
+     "pointer": "/body/endpoint/nodeKey/nativeId",
+     "value": "Line1.Other"
+    }
+   ],
+   "redigest": [
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ],
+   "reworkspace": true
+  },
+  {
+   "name": "closure-differs",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "interpretation/0.json",
+     "pointer": "/closure/edgeIds/0",
+     "value": "e.p-other"
+    }
+   ]
+  },
+  {
+   "name": "closure-computed",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "remove",
+     "file": "interpretation/0.json",
+     "pointer": "/closure/nodeIds/2"
+    },
+    {
+     "op": "remove",
+     "file": "interpretation/0.json",
+     "pointer": "/closure/edgeIds/0"
+    },
+    {
+     "op": "remove",
+     "file": "data/interp/interp-generation-contract.json",
+     "pointer": "/body/closure/nodeIds/2"
+    },
+    {
+     "op": "remove",
+     "file": "data/interp/interp-generation-contract.json",
+     "pointer": "/body/closure/edgeIds/0"
+    }
+   ],
+   "redigest": [
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ],
+   "reworkspace": true
+  },
+  {
+   "name": "closure-incomplete",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-snapshot.json",
+     "pointer": "/body/referenceEdges/2/resolution",
+     "value": "missing"
+    },
+    {
+     "op": "remove",
+     "file": "data/interp/interp-snapshot.json",
+     "pointer": "/body/referenceEdges/2/targetNodeId"
+    }
+   ],
+   "redigest": [
+    "data/interp/interp-snapshot.json",
+    "data/interp/interp-decision-1.json",
+    "data/interp/interp-decision-2.json",
+    "data/interp/interp-decision-3.json",
+    "data/interp/interp-decision-4.json",
+    "data/interp/interp-decision-5.json",
+    "data/interp/interp-decision-6.json",
+    "data/interp/interp-decision-7.json",
+    "data/interp/interp-decision-8.json",
+    "data/interp/interp-decision-9.json",
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ],
+   "reworkspace": true
+  },
+  {
+   "name": "closure-cycle",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "append",
+     "file": "data/interp/interp-snapshot.json",
+     "pointer": "/body/referenceEdges",
+     "value": {
+      "edgeId": "e.p-cycle",
+      "owner": {
+       "nodeId": "n.p-plc1",
+       "field": "source"
+      },
+      "relation": "input",
+      "targetText": "n.p-l1-temp",
+      "resolution": "resolved",
+      "basis": "synthetic",
+      "access": "read",
+      "targetNodeId": "n.p-l1-temp"
+     }
+    },
+    {
+     "op": "append",
+     "file": "interpretation/0.json",
+     "pointer": "/closure/edgeIds",
+     "value": "e.p-cycle"
+    },
+    {
+     "op": "append",
+     "file": "data/interp/interp-generation-contract.json",
+     "pointer": "/body/closure/edgeIds",
+     "value": "e.p-cycle"
+    }
+   ],
+   "redigest": [
+    "data/interp/interp-snapshot.json",
+    "data/interp/interp-decision-1.json",
+    "data/interp/interp-decision-2.json",
+    "data/interp/interp-decision-3.json",
+    "data/interp/interp-decision-4.json",
+    "data/interp/interp-decision-5.json",
+    "data/interp/interp-decision-6.json",
+    "data/interp/interp-decision-7.json",
+    "data/interp/interp-decision-8.json",
+    "data/interp/interp-decision-9.json",
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ],
+   "reworkspace": true
+  },
+  {
+   "name": "closure-state",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-snapshot.json",
+     "pointer": "/body/nativeNodes/3/state",
+     "value": "unknown"
+    }
+   ],
+   "redigest": [
+    "data/interp/interp-snapshot.json",
+    "data/interp/interp-decision-1.json",
+    "data/interp/interp-decision-2.json",
+    "data/interp/interp-decision-3.json",
+    "data/interp/interp-decision-4.json",
+    "data/interp/interp-decision-5.json",
+    "data/interp/interp-decision-6.json",
+    "data/interp/interp-decision-7.json",
+    "data/interp/interp-decision-8.json",
+    "data/interp/interp-decision-9.json",
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ],
+   "reworkspace": true
+  },
+  {
+   "name": "closure-write",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-snapshot.json",
+     "pointer": "/body/referenceEdges/3/access",
+     "value": "write"
+    }
+   ],
+   "redigest": [
+    "data/interp/interp-snapshot.json",
+    "data/interp/interp-decision-1.json",
+    "data/interp/interp-decision-2.json",
+    "data/interp/interp-decision-3.json",
+    "data/interp/interp-decision-4.json",
+    "data/interp/interp-decision-5.json",
+    "data/interp/interp-decision-6.json",
+    "data/interp/interp-decision-7.json",
+    "data/interp/interp-decision-8.json",
+    "data/interp/interp-decision-9.json",
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ],
+   "reworkspace": true
+  },
+  {
+   "name": "inbound-write",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-snapshot.json",
+     "pointer": "/body/referenceEdges/17/targetNodeId",
+     "value": "n.p-l1-raw"
+    }
+   ],
+   "redigest": [
+    "data/interp/interp-snapshot.json",
+    "data/interp/interp-decision-1.json",
+    "data/interp/interp-decision-2.json",
+    "data/interp/interp-decision-3.json",
+    "data/interp/interp-decision-4.json",
+    "data/interp/interp-decision-5.json",
+    "data/interp/interp-decision-6.json",
+    "data/interp/interp-decision-7.json",
+    "data/interp/interp-decision-8.json",
+    "data/interp/interp-decision-9.json",
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ],
+   "reworkspace": true
+  },
+  {
+   "name": "closure-digest",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "interpretation/0.json",
+     "pointer": "/closure/digest",
+     "value": "0000000000000000000000000000000000000000000000000000000000000001"
+    },
+    {
+     "op": "set",
+     "file": "data/interp/interp-generation-contract.json",
+     "pointer": "/body/closure/digest",
+     "value": "0000000000000000000000000000000000000000000000000000000000000001"
+    }
+   ],
+   "redigest": [
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ],
+   "reworkspace": true
+  },
+  {
+   "name": "capture-differs",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "interpretation/0.json",
+     "pointer": "/captureScope",
+     "value": "declared-complete"
+    }
+   ]
+  },
+  {
+   "name": "exclusion-relation",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "interpretation/0.json",
+     "pointer": "/exclusions/0/relation",
+     "value": "contained-by-endpoint"
+    },
+    {
+     "op": "set",
+     "file": "data/interp/interp-generation-contract.json",
+     "pointer": "/body/exclusions/0/relation",
+     "value": "contained-by-endpoint"
+    }
+   ],
+   "redigest": [
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ],
+   "reworkspace": true
+  },
+  {
+   "name": "exclusion-dropped",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "remove",
+     "file": "interpretation/0.json",
+     "pointer": "/exclusions/0"
+    }
+   ]
+  },
+  {
+   "name": "closure-touched",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-snapshot.json",
+     "pointer": "/body/unresolved/5/affectedNodeIds",
+     "value": [
+      "n.p-l1-raw"
+     ]
+    }
+   ],
+   "redigest": [
+    "data/interp/interp-snapshot.json",
+    "data/interp/interp-decision-1.json",
+    "data/interp/interp-decision-2.json",
+    "data/interp/interp-decision-3.json",
+    "data/interp/interp-decision-4.json",
+    "data/interp/interp-decision-5.json",
+    "data/interp/interp-decision-6.json",
+    "data/interp/interp-decision-7.json",
+    "data/interp/interp-decision-8.json",
+    "data/interp/interp-decision-9.json",
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ],
+   "reworkspace": true
+  },
+  {
+   "name": "run-summary",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-virtual-run.json",
+     "pointer": "/body/summary/matched",
+     "value": 5
+    }
+   ],
+   "redigest": [
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ],
+   "reworkspace": true
+  },
+  {
+   "name": "run-status-failed",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-virtual-run.json",
+     "pointer": "/body/status",
+     "value": "failed"
+    }
+   ],
+   "redigest": [
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ],
+   "reworkspace": true
+  },
+  {
+   "name": "run-case-order",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "interpretation/0.json",
+     "pointer": "/equivalence/caseIds/0",
+     "value": "negative"
+    },
+    {
+     "op": "set",
+     "file": "interpretation/0.json",
+     "pointer": "/equivalence/caseIds/1",
+     "value": "normal"
+    }
+   ]
+  },
+  {
+   "name": "run-not-covered",
+   "scenario": "g211-recipe-a",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "remove",
+     "file": "interpretation/0.json",
+     "pointer": "/equivalence/notCovered/0"
+    }
+   ]
+  },
+  {
+   "name": "plan-blocked",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-conversion-plan.json",
+     "pointer": "/body/status",
+     "value": "blocked"
+    }
+   ],
+   "redigest": "data/interp/interp-conversion-plan.json"
+  },
+  {
+   "name": "plan-blocker",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "append",
+     "file": "data/interp/interp-conversion-plan.json",
+     "pointer": "/body/blockers",
+     "value": "business-fit:unknown"
+    }
+   ],
+   "redigest": "data/interp/interp-conversion-plan.json"
+  },
+  {
+   "name": "plan-meaning",
+   "scenario": "g211-recipe-a",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-conversion-plan.json",
+     "pointer": "/body/axes/meaning/status",
+     "value": "unknown"
+    }
+   ],
+   "redigest": "data/interp/interp-conversion-plan.json"
+  },
+  {
+   "name": "business-fit-manifest",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "interpretation/0.json",
+     "pointer": "/status/businessFit",
+     "value": "unknown"
+    }
+   ]
+  },
+  {
+   "name": "business-fit-decision",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-decision-2.json",
+     "pointer": "/body/decision",
+     "value": "hold"
+    }
+   ],
+   "redigest": [
+    "data/interp/interp-decision-2.json",
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ],
+   "reworkspace": true
+  },
+  {
+   "name": "virtual-test-manifest",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "interpretation/0.json",
+     "pointer": "/status/virtualTest",
+     "value": "not-run"
+    }
+   ]
+  },
+  {
+   "name": "virtual-test-plan",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-conversion-plan.json",
+     "pointer": "/body/axes/virtualTest/status",
+     "value": "not-run"
+    }
+   ],
+   "redigest": "data/interp/interp-conversion-plan.json"
+  },
+  {
+   "name": "loss-declared",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-generation-contract.json",
+     "pointer": "/body/interpretationLoss",
+     "value": "lossy"
+    }
+   ],
+   "redigest": [
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ],
+   "reworkspace": true
+  },
+  {
+   "name": "target-chain",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "wire/mapping-set/syn-pio-line1-mapping.json",
+     "pointer": "/targetInstanceRef/version",
+     "value": "9.9.9"
+    }
+   ],
+   "rewire": true,
+   "redigest": [
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ]
+  },
+  {
+   "name": "source-shape-two",
+   "scenario": "g211-recipe-a",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "append",
+     "file": "interpretation/0.json",
+     "pointer": "/targets/sources",
+     "value": {
+      "kind": "source-definition",
+      "id": "syn-g211-b",
+      "version": "1.0.0",
+      "sha256": "72219818a43f7c2dc401d25d12c945e75e07fdbd5cd93fc879ded027d0372d20"
+     }
+    },
+    {
+     "op": "append",
+     "file": "data/interp/interp-conversion-plan.json",
+     "pointer": "/body/target/sources",
+     "value": {
+      "kind": "source-definition",
+      "id": "syn-g211-b",
+      "version": "1.0.0",
+      "sha256": "72219818a43f7c2dc401d25d12c945e75e07fdbd5cd93fc879ded027d0372d20"
+     }
+    },
+    {
+     "op": "append",
+     "file": "data/interp/interp-generation-contract.json",
+     "pointer": "/body/assembly/sources",
+     "value": {
+      "kind": "source-definition",
+      "id": "syn-g211-b",
+      "version": "1.0.0",
+      "sha256": "72219818a43f7c2dc401d25d12c945e75e07fdbd5cd93fc879ded027d0372d20"
+     }
+    }
+   ],
+   "redigest": [
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ],
+   "reworkspace": true
+  },
+  {
+   "name": "mapping-missing",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "wire/mapping-set/syn-pio-line1-mapping.json",
+     "pointer": "/mappings/0/mappingId",
+     "value": "temp2"
+    }
+   ],
+   "rewire": true,
+   "redigest": [
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ]
+  },
+  {
+   "name": "mapping-source",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "wire/mapping-set/syn-pio-line1-mapping.json",
+     "pointer": "/mappings/0/valueRef/sourceRef/id",
+     "value": "syn-l1-speed"
+    }
+   ],
+   "rewire": true,
+   "redigest": [
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ]
+  },
+  {
+   "name": "member-path-differs",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "wire/mapping-set/syn-pio-line1-mapping.json",
+     "pointer": "/mappings/0/memberPath/0/memberId",
+     "value": "speed"
+    }
+   ],
+   "rewire": true,
+   "redigest": [
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ]
+  },
+  {
+   "name": "member-path-unresolved",
+   "scenario": "g211-recipe-a",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "wire/semantic-definition/syn-g211-press.json",
+     "pointer": "/members/2/members/0/memberId",
+     "value": "a2"
+    }
+   ],
+   "rewire": true,
+   "redigest": [
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ]
+  },
+  {
+   "name": "source-not-ready",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "wire/source-definition/syn-l1-temp.json",
+     "pointer": "/status",
+     "value": "draft"
+    }
+   ],
+   "rewire": true,
+   "redigest": [
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ]
+  },
+  {
+   "name": "equipment",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "wire/target-instance/syn-pio-line1.json",
+     "pointer": "/equipmentInstanceId",
+     "value": "syn-other"
+    }
+   ],
+   "rewire": true,
+   "redigest": [
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ]
+  },
+  {
+   "name": "value-facts-source-type",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "wire/source-definition/syn-l1-temp.json",
+     "pointer": "/rawRepresentation/valueType",
+     "value": "Float"
+    }
+   ],
+   "rewire": true,
+   "redigest": [
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ]
+  },
+  {
+   "name": "value-facts-unit",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "wire/mapping-set/syn-pio-line1-mapping.json",
+     "pointer": "/mappings/0/outputUnit/code",
+     "value": "K"
+    }
+   ],
+   "rewire": true,
+   "redigest": [
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ]
+  },
+  {
+   "name": "value-facts-transform",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "wire/mapping-set/syn-pio-line1-mapping.json",
+     "pointer": "/mappings/0/transform",
+     "value": [
+      {
+       "op": "cast",
+       "to": "Double",
+       "overflow": "error",
+       "rounding": "half-even"
+      }
+     ]
+    }
+   ],
+   "rewire": true,
+   "redigest": [
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ]
+  },
+  {
+   "name": "value-facts-member-type",
+   "scenario": "g211-recipe-a",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "wire/semantic-definition/syn-g211-press.json",
+     "pointer": "/members/2/members/0/valueType",
+     "value": "Float"
+    }
+   ],
+   "rewire": true,
+   "redigest": [
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ]
+  },
+  {
+   "name": "rewire-only-valid",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "wire/source-definition/syn-l1-temp.json",
+     "pointer": "/note",
+     "value": "x"
+    }
+   ],
+   "rewire": true,
+   "redigest": [
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ]
+  },
+  {
+   "name": "endpoint-contract-only",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-generation-contract.json",
+     "pointer": "/body/endpoint/nodeKey/nativeId",
+     "value": "Line1.Other"
+    }
+   ],
+   "redigest": [
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ],
+   "reworkspace": true
+  },
+  {
+   "name": "closure-contract-order",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-generation-contract.json",
+     "pointer": "/body/closure/edgeIds",
+     "value": [
+      "e.p-l1-temp-raw",
+      "e.p-l1-raw-plc"
+     ]
+    }
+   ],
+   "redigest": [
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ],
+   "reworkspace": true
+  },
+  {
+   "name": "closure-edge-dropped",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "remove",
+     "file": "interpretation/0.json",
+     "pointer": "/closure/edgeIds/0"
+    },
+    {
+     "op": "remove",
+     "file": "data/interp/interp-generation-contract.json",
+     "pointer": "/body/closure/edgeIds/0"
+    }
+   ],
+   "redigest": [
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ],
+   "reworkspace": true
+  },
+  {
+   "name": "closure-node-dropped",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "remove",
+     "file": "interpretation/0.json",
+     "pointer": "/closure/nodeIds/2"
+    },
+    {
+     "op": "remove",
+     "file": "data/interp/interp-generation-contract.json",
+     "pointer": "/body/closure/nodeIds/2"
+    }
+   ],
+   "redigest": [
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ],
+   "reworkspace": true
+  },
+  {
+   "name": "closure-edge-swapped",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "interpretation/0.json",
+     "pointer": "/closure/edgeIds/0",
+     "value": "e.p-other"
+    },
+    {
+     "op": "set",
+     "file": "data/interp/interp-generation-contract.json",
+     "pointer": "/body/closure/edgeIds/0",
+     "value": "e.p-other"
+    }
+   ],
+   "redigest": [
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ],
+   "reworkspace": true
+  },
+  {
+   "name": "closure-node-swapped",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "interpretation/0.json",
+     "pointer": "/closure/nodeIds/2",
+     "value": "n.p-other"
+    },
+    {
+     "op": "set",
+     "file": "data/interp/interp-generation-contract.json",
+     "pointer": "/body/closure/nodeIds/2",
+     "value": "n.p-other"
+    }
+   ],
+   "redigest": [
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ],
+   "reworkspace": true
+  },
+  {
+   "name": "inbound-write-unresolved",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-snapshot.json",
+     "pointer": "/body/referenceEdges/17/resolution",
+     "value": "missing"
+    },
+    {
+     "op": "remove",
+     "file": "data/interp/interp-snapshot.json",
+     "pointer": "/body/referenceEdges/17/targetNodeId"
+    }
+   ],
+   "redigest": [
+    "data/interp/interp-snapshot.json",
+    "data/interp/interp-decision-1.json",
+    "data/interp/interp-decision-2.json",
+    "data/interp/interp-decision-3.json",
+    "data/interp/interp-decision-4.json",
+    "data/interp/interp-decision-5.json",
+    "data/interp/interp-decision-6.json",
+    "data/interp/interp-decision-7.json",
+    "data/interp/interp-decision-8.json",
+    "data/interp/interp-decision-9.json",
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ],
+   "reworkspace": true
+  },
+  {
+   "name": "exclusion-contained",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "append",
+     "file": "data/interp/interp-snapshot.json",
+     "pointer": "/body/referenceEdges",
+     "value": {
+      "edgeId": "e.p-temp-has-blob",
+      "owner": {
+       "nodeId": "n.p-l1-temp",
+       "field": "children"
+      },
+      "relation": "contains",
+      "targetText": "n.p-blob",
+      "resolution": "resolved",
+      "basis": "synthetic",
+      "targetNodeId": "n.p-blob"
+     }
+    },
+    {
+     "op": "set",
+     "file": "interpretation/0.json",
+     "pointer": "/exclusions/4/relation",
+     "value": "contained-by-endpoint"
+    },
+    {
+     "op": "set",
+     "file": "data/interp/interp-generation-contract.json",
+     "pointer": "/body/exclusions/4/relation",
+     "value": "contained-by-endpoint"
+    }
+   ],
+   "redigest": [
+    "data/interp/interp-snapshot.json",
+    "data/interp/interp-decision-1.json",
+    "data/interp/interp-decision-2.json",
+    "data/interp/interp-decision-3.json",
+    "data/interp/interp-decision-4.json",
+    "data/interp/interp-decision-5.json",
+    "data/interp/interp-decision-6.json",
+    "data/interp/interp-decision-7.json",
+    "data/interp/interp-decision-8.json",
+    "data/interp/interp-decision-9.json",
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ],
+   "reworkspace": true
+  },
+  {
+   "name": "mapping-duplicate",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "append",
+     "file": "wire/mapping-set/syn-pio-line1-mapping.json",
+     "pointer": "/mappings",
+     "value": {
+      "mappingId": "temp",
+      "valueRef": {
+       "kind": "source",
+       "sourceRef": {
+        "id": "syn-l1-temp",
+        "version": "1.0.0"
+       }
+      },
+      "memberPath": [
+       {
+        "kind": "member",
+        "memberId": "temp"
+       }
+      ],
+      "transform": [],
+      "outputUnit": {
+       "status": "known",
+       "code": "Cel"
+      },
+      "invalidValuePolicy": "bad-quality",
+      "evidenceRefs": [
+       {
+        "artifactId": "synthetic-pio-like-manual",
+        "locator": {
+         "kind": "text-line",
+         "line": 1
+        }
+       }
+      ],
+      "temporalPolicy": {
+       "timestampBasis": "source",
+       "maxAgeMs": 5000,
+       "maxSkewMs": 0,
+       "uncertainInput": "reject",
+       "missingInput": "reject",
+       "badInput": "propagate",
+       "assembly": "latest"
+      }
+     }
+    }
+   ],
+   "rewire": true,
+   "redigest": [
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ]
+  },
+  {
+   "name": "equipment-mapping-set",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "wire/mapping-set/syn-pio-line1-mapping.json",
+     "pointer": "/equipmentInstanceId",
+     "value": "syn-other"
+    }
+   ],
+   "rewire": true,
+   "redigest": [
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ]
   },
   {
    "name": "no-reseal-wire",

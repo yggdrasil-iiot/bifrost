@@ -4,11 +4,12 @@ import com.fasterxml.jackson.databind.JsonNode;
 import java.util.*;
 import static yggdrasil.bifrost.core.mapping.MappingJson.*;
 
-/** P4-F D2a, first half of receiving Tyr's proposed wire 2.29.0: an interpretation-evidence manifest that carries one
- *  stage C candidate (an editor 2.16.0 conversion plan) for one endpoint. This half checks capability, integrity and the
+/** P4-F D2a and D2b: receiving Tyr's proposed wire 2.29.0, an interpretation-evidence manifest that carries one stage C
+ *  candidate (an editor 2.16.0 conversion plan) for one endpoint. The first half checks capability, integrity and the
  *  references between the carried documents, and recomputes the plan's workspace SHA-256 from the manifest's plan inputs.
- *  It does not judge the content yet, so a proposal that passes every check is still refused with
- *  capability.interpretation-support-pending. Rules: test resources mapping-fixtures/interpretation-d2a/RULES.md.
+ *  The second half judges the content from the carried documents: the closure against the snapshot, the run records, the
+ *  plan axes, the four separate statuses, and the generation contract against the wire mapping. The virtual cases are
+ *  not run again. Rules: test resources mapping-fixtures/interpretation-d2a/RULES.md.
  *
  *  <p>Bifrost reads the carried files itself and shares no code with Tyr; the schemas are bundled data copies and the
  *  canonical JSON is its own restricted implementation. Only synthetic profiles are received: a PASS is never product
@@ -66,7 +67,11 @@ final class InterpretationEvidence229 {
         require(text(m.path("status"), "signedApproval").equals("not-requested") && text(m.path("status"), "runtimeConfirmation").equals("unknown")
             && m.path("inputManifest").path("bytesCarried").isBoolean() && !m.path("inputManifest").path("bytesCarried").asBoolean(), "interpretation.status-claim");
         require(m.path("adoption").path("workspaceSha256").isTextual() && text(m.path("adoption"), "workspaceSha256").equals(text(submission, "workspaceSha256")), "interpretation.workspace");
-        throw new IllegalArgumentException("capability.interpretation-support-pending");
+        closure();
+        runRecord();
+        planAxes();
+        statuses();
+        correspondence();
     }
 
     // ---- section 2: the manifest's own capability -----------------------------------------------------------------
@@ -253,5 +258,183 @@ final class InterpretationEvidence229 {
             return 0;
         });
         require(RestrictedJcs.sha256(list).equals(text(m.path("planBasis"), "workspace")), "interpretation.plan-workspace");
+    }
+
+    // ---- section 11.1: the closure, judged from the snapshot ------------------------------------------------------
+
+    static final Set<String> EVALUATION = Set.of("input", "reference", "inherits", "overrides", "policy", "external");
+
+    private void closure() {
+        JsonNode s = snapshot.json.path("body"), g = generationContract.json.path("body"), ep = m.path("endpoint"), cl = m.path("closure");
+        String endpoint = text(ep, "nativeNodeId");
+        List<JsonNode> nodes = new ArrayList<>();
+        for (JsonNode n : s.path("nativeNodes")) if (text(n, "nodeId").equals(endpoint)) nodes.add(n);
+        require(ep.equals(g.path("endpoint")) && nodes.size() == 1 && text(nodes.get(0), "namespace").equals(text(ep.path("nodeKey"), "namespace"))
+            && text(nodes.get(0), "nativeId").equals(text(ep.path("nodeKey"), "nativeId")), "interpretation.closure-endpoint");
+        require(cl.equals(g.path("closure")), "interpretation.closure-mismatch");
+        Set<String> inside = new LinkedHashSet<>(List.of(endpoint)), edges = new TreeSet<>();
+        Map<String, List<JsonNode>> owned = new HashMap<>();
+        for (JsonNode e : s.path("referenceEdges"))
+            if (EVALUATION.contains(text(e, "relation"))) owned.computeIfAbsent(text(e.path("owner"), "nodeId"), k -> new ArrayList<>()).add(e);
+        Deque<String> todo = new ArrayDeque<>(List.of(endpoint));
+        boolean complete = true;
+        while (!todo.isEmpty()) {
+            for (JsonNode e : owned.getOrDefault(todo.pop(), List.of())) {
+                edges.add(text(e, "edgeId"));
+                if (!text(e, "resolution").equals("resolved")) {complete = false; continue;}
+                if (inside.add(text(e, "targetNodeId"))) todo.push(text(e, "targetNodeId"));
+            }
+        }
+        require(complete, "interpretation.closure-incomplete");
+        require(new TreeSet<>(inside).equals(set(cl.path("nodeIds"))) && edges.equals(set(cl.path("edgeIds")))
+            && cl.path("nodeIds").size() == inside.size() && cl.path("edgeIds").size() == edges.size(), "interpretation.closure-mismatch");
+        Map<String, List<String>> next = new HashMap<>();
+        List<JsonNode> closureEdges = new ArrayList<>();
+        for (JsonNode e : s.path("referenceEdges"))
+            if (edges.contains(text(e, "edgeId"))) {
+                closureEdges.add(e);
+                next.computeIfAbsent(text(e.path("owner"), "nodeId"), k -> new ArrayList<>()).add(text(e, "targetNodeId"));
+            }
+        for (String start : inside) {
+            Set<String> seen = new HashSet<>();
+            Deque<String> walk = new ArrayDeque<>(next.getOrDefault(start, List.of()));
+            while (!walk.isEmpty()) {
+                String n = walk.pop();
+                require(!n.equals(start), "interpretation.closure-cycle");
+                if (seen.add(n)) walk.addAll(next.getOrDefault(n, List.of()));
+            }
+        }
+        for (JsonNode n : s.path("nativeNodes"))
+            if (inside.contains(text(n, "nodeId"))) require(!n.has("state") || text(n, "state").equals("stateless"), "interpretation.closure-state");
+        for (JsonNode e : closureEdges) require(!text(e, "access").equals("write"), "interpretation.closure-write");
+        for (JsonNode e : s.path("referenceEdges"))
+            if (text(e, "access").equals("write")) require(text(e, "resolution").equals("resolved") && !inside.contains(text(e, "targetNodeId")), "interpretation.inbound-write");
+        String capture = text(s.path("coverage"), "capture");
+        require(capture.equals(text(m, "captureScope")) && capture.equals(text(g, "captureScope")), "interpretation.capture-mismatch");
+        Set<String> contained = new HashSet<>();
+        Map<String, List<String>> contains = new HashMap<>();
+        for (JsonNode e : s.path("referenceEdges"))
+            if (text(e, "relation").equals("contains") && text(e, "resolution").equals("resolved"))
+                contains.computeIfAbsent(text(e.path("owner"), "nodeId"), k -> new ArrayList<>()).add(text(e, "targetNodeId"));
+        Deque<String> c = new ArrayDeque<>(contains.getOrDefault(endpoint, List.of()));
+        while (!c.isEmpty()) {
+            String n = c.pop();
+            if (!n.equals(endpoint) && contained.add(n)) c.addAll(contains.getOrDefault(n, List.of()));
+        }
+        Set<List<String>> expected = new HashSet<>();
+        for (JsonNode u : s.path("unresolved")) {
+            Set<String> near = new HashSet<>();
+            u.path("affectedNodeIds").forEach(x -> near.add(x.asText()));
+            if (u.path("nodeId").isTextual()) near.add(text(u, "nodeId"));
+            boolean touches = near.stream().anyMatch(inside::contains) || u.path("edgeId").isTextual() && edges.contains(text(u, "edgeId"));
+            require(!touches, "interpretation.closure-touched");
+            expected.add(List.of(text(u, "issueId"), near.stream().anyMatch(contained::contains) ? "contained-by-endpoint" : "outside-closure"));
+        }
+        require(expected.equals(pairs(m.path("exclusions"))) && expected.equals(pairs(g.path("exclusions"))), "interpretation.exclusions-mismatch");
+        String digest = InterpretationEvidence.closureDigest(text(snapshot.json, "digest"), endpoint, new ArrayList<>(inside), new ArrayList<>(edges));
+        require(digest.equals(text(cl, "digest")), "interpretation.closure-digest");
+    }
+
+    private static Set<String> set(JsonNode list) {
+        Set<String> out = new TreeSet<>();
+        for (JsonNode x : list) out.add(x.asText());
+        return out;
+    }
+
+    private static Set<List<String>> pairs(JsonNode list) {
+        Set<List<String>> out = new HashSet<>();
+        Set<String> ids = new HashSet<>();
+        for (JsonNode x : list) {
+            if (!ids.add(text(x, "unresolvedId"))) return null;
+            out.add(List.of(text(x, "unresolvedId"), text(x, "relation")));
+        }
+        return out;
+    }
+
+    // ---- sections 11.2 to 11.4: run records, plan axes, statuses -----------------------------------------------------
+
+    private void runRecord() {
+        JsonNode r = run.json.path("body"), eq = m.path("equivalence"), sum = r.path("summary");
+        List<String> ids = new ArrayList<>();
+        for (JsonNode c : r.path("cases")) ids.add(text(c, "caseId"));
+        List<String> listed = new ArrayList<>();
+        eq.path("caseIds").forEach(x -> listed.add(x.asText()));
+        int n = ids.size();
+        require(text(r, "engine").equals("preview") && text(eq, "engine").equals("preview") && text(r, "status").equals("passed-in-scope")
+            && new HashSet<>(ids).size() == n && ids.equals(listed) && sum.path("cases").isInt() && sum.path("cases").asInt() == n
+            && sum.path("matched").isInt() && sum.path("matched").asInt() == n && sum.path("mismatched").isInt() && sum.path("mismatched").asInt() == 0
+            && r.path("notCovered").equals(eq.path("notCovered")), "interpretation.run-record");
+    }
+
+    static final Map<String, String> AXES = Map.of("dependencies", "complete", "structure", "interpreted", "representability", "representable",
+        "virtualTest", "passed-in-scope", "meaning", "confirmed", "approval", "not-requested");
+
+    private void planAxes() {
+        JsonNode p = plan.json.path("body"), axes = p.path("axes");
+        Map<String, String> found = new HashMap<>();
+        axes.fields().forEachRemaining(e -> found.put(e.getKey(), text(e.getValue(), "status")));
+        require(text(p, "status").equals("candidate") && p.path("blockers").isArray() && p.path("blockers").isEmpty() && found.equals(AXES), "interpretation.plan-axes");
+    }
+
+    private void statuses() {
+        JsonNode g = generationContract.json.path("body"), st = m.path("status");
+        JsonNode ref = g.path("businessFit").path("decisionRef");
+        require(text(st, "businessFit").equals(text(g.path("businessFit"), "status"))
+            && decisions.stream().anyMatch(d -> matches(ref, d) && text(d.json.path("body"), "decision").equals("confirm")), "interpretation.business-fit");
+        require(text(st, "virtualTest").equals(text(run.json.path("body"), "status"))
+            && text(st, "virtualTest").equals(text(plan.json.path("body").path("axes").path("virtualTest"), "status")), "interpretation.virtual-test");
+        require(text(g, "interpretationLoss").equals("none"), "interpretation.loss");
+    }
+
+    // ---- section 11.5: the generation contract against the wire mapping -------------------------------------------
+
+    private JsonNode wire(JsonNode pin) {
+        for (JsonNode d : docs) if (text(d, "kind").equals(text(pin, "kind")) && text(d, "id").equals(text(pin, "id")) && text(d, "version").equals(text(pin, "version"))) return d;
+        throw new IllegalArgumentException("interpretation.target-missing");
+    }
+
+    private static boolean names(JsonNode ref, JsonNode doc) {
+        return ref.path("id").isTextual() && text(ref, "id").equals(text(doc, "id")) && ref.path("version").isTextual() && text(ref, "version").equals(text(doc, "version"));
+    }
+
+    private void correspondence() throws Exception {
+        JsonNode t = m.path("targets"), g = generationContract.json.path("body");
+        JsonNode set = wire(t.path("mappingSet")), target = wire(t.path("targetInstance")), sem = wire(t.path("semanticDefinition"));
+        require(names(set.path("targetInstanceRef"), target) && names(target.path("semanticDefinitionRef"), sem), "interpretation.target-chain");
+        JsonNode pin;
+        if (text(t, "shape").equals("mapping")) pin = t.path("sourceDefinition");
+        else {
+            require(t.path("sources").size() == 1 && t.path("graphs").isEmpty(), "capability.interpretation-subject");
+            pin = t.path("sources").get(0);
+        }
+        JsonNode src = wire(pin);
+        List<JsonNode> found = new ArrayList<>();
+        for (JsonNode x : set.path("mappings")) if (text(x, "mappingId").equals(text(t, "mappingId"))) found.add(x);
+        require(found.size() == 1, "interpretation.mapping-missing");
+        JsonNode mapping = found.get(0), ref = mapping.path("valueRef");
+        require(ref.size() == 2 && text(ref, "kind").equals("source") && ref.path("sourceRef").size() == 2 && names(ref.path("sourceRef"), src), "interpretation.mapping-source");
+        JsonNode path = mapping.path("memberPath"), member = null, members = sem.path("members");
+        boolean resolved = path.equals(t.path("memberPath")) && path.isArray() && !path.isEmpty();
+        for (JsonNode step : path) {
+            if (!resolved) break;
+            member = null;
+            for (JsonNode x : members) if (text(x, "memberId").equals(text(step, "memberId"))) member = x;
+            resolved = text(step, "kind").equals("member") && member != null;
+            if (member != null) members = member.path("members");
+        }
+        require(resolved, "interpretation.member-path");
+        require(text(src, "status").equals("ready") && text(src, "equipmentInstanceId").equals(text(target, "equipmentInstanceId"))
+            && text(src, "equipmentInstanceId").equals(text(set, "equipmentInstanceId")), "interpretation.equipment");
+        List<String> types = new ArrayList<>(), units = new ArrayList<>(), transforms = new ArrayList<>();
+        for (JsonNode f : g.path("valueFacts")) {
+            if (text(f, "field").equals("valueType")) types.add(text(f, "wireValue"));
+            if (text(f, "field").equals("unit")) units.add(text(f, "wireValue"));
+            if (text(f, "field").equals("transform")) transforms.add(text(f, "wireValue"));
+        }
+        String transform = RestrictedJcs.canonical(RestrictedJcs.parse(JSON.writeValueAsBytes(mapping.path("transform"))));
+        require(!types.isEmpty() && !units.isEmpty() && types.get(0).equals(text(src.path("rawRepresentation"), "valueType"))
+            && types.get(types.size() - 1).equals(text(member, "valueType")) && units.get(0).equals(text(src.path("unit"), "code"))
+            && units.get(units.size() - 1).equals(text(member.path("unit"), "code")) && units.get(units.size() - 1).equals(text(mapping.path("outputUnit"), "code"))
+            && transforms.stream().allMatch(x -> x.equals(transform)), "interpretation.value-facts");
     }
 }
