@@ -1,0 +1,28 @@
+{
+  "kind": "review-decision",
+  "contractVersion": "2.0.0",
+  "id": "synthetic/gc23/decision-reset-fit",
+  "version": "1.0.0",
+  "body": {
+    "snapshotRef": {
+      "kind": "interpretation-snapshot",
+      "id": "synthetic/synthetic-pio-like/snapshot",
+      "version": "1.0.0",
+      "digest": "bcb10e40f0f71cd86e773b72bc5865a7d3382bbd3fe40de7154376d4d7462954"
+    },
+    "target": {
+      "type": "node",
+      "id": "n.p-reset"
+    },
+    "decision": "confirm",
+    "evidenceBasis": "declared-by-reviewer",
+    "reviewer": "synthetic-reviewer-a",
+    "reason": "Line1.Reset is the reset request the context describes.",
+    "decidedAt": "2026-12-18T10:00:08Z",
+    "previousDecisionDigest": "3e618384d026fe003425703d8c56c4f2c109fbe40715c363be81170ec47a74c4",
+    "evidenceRefs": [
+      "synthetic line notes"
+    ]
+  },
+  "digest": "dbffe84fe742d1b78cf1002c610c8deff6aad3955be93a022a1f2e8bd18361ae"
+}

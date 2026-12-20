@@ -1,0 +1,69 @@
+{
+  "kind": "semantic-definition",
+  "schemaVersion": "2.12.0",
+  "id": "syn-pio-line1-model",
+  "version": "1.0.0",
+  "members": [
+    {
+      "memberId": "temp",
+      "name": "temp",
+      "semanticId": "urn:tyr:concept:syn-pio.temp",
+      "description": "Synthetic Line1 temp.",
+      "valueType": "Double",
+      "unit": {
+        "status": "known",
+        "code": "Cel"
+      },
+      "role": "measurement",
+      "range": {
+        "low": "-50",
+        "high": "250"
+      }
+    },
+    {
+      "memberId": "speed",
+      "name": "speed",
+      "semanticId": "urn:tyr:concept:syn-pio.speed",
+      "description": "Synthetic Line1 speed.",
+      "valueType": "Double",
+      "unit": {
+        "status": "known",
+        "code": "rpm"
+      },
+      "role": "measurement",
+      "range": null
+    },
+    {
+      "memberId": "mode",
+      "name": "mode",
+      "semanticId": "urn:tyr:concept:syn-pio.mode",
+      "description": "Synthetic Line1 mode.",
+      "valueType": "Int32",
+      "unit": {
+        "status": "known",
+        "code": "1"
+      },
+      "role": "status",
+      "range": {
+        "low": "0",
+        "high": "1"
+      }
+    },
+    {
+      "memberId": "reset",
+      "name": "reset",
+      "semanticId": "urn:tyr:concept:syn-pio.reset",
+      "description": "Synthetic Line1 reset.",
+      "valueType": "Int32",
+      "unit": {
+        "status": "known",
+        "code": "1"
+      },
+      "role": "status",
+      "range": {
+        "low": "0",
+        "high": "1"
+      }
+    }
+  ]
+}

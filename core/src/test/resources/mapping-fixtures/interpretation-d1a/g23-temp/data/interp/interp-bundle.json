@@ -1,0 +1,42 @@
+{
+  "kind": "source-bundle",
+  "contractVersion": "1.1.0",
+  "id": "synthetic/synthetic-pio-like/bundle",
+  "version": "1.0.0",
+  "body": {
+    "origin": "synthetic",
+    "captureScope": "partial",
+    "artifacts": [
+      {
+        "artifactId": "cfg",
+        "path": "artifacts/cfg.txt",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1",
+        "sizeBytes": 1,
+        "role": "configuration",
+        "obtained": {
+          "at": "2026-12-18T00:00:00Z",
+          "method": "handed-over"
+        }
+      },
+      {
+        "artifactId": "ext",
+        "path": "artifacts/ext.txt",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa2",
+        "sizeBytes": 1,
+        "role": "configuration",
+        "obtained": {
+          "at": "2026-12-18T00:00:00Z",
+          "method": "handed-over"
+        }
+      }
+    ],
+    "productClaims": [
+      {
+        "subject": "product",
+        "value": "synthetic-pio-like",
+        "basis": "stated-by-provider"
+      }
+    ]
+  },
+  "digest": "e539be7102f1d4678963f361811d2af38ca75b62363c3afddacb0c2932763bbb"
+}

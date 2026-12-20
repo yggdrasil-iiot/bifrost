@@ -1,0 +1,17 @@
+{
+  "kind": "evidence-artifact",
+  "schemaVersion": "1.1.0",
+  "id": "interp-decision-8",
+  "version": "1.0.0",
+  "origin": "synthetic",
+  "file": {
+    "path": "data/interp/interp-decision-8.json",
+    "sha256": "34f246242d359dcf314c42477a6d762d9cc7aba0f586f52873d54302eee91351",
+    "mediaType": "application/vnd.yggdrasil.tyr.review-decision+json"
+  },
+  "capturedAt": "2026-12-19T00:00:00Z",
+  "product": null,
+  "scope": [
+    "syn-pio-line1"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "kind": "target-instance",
+  "schemaVersion": "2.0.0",
+  "id": "syn-pio-line1",
+  "version": "1.0.0",
+  "equipmentInstanceId": "syn-pio-line1",
+  "label": "Synthetic Line1 (generation contract fixture)",
+  "semanticDefinitionRef": {
+    "id": "syn-pio-line1-model",
+    "version": "1.0.0"
+  },
+  "evidenceRefs": [
+    {
+      "artifactId": "synthetic-pio-like-manual",
+      "locator": {
+        "kind": "text-line",
+        "line": 1
+      }
+    }
+  ]
+}

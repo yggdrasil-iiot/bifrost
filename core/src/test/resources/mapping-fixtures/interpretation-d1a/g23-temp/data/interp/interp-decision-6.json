@@ -1,0 +1,28 @@
+{
+  "kind": "review-decision",
+  "contractVersion": "2.0.0",
+  "id": "synthetic/gc23/decision-mode-fit",
+  "version": "1.0.0",
+  "body": {
+    "snapshotRef": {
+      "kind": "interpretation-snapshot",
+      "id": "synthetic/synthetic-pio-like/snapshot",
+      "version": "1.0.0",
+      "digest": "bcb10e40f0f71cd86e773b72bc5865a7d3382bbd3fe40de7154376d4d7462954"
+    },
+    "target": {
+      "type": "node",
+      "id": "n.p-mode"
+    },
+    "decision": "confirm",
+    "evidenceBasis": "declared-by-reviewer",
+    "reviewer": "synthetic-reviewer-a",
+    "reason": "Line1.Mode is the operating mode the context describes.",
+    "decidedAt": "2026-12-18T10:00:05Z",
+    "previousDecisionDigest": "b842da76ad0b9ee0b537f343d827285fc3d32852c3addedec255620cc6d2a835",
+    "evidenceRefs": [
+      "synthetic line notes"
+    ]
+  },
+  "digest": "ded6f80855f4e6fc1cf7b29387b0d4294975d025c5f434b88c162954738e5fe1"
+}

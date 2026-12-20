@@ -1,0 +1,28 @@
+{
+  "kind": "review-decision",
+  "contractVersion": "2.0.0",
+  "id": "synthetic/gc23/decision-speed-facts",
+  "version": "1.0.0",
+  "body": {
+    "snapshotRef": {
+      "kind": "interpretation-snapshot",
+      "id": "synthetic/synthetic-pio-like/snapshot",
+      "version": "1.0.0",
+      "digest": "bcb10e40f0f71cd86e773b72bc5865a7d3382bbd3fe40de7154376d4d7462954"
+    },
+    "target": {
+      "type": "node",
+      "id": "n.p-m1-speed"
+    },
+    "decision": "confirm",
+    "evidenceBasis": "declared-by-reviewer",
+    "reviewer": "synthetic-reviewer-a",
+    "reason": "Speed is read as Double; the template says rpm and the override says 1/min, which name the same unit; rpm is declared.",
+    "decidedAt": "2026-12-18T10:00:02Z",
+    "previousDecisionDigest": "37857ad39909e02d5042187edc3234f62325fab8dba236c95d721b44f10d3871",
+    "evidenceRefs": [
+      "synthetic line notes"
+    ]
+  },
+  "digest": "c901d70417698f08a5be838ae374a5be6f36b58e553aea2d24f0042c96e54338"
+}

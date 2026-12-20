@@ -1,0 +1,1161 @@
+{
+  "kind": "interpretation-snapshot",
+  "contractVersion": "1.1.0",
+  "id": "synthetic/synthetic-pio-like/snapshot",
+  "version": "1.0.0",
+  "body": {
+    "bundleRef": {
+      "kind": "source-bundle",
+      "id": "synthetic/synthetic-pio-like/bundle",
+      "version": "1.0.0",
+      "digest": "e539be7102f1d4678963f361811d2af38ca75b62363c3afddacb0c2932763bbb"
+    },
+    "profileRef": {
+      "kind": "interpretation-profile",
+      "id": "synthetic/synthetic-pio-like/profile",
+      "version": "1.0.0",
+      "digest": "b7a92b5b883ecd9c6df7568901a3deed93004dae17c9bbf75b8f0fb9f4dcc9cf"
+    },
+    "inputManifest": [
+      {
+        "artifactId": "cfg",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1"
+      }
+    ],
+    "context": [],
+    "nativeNodes": [
+      {
+        "nodeId": "n.p-plc1",
+        "namespace": "synthetic-pio-like",
+        "nativeId": "PLC1",
+        "kind": "connection",
+        "locator": {
+          "artifactId": "cfg",
+          "at": {
+            "kind": "text-line",
+            "line": 1
+          }
+        }
+      },
+      {
+        "nodeId": "n.p-line1",
+        "namespace": "synthetic-pio-like",
+        "nativeId": "Line1",
+        "kind": "group",
+        "locator": {
+          "artifactId": "cfg",
+          "at": {
+            "kind": "text-line",
+            "line": 3
+          }
+        }
+      },
+      {
+        "nodeId": "n.p-line2",
+        "namespace": "synthetic-pio-like",
+        "nativeId": "Line2",
+        "kind": "group",
+        "locator": {
+          "artifactId": "cfg",
+          "at": {
+            "kind": "text-line",
+            "line": 4
+          }
+        }
+      },
+      {
+        "nodeId": "n.p-l1-raw",
+        "namespace": "synthetic-pio-like",
+        "nativeId": "Line1.TempRaw",
+        "kind": "tag",
+        "locator": {
+          "artifactId": "cfg",
+          "at": {
+            "kind": "text-line",
+            "line": 5
+          }
+        }
+      },
+      {
+        "nodeId": "n.p-l1-temp",
+        "namespace": "synthetic-pio-like",
+        "nativeId": "Line1.Temp",
+        "kind": "tag",
+        "locator": {
+          "artifactId": "cfg",
+          "at": {
+            "kind": "text-line",
+            "line": 7
+          }
+        }
+      },
+      {
+        "nodeId": "n.p-l2-raw",
+        "namespace": "synthetic-pio-like",
+        "nativeId": "Line2.TempRaw",
+        "kind": "tag",
+        "locator": {
+          "artifactId": "cfg",
+          "at": {
+            "kind": "text-line",
+            "line": 9
+          }
+        }
+      },
+      {
+        "nodeId": "n.p-l2-temp",
+        "namespace": "synthetic-pio-like",
+        "nativeId": "Line2.Temp",
+        "kind": "tag",
+        "locator": {
+          "artifactId": "cfg",
+          "at": {
+            "kind": "text-line",
+            "line": 11
+          }
+        }
+      },
+      {
+        "nodeId": "n.p-avg",
+        "namespace": "synthetic-pio-like",
+        "nativeId": "Plant.AvgTemp",
+        "kind": "operation",
+        "locator": {
+          "artifactId": "cfg",
+          "at": {
+            "kind": "text-line",
+            "line": 12
+          }
+        },
+        "state": "stateless",
+        "stateClaimId": "c.p-avg-state"
+      },
+      {
+        "nodeId": "n.p-tpl",
+        "namespace": "synthetic-pio-like",
+        "nativeId": "Template.Motor",
+        "kind": "tag",
+        "locator": {
+          "artifactId": "cfg",
+          "at": {
+            "kind": "text-line",
+            "line": 14
+          }
+        }
+      },
+      {
+        "nodeId": "n.p-deadband",
+        "namespace": "synthetic-pio-like",
+        "nativeId": "Policy.Deadband",
+        "kind": "policy",
+        "locator": {
+          "artifactId": "cfg",
+          "at": {
+            "kind": "text-line",
+            "line": 16
+          }
+        }
+      },
+      {
+        "nodeId": "n.p-m1-raw",
+        "namespace": "synthetic-pio-like",
+        "nativeId": "Line1.Motor1.Raw",
+        "kind": "tag",
+        "locator": {
+          "artifactId": "cfg",
+          "at": {
+            "kind": "text-line",
+            "line": 18
+          }
+        }
+      },
+      {
+        "nodeId": "n.p-m1-speed",
+        "namespace": "synthetic-pio-like",
+        "nativeId": "Line1.Motor1.Speed",
+        "kind": "tag",
+        "locator": {
+          "artifactId": "cfg",
+          "at": {
+            "kind": "text-line",
+            "line": 20
+          }
+        }
+      },
+      {
+        "nodeId": "n.p-m1-override",
+        "namespace": "synthetic-pio-like",
+        "nativeId": "Line1.Motor1.Speed.UnitOverride",
+        "kind": "tag",
+        "locator": {
+          "artifactId": "cfg",
+          "at": {
+            "kind": "text-line",
+            "line": 21
+          }
+        }
+      },
+      {
+        "nodeId": "n.p-count",
+        "namespace": "synthetic-pio-like",
+        "nativeId": "Line1.Count",
+        "kind": "tag",
+        "locator": {
+          "artifactId": "cfg",
+          "at": {
+            "kind": "text-line",
+            "line": 23
+          }
+        }
+      },
+      {
+        "nodeId": "n.p-count-script",
+        "namespace": "synthetic-pio-like",
+        "nativeId": "Line1.Count#script",
+        "kind": "operation",
+        "locator": {
+          "artifactId": "cfg",
+          "at": {
+            "kind": "text-line",
+            "line": 24
+          }
+        },
+        "state": "stateful",
+        "stateKinds": [
+          "accumulator"
+        ],
+        "stateClaimId": "c.p-count-script-state"
+      },
+      {
+        "nodeId": "n.p-reset",
+        "namespace": "synthetic-pio-like",
+        "nativeId": "Line1.Reset",
+        "kind": "tag",
+        "locator": {
+          "artifactId": "cfg",
+          "at": {
+            "kind": "text-line",
+            "line": 26
+          }
+        }
+      },
+      {
+        "nodeId": "n.p-reset-script",
+        "namespace": "synthetic-pio-like",
+        "nativeId": "Line1.Reset#script",
+        "kind": "operation",
+        "locator": {
+          "artifactId": "cfg",
+          "at": {
+            "kind": "text-line",
+            "line": 28
+          }
+        },
+        "state": "stateless",
+        "stateClaimId": "c.p-reset-script-state"
+      },
+      {
+        "nodeId": "n.p-mode",
+        "namespace": "synthetic-pio-like",
+        "nativeId": "Line1.Mode",
+        "kind": "tag",
+        "locator": {
+          "artifactId": "cfg",
+          "at": {
+            "kind": "text-line",
+            "line": 30
+          }
+        }
+      },
+      {
+        "nodeId": "n.p-mode-script",
+        "namespace": "synthetic-pio-like",
+        "nativeId": "Line1.Mode#onChange",
+        "kind": "operation",
+        "locator": {
+          "artifactId": "cfg",
+          "at": {
+            "kind": "text-line",
+            "line": 32
+          }
+        },
+        "state": "stateless",
+        "stateClaimId": "c.p-mode-script-state"
+      },
+      {
+        "nodeId": "n.p-ext",
+        "namespace": "synthetic-pio-like",
+        "nativeId": "Line1.Ext",
+        "kind": "tag",
+        "locator": {
+          "artifactId": "cfg",
+          "at": {
+            "kind": "text-line",
+            "line": 34
+          }
+        }
+      },
+      {
+        "nodeId": "n.p-sub",
+        "namespace": "synthetic-pio-like",
+        "nativeId": "Line1.Sub",
+        "kind": "tag",
+        "locator": {
+          "artifactId": "cfg",
+          "at": {
+            "kind": "text-line",
+            "line": 35
+          }
+        }
+      },
+      {
+        "nodeId": "n.p-fmt",
+        "namespace": "synthetic-pio-like",
+        "nativeId": "Line1.Fmt",
+        "kind": "tag",
+        "locator": {
+          "artifactId": "cfg",
+          "at": {
+            "kind": "text-line",
+            "line": 36
+          }
+        }
+      },
+      {
+        "nodeId": "n.p-loop-a",
+        "namespace": "synthetic-pio-like",
+        "nativeId": "Line1.LoopA",
+        "kind": "tag",
+        "locator": {
+          "artifactId": "cfg",
+          "at": {
+            "kind": "text-line",
+            "line": 37
+          }
+        }
+      },
+      {
+        "nodeId": "n.p-loop-b",
+        "namespace": "synthetic-pio-like",
+        "nativeId": "Line1.LoopB",
+        "kind": "tag",
+        "locator": {
+          "artifactId": "cfg",
+          "at": {
+            "kind": "text-line",
+            "line": 38
+          }
+        }
+      },
+      {
+        "nodeId": "n.p-area",
+        "namespace": "synthetic-pio-like",
+        "nativeId": "Area",
+        "kind": "group",
+        "locator": {
+          "artifactId": "cfg",
+          "at": {
+            "kind": "text-line",
+            "line": 39
+          }
+        }
+      },
+      {
+        "nodeId": "n.p-cell",
+        "namespace": "synthetic-pio-like",
+        "nativeId": "Area.Cell",
+        "kind": "group",
+        "locator": {
+          "artifactId": "cfg",
+          "at": {
+            "kind": "text-line",
+            "line": 40
+          }
+        }
+      },
+      {
+        "nodeId": "n.p-panel",
+        "namespace": "synthetic-pio-like",
+        "nativeId": "Area.Cell.Panel",
+        "kind": "tag",
+        "locator": {
+          "artifactId": "cfg",
+          "at": {
+            "kind": "text-line",
+            "line": 41
+          }
+        }
+      },
+      {
+        "nodeId": "n.p-blob",
+        "namespace": "synthetic-pio-like",
+        "nativeId": "Line1.Blob",
+        "kind": "opaque",
+        "locator": {
+          "artifactId": "cfg",
+          "at": {
+            "kind": "text-line",
+            "line": 43
+          }
+        },
+        "payload": {
+          "artifactId": "cfg",
+          "at": {
+            "kind": "text-line",
+            "line": 44
+          }
+        },
+        "state": "unknown"
+      },
+      {
+        "nodeId": "n.p-blobtag",
+        "namespace": "synthetic-pio-like",
+        "nativeId": "Line1.BlobTag",
+        "kind": "tag",
+        "locator": {
+          "artifactId": "cfg",
+          "at": {
+            "kind": "text-line",
+            "line": 45
+          }
+        }
+      }
+    ],
+    "referenceEdges": [
+      {
+        "edgeId": "e.p-line1-has-temp",
+        "owner": {
+          "nodeId": "n.p-line1",
+          "field": "source"
+        },
+        "relation": "contains",
+        "targetText": "n.p-l1-temp",
+        "resolution": "resolved",
+        "basis": "synthetic",
+        "targetNodeId": "n.p-l1-temp"
+      },
+      {
+        "edgeId": "e.p-line2-has-temp",
+        "owner": {
+          "nodeId": "n.p-line2",
+          "field": "source"
+        },
+        "relation": "contains",
+        "targetText": "n.p-l2-temp",
+        "resolution": "resolved",
+        "basis": "synthetic",
+        "targetNodeId": "n.p-l2-temp"
+      },
+      {
+        "edgeId": "e.p-l1-raw-plc",
+        "owner": {
+          "nodeId": "n.p-l1-raw",
+          "field": "device"
+        },
+        "relation": "reference",
+        "targetText": "n.p-plc1",
+        "resolution": "resolved",
+        "basis": "synthetic",
+        "access": "read",
+        "targetNodeId": "n.p-plc1"
+      },
+      {
+        "edgeId": "e.p-l1-temp-raw",
+        "owner": {
+          "nodeId": "n.p-l1-temp",
+          "field": "source"
+        },
+        "relation": "input",
+        "targetText": "n.p-l1-raw",
+        "resolution": "resolved",
+        "basis": "synthetic",
+        "access": "read",
+        "targetNodeId": "n.p-l1-raw"
+      },
+      {
+        "edgeId": "e.p-l2-raw-plc",
+        "owner": {
+          "nodeId": "n.p-l2-raw",
+          "field": "device"
+        },
+        "relation": "reference",
+        "targetText": "n.p-plc1",
+        "resolution": "resolved",
+        "basis": "synthetic",
+        "access": "read",
+        "targetNodeId": "n.p-plc1"
+      },
+      {
+        "edgeId": "e.p-l2-temp-raw",
+        "owner": {
+          "nodeId": "n.p-l2-temp",
+          "field": "source"
+        },
+        "relation": "input",
+        "targetText": "n.p-l2-raw",
+        "resolution": "resolved",
+        "basis": "synthetic",
+        "access": "read",
+        "targetNodeId": "n.p-l2-raw"
+      },
+      {
+        "edgeId": "e.p-avg-temp",
+        "owner": {
+          "nodeId": "n.p-avg",
+          "field": "source"
+        },
+        "relation": "input",
+        "targetText": "Temp",
+        "resolution": "ambiguous",
+        "basis": "synthetic",
+        "access": "read",
+        "candidates": [
+          "n.p-l1-temp",
+          "n.p-l2-temp"
+        ]
+      },
+      {
+        "edgeId": "e.p-m1-raw-plc",
+        "owner": {
+          "nodeId": "n.p-m1-raw",
+          "field": "device"
+        },
+        "relation": "reference",
+        "targetText": "n.p-plc1",
+        "resolution": "resolved",
+        "basis": "synthetic",
+        "access": "read",
+        "targetNodeId": "n.p-plc1"
+      },
+      {
+        "edgeId": "e.p-m1-inherits",
+        "owner": {
+          "nodeId": "n.p-m1-speed",
+          "field": "template"
+        },
+        "relation": "inherits",
+        "targetText": "n.p-tpl",
+        "resolution": "resolved",
+        "basis": "synthetic",
+        "access": "read",
+        "targetNodeId": "n.p-tpl"
+      },
+      {
+        "edgeId": "e.p-m1-input",
+        "owner": {
+          "nodeId": "n.p-m1-speed",
+          "field": "source"
+        },
+        "relation": "input",
+        "targetText": "n.p-m1-raw",
+        "resolution": "resolved",
+        "basis": "synthetic",
+        "access": "read",
+        "targetNodeId": "n.p-m1-raw"
+      },
+      {
+        "edgeId": "e.p-m1-policy",
+        "owner": {
+          "nodeId": "n.p-m1-speed",
+          "field": "deadband"
+        },
+        "relation": "policy",
+        "targetText": "n.p-deadband",
+        "resolution": "resolved",
+        "basis": "synthetic",
+        "access": "read",
+        "targetNodeId": "n.p-deadband"
+      },
+      {
+        "edgeId": "e.p-m1-overrides",
+        "owner": {
+          "nodeId": "n.p-m1-speed",
+          "field": "unit"
+        },
+        "relation": "overrides",
+        "targetText": "n.p-m1-override",
+        "resolution": "resolved",
+        "basis": "synthetic",
+        "access": "read",
+        "targetNodeId": "n.p-m1-override"
+      },
+      {
+        "edgeId": "e.p-count-has-script",
+        "owner": {
+          "nodeId": "n.p-count",
+          "field": "source"
+        },
+        "relation": "contains",
+        "targetText": "n.p-count-script",
+        "resolution": "resolved",
+        "basis": "synthetic",
+        "targetNodeId": "n.p-count-script"
+      },
+      {
+        "edgeId": "e.p-count-input",
+        "owner": {
+          "nodeId": "n.p-count",
+          "field": "source"
+        },
+        "relation": "input",
+        "targetText": "n.p-count-script",
+        "resolution": "resolved",
+        "basis": "synthetic",
+        "access": "read",
+        "targetNodeId": "n.p-count-script"
+      },
+      {
+        "edgeId": "e.p-count-script-raw",
+        "owner": {
+          "nodeId": "n.p-count-script",
+          "field": "source"
+        },
+        "relation": "input",
+        "targetText": "n.p-l1-raw",
+        "resolution": "resolved",
+        "basis": "synthetic",
+        "access": "read",
+        "targetNodeId": "n.p-l1-raw"
+      },
+      {
+        "edgeId": "e.p-reset-has-script",
+        "owner": {
+          "nodeId": "n.p-reset",
+          "field": "source"
+        },
+        "relation": "contains",
+        "targetText": "n.p-reset-script",
+        "resolution": "resolved",
+        "basis": "synthetic",
+        "targetNodeId": "n.p-reset-script"
+      },
+      {
+        "edgeId": "e.p-reset-input",
+        "owner": {
+          "nodeId": "n.p-reset",
+          "field": "source"
+        },
+        "relation": "input",
+        "targetText": "n.p-reset-script",
+        "resolution": "resolved",
+        "basis": "synthetic",
+        "access": "read",
+        "targetNodeId": "n.p-reset-script"
+      },
+      {
+        "edgeId": "e.p-reset-script-write",
+        "owner": {
+          "nodeId": "n.p-reset-script",
+          "field": "target"
+        },
+        "relation": "reference",
+        "targetText": "n.p-count",
+        "resolution": "resolved",
+        "basis": "synthetic",
+        "access": "write",
+        "targetNodeId": "n.p-count"
+      },
+      {
+        "edgeId": "e.p-mode-has-script",
+        "owner": {
+          "nodeId": "n.p-mode",
+          "field": "source"
+        },
+        "relation": "contains",
+        "targetText": "n.p-mode-script",
+        "resolution": "resolved",
+        "basis": "synthetic",
+        "targetNodeId": "n.p-mode-script"
+      },
+      {
+        "edgeId": "e.p-mode-script-write",
+        "owner": {
+          "nodeId": "n.p-mode-script",
+          "field": "target"
+        },
+        "relation": "reference",
+        "targetText": "n.p-reset",
+        "resolution": "resolved",
+        "basis": "synthetic",
+        "access": "write",
+        "targetNodeId": "n.p-reset"
+      },
+      {
+        "edgeId": "e.p-ext",
+        "owner": {
+          "nodeId": "n.p-ext",
+          "field": "source"
+        },
+        "relation": "external",
+        "targetText": "lib:vendorcalc",
+        "resolution": "external-required",
+        "basis": "synthetic",
+        "access": "read"
+      },
+      {
+        "edgeId": "e.p-sub",
+        "owner": {
+          "nodeId": "n.p-sub",
+          "field": "source"
+        },
+        "relation": "reference",
+        "targetText": "ext:Line1.Sub",
+        "resolution": "missing",
+        "basis": "synthetic",
+        "access": "read"
+      },
+      {
+        "edgeId": "e.p-fmt",
+        "owner": {
+          "nodeId": "n.p-fmt",
+          "field": "source"
+        },
+        "relation": "reference",
+        "targetText": "fmt:%x",
+        "resolution": "unsupported",
+        "basis": "synthetic",
+        "access": "read"
+      },
+      {
+        "edgeId": "e.p-loop-ab",
+        "owner": {
+          "nodeId": "n.p-loop-a",
+          "field": "source"
+        },
+        "relation": "input",
+        "targetText": "n.p-loop-b",
+        "resolution": "resolved",
+        "basis": "synthetic",
+        "access": "read",
+        "targetNodeId": "n.p-loop-b"
+      },
+      {
+        "edgeId": "e.p-loop-ba",
+        "owner": {
+          "nodeId": "n.p-loop-b",
+          "field": "source"
+        },
+        "relation": "input",
+        "targetText": "n.p-loop-a",
+        "resolution": "resolved",
+        "basis": "synthetic",
+        "access": "read",
+        "targetNodeId": "n.p-loop-a"
+      },
+      {
+        "edgeId": "e.p-area-cell",
+        "owner": {
+          "nodeId": "n.p-area",
+          "field": "source"
+        },
+        "relation": "contains",
+        "targetText": "n.p-cell",
+        "resolution": "resolved",
+        "basis": "synthetic",
+        "targetNodeId": "n.p-cell"
+      },
+      {
+        "edgeId": "e.p-cell-area",
+        "owner": {
+          "nodeId": "n.p-cell",
+          "field": "source"
+        },
+        "relation": "contains",
+        "targetText": "n.p-area",
+        "resolution": "resolved",
+        "basis": "synthetic",
+        "targetNodeId": "n.p-area"
+      },
+      {
+        "edgeId": "e.p-panel-in",
+        "owner": {
+          "nodeId": "n.p-panel",
+          "field": "parent"
+        },
+        "relation": "reference",
+        "targetText": "n.p-cell",
+        "resolution": "resolved",
+        "basis": "synthetic",
+        "access": "read",
+        "targetNodeId": "n.p-cell"
+      },
+      {
+        "edgeId": "e.p-blobtag",
+        "owner": {
+          "nodeId": "n.p-blobtag",
+          "field": "source"
+        },
+        "relation": "input",
+        "targetText": "n.p-blob",
+        "resolution": "resolved",
+        "basis": "synthetic",
+        "access": "read",
+        "targetNodeId": "n.p-blob"
+      }
+    ],
+    "claims": [
+      {
+        "claimId": "c.p-plc1-address",
+        "subject": {
+          "nodeId": "n.p-plc1",
+          "field": "address"
+        },
+        "value": "192.0.2.10",
+        "evidenceBasis": "observed-in-artifact",
+        "status": "asserted",
+        "locators": [
+          {
+            "artifactId": "cfg",
+            "at": {
+              "kind": "text-line",
+              "line": 2
+            }
+          }
+        ]
+      },
+      {
+        "claimId": "c.p-l1-raw-address",
+        "subject": {
+          "nodeId": "n.p-l1-raw",
+          "field": "address"
+        },
+        "value": "40001",
+        "evidenceBasis": "observed-in-artifact",
+        "status": "asserted",
+        "locators": [
+          {
+            "artifactId": "cfg",
+            "at": {
+              "kind": "text-line",
+              "line": 6
+            }
+          }
+        ],
+        "dependsOn": {
+          "edgeIds": [
+            "e.p-l1-raw-plc"
+          ]
+        }
+      },
+      {
+        "claimId": "c.p-l1-temp-scale",
+        "subject": {
+          "nodeId": "n.p-l1-temp",
+          "field": "scale"
+        },
+        "value": "0.1",
+        "evidenceBasis": "observed-in-artifact",
+        "status": "asserted",
+        "locators": [
+          {
+            "artifactId": "cfg",
+            "at": {
+              "kind": "text-line",
+              "line": 8
+            }
+          }
+        ],
+        "dependsOn": {
+          "claimIds": [
+            "c.p-l1-raw-address"
+          ]
+        }
+      },
+      {
+        "claimId": "c.p-l2-raw-address",
+        "subject": {
+          "nodeId": "n.p-l2-raw",
+          "field": "address"
+        },
+        "value": "40101",
+        "evidenceBasis": "observed-in-artifact",
+        "status": "asserted",
+        "locators": [
+          {
+            "artifactId": "cfg",
+            "at": {
+              "kind": "text-line",
+              "line": 10
+            }
+          }
+        ]
+      },
+      {
+        "claimId": "c.p-avg-state",
+        "subject": {
+          "nodeId": "n.p-avg",
+          "field": "state"
+        },
+        "value": "stateless",
+        "evidenceBasis": "observed-in-artifact",
+        "status": "asserted",
+        "locators": [
+          {
+            "artifactId": "cfg",
+            "at": {
+              "kind": "text-line",
+              "line": 13
+            }
+          }
+        ]
+      },
+      {
+        "claimId": "c.p-tpl-unit",
+        "subject": {
+          "nodeId": "n.p-tpl",
+          "field": "unit"
+        },
+        "value": "rpm",
+        "evidenceBasis": "observed-in-artifact",
+        "status": "asserted",
+        "locators": [
+          {
+            "artifactId": "cfg",
+            "at": {
+              "kind": "text-line",
+              "line": 15
+            }
+          }
+        ]
+      },
+      {
+        "claimId": "c.p-deadband",
+        "subject": {
+          "nodeId": "n.p-deadband",
+          "field": "deadband"
+        },
+        "value": "0.5",
+        "evidenceBasis": "observed-in-artifact",
+        "status": "asserted",
+        "locators": [
+          {
+            "artifactId": "cfg",
+            "at": {
+              "kind": "text-line",
+              "line": 17
+            }
+          }
+        ]
+      },
+      {
+        "claimId": "c.p-m1-raw-address",
+        "subject": {
+          "nodeId": "n.p-m1-raw",
+          "field": "address"
+        },
+        "value": "40011",
+        "evidenceBasis": "observed-in-artifact",
+        "status": "asserted",
+        "locators": [
+          {
+            "artifactId": "cfg",
+            "at": {
+              "kind": "text-line",
+              "line": 19
+            }
+          }
+        ]
+      },
+      {
+        "claimId": "c.p-m1-override",
+        "subject": {
+          "nodeId": "n.p-m1-override",
+          "field": "unit"
+        },
+        "value": "1/min",
+        "evidenceBasis": "observed-in-artifact",
+        "status": "asserted",
+        "locators": [
+          {
+            "artifactId": "cfg",
+            "at": {
+              "kind": "text-line",
+              "line": 22
+            }
+          }
+        ]
+      },
+      {
+        "claimId": "c.p-count-script-state",
+        "subject": {
+          "nodeId": "n.p-count-script",
+          "field": "state"
+        },
+        "value": "stateful",
+        "evidenceBasis": "observed-in-artifact",
+        "status": "asserted",
+        "locators": [
+          {
+            "artifactId": "cfg",
+            "at": {
+              "kind": "text-line",
+              "line": 25
+            }
+          }
+        ]
+      },
+      {
+        "claimId": "c.p-reset-address",
+        "subject": {
+          "nodeId": "n.p-reset",
+          "field": "address"
+        },
+        "value": "M20",
+        "evidenceBasis": "observed-in-artifact",
+        "status": "asserted",
+        "locators": [
+          {
+            "artifactId": "cfg",
+            "at": {
+              "kind": "text-line",
+              "line": 27
+            }
+          }
+        ]
+      },
+      {
+        "claimId": "c.p-reset-script-state",
+        "subject": {
+          "nodeId": "n.p-reset-script",
+          "field": "state"
+        },
+        "value": "stateless",
+        "evidenceBasis": "observed-in-artifact",
+        "status": "asserted",
+        "locators": [
+          {
+            "artifactId": "cfg",
+            "at": {
+              "kind": "text-line",
+              "line": 29
+            }
+          }
+        ]
+      },
+      {
+        "claimId": "c.p-mode-address",
+        "subject": {
+          "nodeId": "n.p-mode",
+          "field": "address"
+        },
+        "value": "M30",
+        "evidenceBasis": "observed-in-artifact",
+        "status": "asserted",
+        "locators": [
+          {
+            "artifactId": "cfg",
+            "at": {
+              "kind": "text-line",
+              "line": 31
+            }
+          }
+        ]
+      },
+      {
+        "claimId": "c.p-mode-script-state",
+        "subject": {
+          "nodeId": "n.p-mode-script",
+          "field": "state"
+        },
+        "value": "stateless",
+        "evidenceBasis": "observed-in-artifact",
+        "status": "asserted",
+        "locators": [
+          {
+            "artifactId": "cfg",
+            "at": {
+              "kind": "text-line",
+              "line": 33
+            }
+          }
+        ]
+      },
+      {
+        "claimId": "c.p-cell",
+        "subject": {
+          "nodeId": "n.p-cell",
+          "field": "label"
+        },
+        "value": "Cell",
+        "evidenceBasis": "observed-in-artifact",
+        "status": "asserted",
+        "locators": [
+          {
+            "artifactId": "cfg",
+            "at": {
+              "kind": "text-line",
+              "line": 42
+            }
+          }
+        ]
+      }
+    ],
+    "unresolved": [
+      {
+        "issueId": "u.p-avg-temp",
+        "code": "ambiguous",
+        "reason": "two points are named Temp; the reference names no line",
+        "affectedNodeIds": [
+          "n.p-avg"
+        ],
+        "edgeId": "e.p-avg-temp"
+      },
+      {
+        "issueId": "u.p-ext",
+        "code": "external-required",
+        "reason": "the value comes from a library outside the export",
+        "affectedNodeIds": [
+          "n.p-ext"
+        ],
+        "edgeId": "e.p-ext"
+      },
+      {
+        "issueId": "u.p-sub",
+        "code": "missing",
+        "reason": "the point is defined in a second file that was not handed over",
+        "affectedNodeIds": [
+          "n.p-sub"
+        ],
+        "edgeId": "e.p-sub"
+      },
+      {
+        "issueId": "u.p-fmt",
+        "code": "unsupported",
+        "reason": "a format expression this profile does not read",
+        "affectedNodeIds": [
+          "n.p-fmt"
+        ],
+        "edgeId": "e.p-fmt"
+      },
+      {
+        "issueId": "u.p-blob",
+        "code": "behavior-unknown",
+        "reason": "binary block; not decoded",
+        "affectedNodeIds": [
+          "n.p-blob"
+        ],
+        "nodeId": "n.p-blob"
+      },
+      {
+        "issueId": "u.p-note",
+        "code": "missing",
+        "reason": "a comment refers to a commissioning sheet that was not handed over",
+        "affectedNodeIds": [],
+        "locator": {
+          "artifactId": "cfg",
+          "at": {
+            "kind": "text-line",
+            "line": 46
+          }
+        }
+      }
+    ],
+    "coverage": {
+      "capture": "partial",
+      "artifactsRead": 1,
+      "artifactsSkipped": 1
+    },
+    "diagnostics": []
+  },
+  "digest": "bcb10e40f0f71cd86e773b72bc5865a7d3382bbd3fe40de7154376d4d7462954"
+}

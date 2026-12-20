@@ -1,0 +1,17 @@
+{
+  "kind": "evidence-artifact",
+  "schemaVersion": "1.1.0",
+  "id": "interp-semantic-context",
+  "version": "1.0.0",
+  "origin": "synthetic",
+  "file": {
+    "path": "data/interp/interp-semantic-context.json",
+    "sha256": "0db5814f462dbff16f4afc5152535dfda6daea54ce4b734874a5ba258c343476",
+    "mediaType": "application/vnd.yggdrasil.tyr.semantic-context+json"
+  },
+  "capturedAt": "2026-12-19T00:00:00Z",
+  "product": null,
+  "scope": [
+    "syn-pio-line1"
+  ]
+}

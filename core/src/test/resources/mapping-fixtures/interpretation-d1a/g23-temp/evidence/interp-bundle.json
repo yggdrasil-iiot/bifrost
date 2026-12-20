@@ -1,0 +1,17 @@
+{
+  "kind": "evidence-artifact",
+  "schemaVersion": "1.1.0",
+  "id": "interp-bundle",
+  "version": "1.0.0",
+  "origin": "synthetic",
+  "file": {
+    "path": "data/interp/interp-bundle.json",
+    "sha256": "0006204ac64d00d603314e38e7fadd4dfaa68c700c316fe974f5dde8d0ceb217",
+    "mediaType": "application/vnd.yggdrasil.mimir.source-bundle+json"
+  },
+  "capturedAt": "2026-12-19T00:00:00Z",
+  "product": null,
+  "scope": [
+    "syn-pio-line1"
+  ]
+}
