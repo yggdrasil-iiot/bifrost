@@ -1,0 +1,28 @@
+{
+  "kind": "review-decision",
+  "contractVersion": "2.0.0",
+  "id": "synthetic/g211/decision-high-role",
+  "version": "1.0.0",
+  "body": {
+    "snapshotRef": {
+      "kind": "interpretation-snapshot",
+      "id": "synthetic/synthetic-structure-raw/snapshot",
+      "version": "1.0.0",
+      "digest": "bfaf684c8d93ce12bf995000188f39a01caa990d8f1d88f21af25e532d11772b"
+    },
+    "target": {
+      "type": "claim",
+      "id": "c.r-high-word"
+    },
+    "decision": "confirm",
+    "evidenceBasis": "declared-by-reviewer",
+    "reviewer": "synthetic-reviewer-c",
+    "reason": "The word-role claim says which word this register is: a structure.",
+    "decidedAt": "2026-12-19T10:00:11Z",
+    "previousDecisionDigest": "d1c36038b6591ac8970a55285d37d7c06da5e729996686073c8574582232656c",
+    "evidenceRefs": [
+      "synthetic press 2 notes"
+    ]
+  },
+  "digest": "3b65e665de71de32ba83e9a3865e923285f7ba856bebc242650860a3641c3185"
+}

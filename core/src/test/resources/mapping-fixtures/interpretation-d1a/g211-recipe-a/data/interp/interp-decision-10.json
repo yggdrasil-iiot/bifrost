@@ -1,0 +1,28 @@
+{
+  "kind": "review-decision",
+  "contractVersion": "2.0.0",
+  "id": "synthetic/g211/decision-join-node",
+  "version": "1.0.0",
+  "body": {
+    "snapshotRef": {
+      "kind": "interpretation-snapshot",
+      "id": "synthetic/synthetic-structure-raw/snapshot",
+      "version": "1.0.0",
+      "digest": "bfaf684c8d93ce12bf995000188f39a01caa990d8f1d88f21af25e532d11772b"
+    },
+    "target": {
+      "type": "node",
+      "id": "n.r-join"
+    },
+    "decision": "confirm",
+    "evidenceBasis": "declared-by-reviewer",
+    "reviewer": "synthetic-reviewer-c",
+    "reason": "The joining step reads both words; the graph's decode node stands for it.",
+    "decidedAt": "2026-12-19T10:00:09Z",
+    "previousDecisionDigest": "f33b4ccaaa38c88e7b18d96c45469cf17acd76df514007b783695a3140d4c5a9",
+    "evidenceRefs": [
+      "synthetic press 2 notes"
+    ]
+  },
+  "digest": "1ac5b3ba5bb4dc9ad7f7d707c21cd4a0e22d9984485bae7f681fe1a36dd2219a"
+}

@@ -1,0 +1,209 @@
+{
+ "about": "Expected results written by an independent reviewer from RULES.md, cases.json, the D1a fixtures and the bundled schemas only, with its own SHA-256, RFC 8785 and schema code; it did not read the Java code. The last 8 cases were added after fault injection; the reviewer added only those entries.",
+ "cases": {
+  "valid-g23-temp": [
+   "capability.interpretation-support-pending"
+  ],
+  "valid-g211-recipe-a": [
+   "capability.interpretation-support-pending"
+  ],
+  "stage-valid-g23-temp": [
+   "capability.interpretation-support-pending"
+  ],
+  "stage-valid-g211-recipe-a": [
+   "capability.interpretation-support-pending"
+  ],
+  "full-proposal-2-28-0": [
+   "interpretation.envelope"
+  ],
+  "full-approval-claimed": [
+   "mapping.schema:2.29.0/interpretation-evidence"
+  ],
+  "two-manifests": [
+   "interpretation.manifest-cardinality"
+  ],
+  "manifest-field-missing": [
+   "capability.interpretation-manifest-field"
+  ],
+  "manifest-field-extra": [
+   "capability.interpretation-manifest-field"
+  ],
+  "mimir-contract-version": [
+   "capability.interpretation-contract-version"
+  ],
+  "profile-class-product": [
+   "capability.interpretation-profile-class"
+  ],
+  "subject-version": [
+   "capability.interpretation-subject"
+  ],
+  "subject-shape": [
+   "capability.interpretation-subject"
+  ],
+  "scope-policy": [
+   "capability.interpretation-scope"
+  ],
+  "evidence-missing": [
+   "interpretation.evidence-missing"
+  ],
+  "document-not-json": [
+   "interpretation.document-invalid"
+  ],
+  "document-decimal": [
+   "interpretation.document-invalid"
+  ],
+  "run-version": [
+   "capability.interpretation-editor-version"
+  ],
+  "snapshot-version": [
+   "capability.interpretation-contract-version"
+  ],
+  "plan-version": [
+   "capability.interpretation-editor-version"
+  ],
+  "profile-not-synthetic": [
+   "capability.interpretation-profile"
+  ],
+  "profile-no-supports": [
+   "capability.interpretation-profile"
+  ],
+  "evidence-duplicate": [
+   "interpretation.evidence-duplicate"
+  ],
+  "evidence-media-type": [
+   "interpretation.evidence-media-type"
+  ],
+  "pin-hash": [
+   "interpretation.file-digest"
+  ],
+  "artifact-hash": [
+   "interpretation.file-digest"
+  ],
+  "evidence-unlisted": [
+   "interpretation.evidence-unlisted"
+  ],
+  "document-identity": [
+   "interpretation.document-identity"
+  ],
+  "mimir-pin-contract-version": [
+   "interpretation.document-identity"
+  ],
+  "editor-pin-contract-version": [
+   "interpretation.document-identity"
+  ],
+  "document-schema": [
+   "interpretation.document-schema"
+  ],
+  "document-digest": [
+   "interpretation.document-digest"
+  ],
+  "pin-digest": [
+   "interpretation.document-digest"
+  ],
+  "snapshot-ref": [
+   "interpretation.snapshot-ref"
+  ],
+  "editor-ref": [
+   "interpretation.editor-ref"
+  ],
+  "decision-snapshot-ref": [
+   "interpretation.editor-ref"
+  ],
+  "decision-ref": [
+   "interpretation.decision-ref"
+  ],
+  "decision-ref-input-binding": [
+   "interpretation.decision-ref"
+  ],
+  "run-ref": [
+   "interpretation.run-ref"
+  ],
+  "plan-ref": [
+   "interpretation.plan-ref"
+  ],
+  "plan-basis": [
+   "interpretation.plan-basis"
+  ],
+  "plan-target": [
+   "interpretation.plan-target"
+  ],
+  "assembly-target": [
+   "interpretation.run-ref"
+  ],
+  "target-digest": [
+   "interpretation.target-digest"
+  ],
+  "target-missing": [
+   "interpretation.target-missing"
+  ],
+  "target-source-digest": [
+   "interpretation.target-digest"
+  ],
+  "plan-input-dropped": [
+   "interpretation.plan-inputs"
+  ],
+  "plan-input-duplicate": [
+   "interpretation.plan-inputs"
+  ],
+  "plan-input-wire-changed": [
+   "interpretation.plan-inputs"
+  ],
+  "plan-workspace": [
+   "interpretation.plan-workspace"
+  ],
+  "plan-workspace-decision": [
+   "interpretation.plan-workspace"
+  ],
+  "approval-claimed": [
+   "interpretation.status-claim"
+  ],
+  "runtime-confirmed": [
+   "interpretation.status-claim"
+  ],
+  "bytes-carried": [
+   "interpretation.status-claim"
+  ],
+  "submission-workspace": [
+   "interpretation.workspace"
+  ],
+  "no-reseal-wire": [
+   "capability.interpretation-support-pending"
+  ],
+  "evidence-twice": [
+   "interpretation.evidence-missing"
+  ],
+  "document-digest-field": [
+   "interpretation.document-digest"
+  ],
+  "assembly-target-chain": [
+   "interpretation.plan-target"
+  ],
+  "plan-own-target": [
+   "interpretation.plan-target"
+  ],
+  "ref-contract-version": [
+   "interpretation.document-schema"
+  ],
+  "plan-input-extra": [
+   "interpretation.plan-inputs"
+  ],
+  "plan-inputs-reordered": [
+   "capability.interpretation-support-pending"
+  ],
+  "plan-subject-contract-version": [
+   "interpretation.plan-ref"
+  ]
+ },
+ "facts": {
+  "g23-temp": {
+   "workspace": "1210ee58b995344ebec5e751028b097b27c75626af56d458eb98305dcdb977ab",
+   "planInputsRows": 22,
+   "decisions": 9
+  },
+  "g211-recipe-a": {
+   "workspace": "322947d8caee7d17aa40bb8085ae0d2cc739a07eb51138738bdf9c8322384735",
+   "planInputsRows": 55,
+   "decisions": 34
+  }
+ }
+}

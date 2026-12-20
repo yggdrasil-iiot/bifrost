@@ -1,0 +1,28 @@
+{
+  "kind": "review-decision",
+  "contractVersion": "2.0.0",
+  "id": "synthetic/g211/decision-e2-element",
+  "version": "1.0.0",
+  "body": {
+    "snapshotRef": {
+      "kind": "interpretation-snapshot",
+      "id": "synthetic/synthetic-structure-raw/snapshot",
+      "version": "1.0.0",
+      "digest": "bfaf684c8d93ce12bf995000188f39a01caa990d8f1d88f21af25e532d11772b"
+    },
+    "target": {
+      "type": "node",
+      "id": "n.r-arr-e2"
+    },
+    "decision": "confirm",
+    "evidenceBasis": "declared-by-reviewer",
+    "reviewer": "synthetic-reviewer-c",
+    "reason": "Press2.Slots[2] is element 2 of the array read from D800, whose lower bound is 1.",
+    "decidedAt": "2026-12-19T10:00:15Z",
+    "previousDecisionDigest": "42bf3bce2ce61cabc9457e46a22c08569369c56cef50189bec1fca07309beea5",
+    "evidenceRefs": [
+      "synthetic press 2 notes"
+    ]
+  },
+  "digest": "2ea9c115ab76671ffce293bd667c08d6b8896e418800e342289d4ffdd74c972c"
+}

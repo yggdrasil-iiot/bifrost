@@ -1,0 +1,17 @@
+{
+  "kind": "evidence-artifact",
+  "schemaVersion": "1.1.0",
+  "id": "interp-snapshot",
+  "version": "1.0.0",
+  "origin": "synthetic",
+  "file": {
+    "path": "data/interp/interp-snapshot.json",
+    "sha256": "bb6326d67c63eb53006983a0b0329d19d4a00b3c862e0d6d27fefd89dc2ab453",
+    "mediaType": "application/vnd.yggdrasil.mimir.interpretation-snapshot+json"
+  },
+  "capturedAt": "2026-12-19T00:00:00Z",
+  "product": null,
+  "scope": [
+    "syn-g211-press2"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "kind": "review-decision",
+  "contractVersion": "2.0.0",
+  "id": "synthetic/g211/decision-count-facts",
+  "version": "1.0.0",
+  "body": {
+    "snapshotRef": {
+      "kind": "interpretation-snapshot",
+      "id": "synthetic/synthetic-structure-raw/snapshot",
+      "version": "1.0.0",
+      "digest": "bfaf684c8d93ce12bf995000188f39a01caa990d8f1d88f21af25e532d11772b"
+    },
+    "target": {
+      "type": "node",
+      "id": "n.r-count"
+    },
+    "decision": "confirm",
+    "evidenceBasis": "declared-by-reviewer",
+    "reviewer": "synthetic-reviewer-c",
+    "reason": "Press2.Count is read as Double without a unit.",
+    "decidedAt": "2026-12-19T10:00:06Z",
+    "previousDecisionDigest": "799a205a5da9d45bb74dadafd182706233f6eca9265d37d6a193f81ba2430cdf",
+    "evidenceRefs": [
+      "synthetic press 2 notes"
+    ]
+  },
+  "digest": "6b9a1de813daa953abbf607c1a0a30b1c51d865c5d1473d9497f800fb662d79e"
+}

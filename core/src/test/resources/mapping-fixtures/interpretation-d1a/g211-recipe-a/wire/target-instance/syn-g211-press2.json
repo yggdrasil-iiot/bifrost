@@ -1,0 +1,21 @@
+{
+  "kind": "target-instance",
+  "schemaVersion": "2.0.0",
+  "id": "syn-g211-press2",
+  "version": "1.0.0",
+  "equipmentInstanceId": "syn-g211-press2",
+  "label": "Synthetic press 2 (raw structure fixture)",
+  "semanticDefinitionRef": {
+    "id": "syn-g211-press",
+    "version": "1.0.0"
+  },
+  "evidenceRefs": [
+    {
+      "artifactId": "synthetic-g211-notes",
+      "locator": {
+        "kind": "text-line",
+        "line": 1
+      }
+    }
+  ]
+}

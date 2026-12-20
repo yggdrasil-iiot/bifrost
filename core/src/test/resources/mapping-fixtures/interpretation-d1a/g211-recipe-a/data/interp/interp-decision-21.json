@@ -1,0 +1,28 @@
+{
+  "kind": "review-decision",
+  "contractVersion": "2.0.0",
+  "id": "synthetic/g211/decision-length-role",
+  "version": "1.0.0",
+  "body": {
+    "snapshotRef": {
+      "kind": "interpretation-snapshot",
+      "id": "synthetic/synthetic-structure-raw/snapshot",
+      "version": "1.0.0",
+      "digest": "bfaf684c8d93ce12bf995000188f39a01caa990d8f1d88f21af25e532d11772b"
+    },
+    "target": {
+      "type": "claim",
+      "id": "c.r-arr-length"
+    },
+    "decision": "confirm",
+    "evidenceBasis": "declared-by-reviewer",
+    "reviewer": "synthetic-reviewer-c",
+    "reason": "The length claim states how many slots there are: a structure.",
+    "decidedAt": "2026-12-19T10:00:20Z",
+    "previousDecisionDigest": "2c0c06c593be903f2501aee733813361e1cacfbd34955cedc30fc62962ed0dc2",
+    "evidenceRefs": [
+      "synthetic press 2 notes"
+    ]
+  },
+  "digest": "0fb57c5c8135315071ae6a47684aa518f34b2bd5a5b65044739ea7f0fc8f47a8"
+}

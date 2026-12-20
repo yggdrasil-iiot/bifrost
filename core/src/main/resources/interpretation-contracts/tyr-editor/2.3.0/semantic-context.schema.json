@@ -1,0 +1,262 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tyr:editor:2.3.0:semantic-context.schema.json",
+  "title": "SemanticContextContract 2.3.0: the business context of one leaf member of a wire semantic definition, not bound to any snapshot; it records what a reviewer declared and leaves the rest unknown",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "const": "semantic-context"
+    },
+    "contractVersion": {
+      "const": "2.3.0"
+    },
+    "id": {
+      "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/id"
+    },
+    "version": {
+      "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/version"
+    },
+    "body": {
+      "type": "object",
+      "properties": {
+        "semanticDefinition": {
+          "description": "The wire semantic-definition file this context is about.",
+          "allOf": [
+            {
+              "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/wireDocumentPin"
+            },
+            {
+              "properties": {
+                "kind": {
+                  "const": "semantic-definition"
+                }
+              }
+            }
+          ]
+        },
+        "memberPath": {
+          "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/memberPath"
+        },
+        "previousContextRef": {
+          "description": "The context this one revises, or null for the first one.",
+          "anyOf": [
+            {
+              "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/semanticContextRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "businessDefinition": {
+          "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/textFact"
+        },
+        "identityBasis": {
+          "description": "What kind of unit the value is about (for example one machine, one line). A particular machine is bound in a generation contract, not here.",
+          "allOf": [
+            {
+              "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/textFact"
+            }
+          ]
+        },
+        "workScope": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "enum": [
+                "work-order",
+                "shift",
+                "batch",
+                "lifetime",
+                "unscoped",
+                "other",
+                "unknown"
+              ]
+            },
+            "confirmation": {
+              "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/confirmation"
+            },
+            "text": {
+              "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/text"
+            }
+          },
+          "required": [
+            "value",
+            "confirmation"
+          ],
+          "additionalProperties": false
+        },
+        "observation": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "enum": [
+                "instantaneous",
+                "cumulative",
+                "interval",
+                "not-applicable",
+                "unknown"
+              ]
+            },
+            "confirmation": {
+              "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/confirmation"
+            }
+          },
+          "required": [
+            "value",
+            "confirmation"
+          ],
+          "additionalProperties": false
+        },
+        "period": {
+          "description": "For a cumulative value its starting point, for an interval value its interval.",
+          "allOf": [
+            {
+              "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/textFact"
+            }
+          ]
+        },
+        "quantityCategory": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "enum": [
+                "total",
+                "good",
+                "rejected",
+                "not-a-quantity",
+                "unknown"
+              ]
+            },
+            "confirmation": {
+              "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/confirmation"
+            }
+          },
+          "required": [
+            "value",
+            "confirmation"
+          ],
+          "additionalProperties": false
+        },
+        "validity": {
+          "type": "object",
+          "properties": {
+            "absent": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "enum": [
+                    "error",
+                    "no-value",
+                    "unknown"
+                  ]
+                },
+                "confirmation": {
+                  "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/confirmation"
+                }
+              },
+              "required": [
+                "value",
+                "confirmation"
+              ],
+              "additionalProperties": false
+            },
+            "undefinedCode": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "enum": [
+                    "error",
+                    "unknown-state",
+                    "not-applicable",
+                    "unknown"
+                  ]
+                },
+                "confirmation": {
+                  "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/confirmation"
+                }
+              },
+              "required": [
+                "value",
+                "confirmation"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "absent",
+            "undefinedCode"
+          ],
+          "additionalProperties": false
+        },
+        "codeDictionary": {
+          "type": "object",
+          "properties": {
+            "entries": {
+              "type": "array",
+              "maxItems": 256,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/scalar"
+                  },
+                  "meaning": {
+                    "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/text"
+                  },
+                  "priority": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 255
+                  }
+                },
+                "required": [
+                  "code",
+                  "meaning"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "confirmation": {
+              "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/confirmation"
+            }
+          },
+          "required": [
+            "entries",
+            "confirmation"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "semanticDefinition",
+        "memberPath",
+        "previousContextRef",
+        "businessDefinition",
+        "identityBasis",
+        "workScope",
+        "observation",
+        "period",
+        "quantityCategory",
+        "validity",
+        "codeDictionary"
+      ],
+      "additionalProperties": false
+    },
+    "digest": {
+      "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/sha256"
+    },
+    "envelope": {
+      "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/envelope"
+    }
+  },
+  "required": [
+    "kind",
+    "contractVersion",
+    "id",
+    "version",
+    "body",
+    "digest"
+  ],
+  "additionalProperties": false
+}

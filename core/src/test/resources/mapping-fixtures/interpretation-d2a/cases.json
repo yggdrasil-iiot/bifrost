@@ -1,0 +1,867 @@
+{
+ "about": "P4-F D2a receiving-check cases; rules in RULES.md, fixtures in ../interpretation-d1a/.",
+ "cases": [
+  {
+   "name": "valid-g23-temp",
+   "scenario": "g23-temp",
+   "mode": "full",
+   "changes": []
+  },
+  {
+   "name": "valid-g211-recipe-a",
+   "scenario": "g211-recipe-a",
+   "mode": "full",
+   "changes": []
+  },
+  {
+   "name": "stage-valid-g23-temp",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": []
+  },
+  {
+   "name": "stage-valid-g211-recipe-a",
+   "scenario": "g211-recipe-a",
+   "mode": "stage",
+   "changes": []
+  },
+  {
+   "name": "full-proposal-2-28-0",
+   "scenario": "g23-temp",
+   "mode": "full",
+   "changes": [
+    {
+     "op": "set",
+     "file": "proposal.json",
+     "pointer": "/schemaVersion",
+     "value": "2.28.0"
+    }
+   ]
+  },
+  {
+   "name": "full-approval-claimed",
+   "scenario": "g23-temp",
+   "mode": "full",
+   "changes": [
+    {
+     "op": "set",
+     "file": "interpretation/0.json",
+     "pointer": "/status/signedApproval",
+     "value": "signed"
+    }
+   ]
+  },
+  {
+   "name": "two-manifests",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "copy",
+     "file": "interpretation/0.json",
+     "to": "interpretation/1.json"
+    },
+    {
+     "op": "set",
+     "file": "interpretation/1.json",
+     "pointer": "/id",
+     "value": "interp-d1a-other"
+    }
+   ]
+  },
+  {
+   "name": "manifest-field-missing",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "remove",
+     "file": "interpretation/0.json",
+     "pointer": "/adoption"
+    }
+   ]
+  },
+  {
+   "name": "manifest-field-extra",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "interpretation/0.json",
+     "pointer": "/note",
+     "value": "x"
+    }
+   ]
+  },
+  {
+   "name": "mimir-contract-version",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "interpretation/0.json",
+     "pointer": "/mimir/contractVersion",
+     "value": "1.2.0"
+    }
+   ]
+  },
+  {
+   "name": "profile-class-product",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "interpretation/0.json",
+     "pointer": "/mimir/profileClass",
+     "value": "product"
+    }
+   ]
+  },
+  {
+   "name": "subject-version",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "interpretation/0.json",
+     "pointer": "/editor/generationContract/document/contractVersion",
+     "value": "2.4.0"
+    }
+   ]
+  },
+  {
+   "name": "subject-shape",
+   "scenario": "g211-recipe-a",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "interpretation/0.json",
+     "pointer": "/targets/shape",
+     "value": "mapping"
+    }
+   ]
+  },
+  {
+   "name": "scope-policy",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "interpretation/0.json",
+     "pointer": "/scope/policy",
+     "value": "all-endpoints"
+    }
+   ]
+  },
+  {
+   "name": "evidence-missing",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "interpretation/0.json",
+     "pointer": "/editor/virtualRun/evidence/version",
+     "value": "2.0.0"
+    }
+   ]
+  },
+  {
+   "name": "document-not-json",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "raw",
+     "file": "data/interp/interp-profile.json",
+     "text": "not json\n"
+    }
+   ]
+  },
+  {
+   "name": "document-decimal",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-snapshot.json",
+     "pointer": "/body/extra",
+     "value": 1.5
+    }
+   ]
+  },
+  {
+   "name": "run-version",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-virtual-run.json",
+     "pointer": "/contractVersion",
+     "value": "2.13.0"
+    }
+   ]
+  },
+  {
+   "name": "snapshot-version",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-snapshot.json",
+     "pointer": "/contractVersion",
+     "value": "1.0.0"
+    }
+   ]
+  },
+  {
+   "name": "plan-version",
+   "scenario": "g211-recipe-a",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-conversion-plan.json",
+     "pointer": "/contractVersion",
+     "value": "2.2.0"
+    }
+   ]
+  },
+  {
+   "name": "profile-not-synthetic",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-profile.json",
+     "pointer": "/body/supports/0/inputFormats",
+     "value": [
+      "synthetic",
+      "ignition-xml"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "profile-no-supports",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-profile.json",
+     "pointer": "/body/supports",
+     "value": []
+    }
+   ]
+  },
+  {
+   "name": "evidence-duplicate",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "interpretation/0.json",
+     "pointer": "/editor/decisions/1/evidence",
+     "value": {
+      "id": "interp-decision-1",
+      "version": "1.0.0"
+     }
+    }
+   ]
+  },
+  {
+   "name": "evidence-media-type",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "evidence/interp-snapshot.json",
+     "pointer": "/file/mediaType",
+     "value": "application/json"
+    }
+   ]
+  },
+  {
+   "name": "pin-hash",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "interpretation/0.json",
+     "pointer": "/editor/semanticContext/sha256",
+     "value": "0000000000000000000000000000000000000000000000000000000000000001"
+    }
+   ]
+  },
+  {
+   "name": "artifact-hash",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "evidence/interp-semantic-context.json",
+     "pointer": "/file/sha256",
+     "value": "0000000000000000000000000000000000000000000000000000000000000001"
+    }
+   ]
+  },
+  {
+   "name": "evidence-unlisted",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "copy",
+     "file": "evidence/interp-decision-9.json",
+     "to": "evidence/interp-extra.json"
+    },
+    {
+     "op": "set",
+     "file": "evidence/interp-extra.json",
+     "pointer": "/id",
+     "value": "interp-extra"
+    }
+   ]
+  },
+  {
+   "name": "document-identity",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "interpretation/0.json",
+     "pointer": "/editor/generationContract/document/id",
+     "value": "synthetic/gc23/other"
+    }
+   ]
+  },
+  {
+   "name": "mimir-pin-contract-version",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "interpretation/0.json",
+     "pointer": "/mimir/bundle/document/contractVersion",
+     "value": "1.1.0"
+    }
+   ]
+  },
+  {
+   "name": "editor-pin-contract-version",
+   "scenario": "g211-recipe-a",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "interpretation/0.json",
+     "pointer": "/editor/virtualRun/document/contractVersion",
+     "value": "2.10.0"
+    }
+   ]
+  },
+  {
+   "name": "document-schema",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-semantic-context.json",
+     "pointer": "/body/extraField",
+     "value": true
+    }
+   ],
+   "redigest": "data/interp/interp-semantic-context.json"
+  },
+  {
+   "name": "document-digest",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-generation-contract.json",
+     "pointer": "/body/nodeAccounts/0/reason",
+     "value": "changed reason"
+    }
+   ]
+  },
+  {
+   "name": "pin-digest",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "interpretation/0.json",
+     "pointer": "/editor/virtualRun/document/digest",
+     "value": "0000000000000000000000000000000000000000000000000000000000000001"
+    }
+   ]
+  },
+  {
+   "name": "snapshot-ref",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-snapshot.json",
+     "pointer": "/body/bundleRef/version",
+     "value": "9.9.9"
+    }
+   ],
+   "redigest": "data/interp/interp-snapshot.json"
+  },
+  {
+   "name": "editor-ref",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-generation-contract.json",
+     "pointer": "/body/semanticContextRef/digest",
+     "value": "0000000000000000000000000000000000000000000000000000000000000001"
+    }
+   ],
+   "redigest": "data/interp/interp-generation-contract.json"
+  },
+  {
+   "name": "decision-snapshot-ref",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-decision-3.json",
+     "pointer": "/body/snapshotRef/digest",
+     "value": "0000000000000000000000000000000000000000000000000000000000000001"
+    }
+   ],
+   "redigest": "data/interp/interp-decision-3.json"
+  },
+  {
+   "name": "decision-ref",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-generation-contract.json",
+     "pointer": "/body/businessFit/decisionRef/digest",
+     "value": "0000000000000000000000000000000000000000000000000000000000000001"
+    }
+   ],
+   "redigest": "data/interp/interp-generation-contract.json"
+  },
+  {
+   "name": "decision-ref-input-binding",
+   "scenario": "g211-recipe-a",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-generation-contract.json",
+     "pointer": "/body/inputBindings/0/addressDecisionRef/version",
+     "value": "2.0.0"
+    }
+   ],
+   "redigest": "data/interp/interp-generation-contract.json"
+  },
+  {
+   "name": "run-ref",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-virtual-run.json",
+     "pointer": "/body/contract/version",
+     "value": "2.0.0"
+    }
+   ],
+   "redigest": "data/interp/interp-virtual-run.json"
+  },
+  {
+   "name": "plan-ref",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-conversion-plan.json",
+     "pointer": "/body/run/digest",
+     "value": "0000000000000000000000000000000000000000000000000000000000000001"
+    }
+   ],
+   "redigest": "data/interp/interp-conversion-plan.json"
+  },
+  {
+   "name": "plan-basis",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-conversion-plan.json",
+     "pointer": "/body/basis/resultDigest",
+     "value": "0000000000000000000000000000000000000000000000000000000000000001"
+    }
+   ],
+   "redigest": "data/interp/interp-conversion-plan.json"
+  },
+  {
+   "name": "plan-target",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "interpretation/0.json",
+     "pointer": "/targets/mappingId",
+     "value": "speed"
+    }
+   ]
+  },
+  {
+   "name": "assembly-target",
+   "scenario": "g211-recipe-a",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-generation-contract.json",
+     "pointer": "/body/assembly/mappingId",
+     "value": "other"
+    }
+   ],
+   "redigest": "data/interp/interp-generation-contract.json"
+  },
+  {
+   "name": "target-digest",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "wire/source-definition/syn-l1-temp.json",
+     "pointer": "/note",
+     "value": "x"
+    }
+   ]
+  },
+  {
+   "name": "target-missing",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "remove",
+     "file": "proposal.json",
+     "pointer": "/files/18"
+    }
+   ]
+  },
+  {
+   "name": "target-source-digest",
+   "scenario": "g211-recipe-a",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "wire/source-definition/syn-g211-a.json",
+     "pointer": "/note",
+     "value": "x"
+    }
+   ]
+  },
+  {
+   "name": "plan-input-dropped",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "remove",
+     "file": "interpretation/0.json",
+     "pointer": "/planInputs/0"
+    }
+   ]
+  },
+  {
+   "name": "plan-input-duplicate",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "append",
+     "file": "interpretation/0.json",
+     "pointer": "/planInputs",
+     "value": {
+      "kind": "generation-contract",
+      "id": "synthetic/gc23/contract-temp",
+      "version": "1.0.0",
+      "sha256": "7dc139a6960b73d4410def466acf5a4a7211089d5368a82cf9a647038d549d90"
+     }
+    }
+   ]
+  },
+  {
+   "name": "plan-input-wire-changed",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "wire/source-definition/syn-l1-speed.json",
+     "pointer": "/note",
+     "value": "x"
+    }
+   ]
+  },
+  {
+   "name": "plan-workspace",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "interpretation/0.json",
+     "pointer": "/planBasis/workspace",
+     "value": "0000000000000000000000000000000000000000000000000000000000000001"
+    },
+    {
+     "op": "set",
+     "file": "data/interp/interp-conversion-plan.json",
+     "pointer": "/body/basis/workspace",
+     "value": "0000000000000000000000000000000000000000000000000000000000000001"
+    }
+   ],
+   "redigest": "data/interp/interp-conversion-plan.json"
+  },
+  {
+   "name": "plan-workspace-decision",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-decision-3.json",
+     "pointer": "/body/reason",
+     "value": "changed"
+    }
+   ],
+   "redigest": "data/interp/interp-decision-3.json"
+  },
+  {
+   "name": "approval-claimed",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "interpretation/0.json",
+     "pointer": "/status/signedApproval",
+     "value": "signed"
+    }
+   ]
+  },
+  {
+   "name": "runtime-confirmed",
+   "scenario": "g211-recipe-a",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "interpretation/0.json",
+     "pointer": "/status/runtimeConfirmation",
+     "value": "confirmed"
+    }
+   ]
+  },
+  {
+   "name": "bytes-carried",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "interpretation/0.json",
+     "pointer": "/inputManifest/bytesCarried",
+     "value": true
+    }
+   ]
+  },
+  {
+   "name": "submission-workspace",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "submission.json",
+     "pointer": "/workspaceSha256",
+     "value": "0000000000000000000000000000000000000000000000000000000000000001"
+    }
+   ]
+  },
+  {
+   "name": "evidence-twice",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "copy",
+     "file": "evidence/interp-decision-9.json",
+     "to": "evidence/interp-decision-9b.json"
+    }
+   ]
+  },
+  {
+   "name": "document-digest-field",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-semantic-context.json",
+     "pointer": "/digest",
+     "value": "0000000000000000000000000000000000000000000000000000000000000001"
+    }
+   ]
+  },
+  {
+   "name": "assembly-target-chain",
+   "scenario": "g211-recipe-a",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-generation-contract.json",
+     "pointer": "/body/assembly/mappingId",
+     "value": "other"
+    }
+   ],
+   "redigest": [
+    "data/interp/interp-generation-contract.json",
+    "data/interp/interp-virtual-run.json",
+    "data/interp/interp-conversion-plan.json"
+   ]
+  },
+  {
+   "name": "plan-own-target",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-conversion-plan.json",
+     "pointer": "/body/target/mappingId",
+     "value": "speed"
+    }
+   ],
+   "redigest": "data/interp/interp-conversion-plan.json"
+  },
+  {
+   "name": "ref-contract-version",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-generation-contract.json",
+     "pointer": "/body/semanticContextRef/contractVersion",
+     "value": "2.2.0"
+    }
+   ],
+   "redigest": "data/interp/interp-generation-contract.json"
+  },
+  {
+   "name": "plan-input-extra",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "append",
+     "file": "interpretation/0.json",
+     "pointer": "/planInputs",
+     "value": {
+      "kind": "review-decision",
+      "id": "synthetic/gc23/other",
+      "version": "1.0.0",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000001"
+     }
+    }
+   ]
+  },
+  {
+   "name": "plan-inputs-reordered",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "remove",
+     "file": "interpretation/0.json",
+     "pointer": "/planInputs/0"
+    },
+    {
+     "op": "append",
+     "file": "interpretation/0.json",
+     "pointer": "/planInputs",
+     "value": {
+      "kind": "generation-contract",
+      "id": "synthetic/gc23/contract-temp",
+      "version": "1.0.0",
+      "sha256": "7dc139a6960b73d4410def466acf5a4a7211089d5368a82cf9a647038d549d90"
+     }
+    }
+   ]
+  },
+  {
+   "name": "plan-subject-contract-version",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "data/interp/interp-conversion-plan.json",
+     "pointer": "/body/subject/contractVersion",
+     "value": "2.4.0"
+    }
+   ],
+   "redigest": "data/interp/interp-conversion-plan.json"
+  },
+  {
+   "name": "no-reseal-wire",
+   "scenario": "g23-temp",
+   "mode": "stage",
+   "changes": [
+    {
+     "op": "set",
+     "file": "wire/target-instance/syn-pio-line1.json",
+     "pointer": "/note",
+     "value": "x"
+    }
+   ],
+   "noReseal": true
+  }
+ ]
+}

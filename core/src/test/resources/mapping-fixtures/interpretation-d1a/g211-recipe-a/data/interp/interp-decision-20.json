@@ -1,0 +1,28 @@
+{
+  "kind": "review-decision",
+  "contractVersion": "2.0.0",
+  "id": "synthetic/g211/decision-lower-role",
+  "version": "1.0.0",
+  "body": {
+    "snapshotRef": {
+      "kind": "interpretation-snapshot",
+      "id": "synthetic/synthetic-structure-raw/snapshot",
+      "version": "1.0.0",
+      "digest": "bfaf684c8d93ce12bf995000188f39a01caa990d8f1d88f21af25e532d11772b"
+    },
+    "target": {
+      "type": "claim",
+      "id": "c.r-arr-lower"
+    },
+    "decision": "confirm",
+    "evidenceBasis": "declared-by-reviewer",
+    "reviewer": "synthetic-reviewer-c",
+    "reason": "The lower-bound claim states where the array starts: a structure.",
+    "decidedAt": "2026-12-19T10:00:19Z",
+    "previousDecisionDigest": "802f60ec2fe17f6eecdd4b16f025a7f8437b172f7bd4feb7ace5443b7d0a267e",
+    "evidenceRefs": [
+      "synthetic press 2 notes"
+    ]
+  },
+  "digest": "2c0c06c593be903f2501aee733813361e1cacfbd34955cedc30fc62962ed0dc2"
+}

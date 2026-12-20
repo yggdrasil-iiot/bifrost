@@ -1,0 +1,28 @@
+{
+  "kind": "review-decision",
+  "contractVersion": "2.0.0",
+  "id": "synthetic/g211/decision-b-address",
+  "version": "1.0.0",
+  "body": {
+    "snapshotRef": {
+      "kind": "interpretation-snapshot",
+      "id": "synthetic/synthetic-structure-raw/snapshot",
+      "version": "1.0.0",
+      "digest": "bfaf684c8d93ce12bf995000188f39a01caa990d8f1d88f21af25e532d11772b"
+    },
+    "target": {
+      "type": "node",
+      "id": "n.r-obj-b"
+    },
+    "decision": "confirm",
+    "evidenceBasis": "declared-by-reviewer",
+    "reviewer": "synthetic-reviewer-c",
+    "reason": "Register D5000 is the register the address claim of Press2.Recipe.B names.",
+    "decidedAt": "2026-12-19T10:00:25Z",
+    "previousDecisionDigest": "03532a9adb4ef5eed8fc522669b2a1a3ea6bcff9562f6f3423d3f50c94c87147",
+    "evidenceRefs": [
+      "synthetic press 2 notes"
+    ]
+  },
+  "digest": "b3a66a9171e0b5d2bc9f17d2021610ccbadab457abf224f5ee125024cb3cefa6"
+}

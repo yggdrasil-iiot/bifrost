@@ -1,0 +1,292 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tyr:editor:2.10.0:virtual-run.schema.json",
+  "title": "VirtualRun 2.10.0: one generation contract (2.3.0, 2.4.0, 2.5.0 or 2.7.0) run on Tyr's existing preview engine over fixed synthetic cases, with the result an independent oracle expected for each case. A matching case is a test result, not a generation result. It is not a wire document.",
+  "type": "object",
+  "required": [
+    "kind",
+    "contractVersion",
+    "id",
+    "version",
+    "body",
+    "digest"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "virtual-run"
+    },
+    "contractVersion": {
+      "const": "2.10.0"
+    },
+    "id": {
+      "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/id"
+    },
+    "version": {
+      "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/version"
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "contract",
+        "engine",
+        "cases",
+        "summary",
+        "status",
+        "notCovered"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "contract": {
+          "type": "object",
+          "required": [
+            "kind",
+            "contractVersion",
+            "id",
+            "version",
+            "digest"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "generation-contract"
+            },
+            "contractVersion": {
+              "enum": [
+                "2.3.0",
+                "2.4.0",
+                "2.5.0",
+                "2.7.0"
+              ]
+            },
+            "id": {
+              "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/id"
+            },
+            "version": {
+              "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/version"
+            },
+            "digest": {
+              "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/sha256"
+            }
+          }
+        },
+        "engine": {
+          "const": "preview"
+        },
+        "cases": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "required": [
+              "caseId",
+              "evaluation",
+              "samples",
+              "expected",
+              "actual",
+              "verdict"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "caseId": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,63}$"
+              },
+              "evaluation": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "at",
+                      "triggerSequence"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "at": {
+                        "type": "string"
+                      },
+                      "triggerSequence": {
+                        "type": "null"
+                      }
+                    }
+                  }
+                ]
+              },
+              "samples": {
+                "type": "object",
+                "maxProperties": 16
+              },
+              "expected": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "outcome",
+                      "value",
+                      "type",
+                      "unit"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "outcome": {
+                        "const": "value"
+                      },
+                      "value": {
+                        "type": [
+                          "string",
+                          "integer",
+                          "boolean"
+                        ]
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "unit": {
+                        "type": "object"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "outcome"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "outcome": {
+                        "const": "blocked"
+                      },
+                      "code": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                ]
+              },
+              "actual": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "outcome",
+                      "value",
+                      "type",
+                      "unit",
+                      "quality"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "outcome": {
+                        "const": "value"
+                      },
+                      "value": {
+                        "type": [
+                          "string",
+                          "integer",
+                          "boolean"
+                        ]
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "unit": {
+                        "type": "object"
+                      },
+                      "quality": {
+                        "enum": [
+                          "good",
+                          "uncertain"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "outcome",
+                      "codes"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "outcome": {
+                        "const": "blocked"
+                      },
+                      "codes": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "verdict": {
+                "enum": [
+                  "match",
+                  "mismatch"
+                ]
+              }
+            }
+          }
+        },
+        "summary": {
+          "type": "object",
+          "required": [
+            "cases",
+            "matched",
+            "mismatched",
+            "valueOutcomes",
+            "blockedOutcomes"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "cases": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "matched": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "mismatched": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "valueOutcomes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "blockedOutcomes": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "status": {
+          "enum": [
+            "passed-in-scope",
+            "failed"
+          ]
+        },
+        "notCovered": {
+          "const": [
+            "inputs-outside-cases",
+            "product-behaviour",
+            "vendor-scale-text"
+          ]
+        }
+      }
+    },
+    "digest": {
+      "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/sha256"
+    },
+    "envelope": {
+      "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/envelope"
+    }
+  }
+}

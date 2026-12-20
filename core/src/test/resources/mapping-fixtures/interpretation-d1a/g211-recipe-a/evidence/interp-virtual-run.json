@@ -1,0 +1,17 @@
+{
+  "kind": "evidence-artifact",
+  "schemaVersion": "1.1.0",
+  "id": "interp-virtual-run",
+  "version": "1.0.0",
+  "origin": "synthetic",
+  "file": {
+    "path": "data/interp/interp-virtual-run.json",
+    "sha256": "e68d5dcbc39d2e48efa20cdbf6d6e84988a8e5428e40dafcdebb927d84685f1c",
+    "mediaType": "application/vnd.yggdrasil.tyr.virtual-run+json"
+  },
+  "capturedAt": "2026-12-19T00:00:00Z",
+  "product": null,
+  "scope": [
+    "syn-g211-press2"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "kind": "evidence-artifact",
+  "schemaVersion": "1.1.0",
+  "id": "synthetic-g211-notes",
+  "version": "1.0.0",
+  "origin": "synthetic",
+  "file": {
+    "path": "data/notes/synthetic-g211-notes.txt",
+    "sha256": "8d1bd1b8aa7f53afc3b4d27914949055f80800554d7e6fc67fcd3a756542e3fb",
+    "mediaType": "text/plain"
+  },
+  "capturedAt": "2026-12-19T00:00:00Z",
+  "product": null,
+  "scope": [
+    "syn-g211-press2"
+  ]
+}

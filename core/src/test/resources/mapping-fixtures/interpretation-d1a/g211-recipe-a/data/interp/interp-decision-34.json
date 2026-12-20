@@ -1,0 +1,28 @@
+{
+  "kind": "review-decision",
+  "contractVersion": "2.0.0",
+  "id": "synthetic/g211/decision-temp-node",
+  "version": "1.0.0",
+  "body": {
+    "snapshotRef": {
+      "kind": "interpretation-snapshot",
+      "id": "synthetic/synthetic-structure-raw/snapshot",
+      "version": "1.0.0",
+      "digest": "bfaf684c8d93ce12bf995000188f39a01caa990d8f1d88f21af25e532d11772b"
+    },
+    "target": {
+      "type": "node",
+      "id": "n.r-temp"
+    },
+    "decision": "confirm",
+    "evidenceBasis": "declared-by-reviewer",
+    "reviewer": "synthetic-reviewer-c",
+    "reason": "Press2.Temp is the scaled raw value; the graph's linear node stands for it.",
+    "decidedAt": "2026-12-19T10:00:33Z",
+    "previousDecisionDigest": "2f70e72faf153a9f679c524c67b64a5a8c98450f77e99d6c0959ac6558c10bc7",
+    "evidenceRefs": [
+      "synthetic press 2 notes"
+    ]
+  },
+  "digest": "bb5e972adcc2d81cc3442fb81f845f4adb83d48f64d1438d1b6c7fe583f82a8a"
+}

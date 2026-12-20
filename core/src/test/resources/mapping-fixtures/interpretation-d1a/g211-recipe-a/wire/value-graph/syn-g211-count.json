@@ -1,0 +1,43 @@
+{
+  "kind": "value-graph",
+  "schemaVersion": "2.17.0",
+  "id": "syn-g211-count",
+  "version": "1.0.0",
+  "equipmentInstanceId": "syn-g211-press2",
+  "nodes": [
+    {
+      "nodeId": "count",
+      "op": "decode-u32-words",
+      "inputs": {
+        "low": {
+          "kind": "source",
+          "sourceRef": {
+            "id": "syn-g211-low",
+            "version": "1.0.0"
+          }
+        },
+        "high": {
+          "kind": "source",
+          "sourceRef": {
+            "id": "syn-g211-high",
+            "version": "1.0.0"
+          }
+        }
+      },
+      "valueType": "UInt32",
+      "unit": {
+        "status": "known",
+        "code": "1"
+      },
+      "evidenceRefs": [
+        {
+          "artifactId": "synthetic-g211-notes",
+          "locator": {
+            "kind": "text-line",
+            "line": 1
+          }
+        }
+      ]
+    }
+  ]
+}

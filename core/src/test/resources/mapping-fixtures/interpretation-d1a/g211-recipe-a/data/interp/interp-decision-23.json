@@ -1,0 +1,28 @@
+{
+  "kind": "review-decision",
+  "contractVersion": "2.0.0",
+  "id": "synthetic/g211/decision-a-address",
+  "version": "1.0.0",
+  "body": {
+    "snapshotRef": {
+      "kind": "interpretation-snapshot",
+      "id": "synthetic/synthetic-structure-raw/snapshot",
+      "version": "1.0.0",
+      "digest": "bfaf684c8d93ce12bf995000188f39a01caa990d8f1d88f21af25e532d11772b"
+    },
+    "target": {
+      "type": "node",
+      "id": "n.r-obj-a"
+    },
+    "decision": "confirm",
+    "evidenceBasis": "declared-by-reviewer",
+    "reviewer": "synthetic-reviewer-c",
+    "reason": "Register D1000 is the register the address claim of Press2.Recipe.A names.",
+    "decidedAt": "2026-12-19T10:00:22Z",
+    "previousDecisionDigest": "37bca3d1e27f4415e2ecf3b2ff0363f5515ffc99867fbdfc2657e3d920a1d08d",
+    "evidenceRefs": [
+      "synthetic press 2 notes"
+    ]
+  },
+  "digest": "b08e731f34a8cfe5a49333780e1f8dedbbb5740d61b9fe0862fea1ec8f0c5c81"
+}

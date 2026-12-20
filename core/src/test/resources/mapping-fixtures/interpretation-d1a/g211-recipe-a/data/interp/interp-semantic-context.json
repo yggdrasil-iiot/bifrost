@@ -1,0 +1,138 @@
+{
+  "kind": "semantic-context",
+  "contractVersion": "2.3.0",
+  "id": "synthetic/g211/context-a",
+  "version": "1.0.0",
+  "body": {
+    "semanticDefinition": {
+      "kind": "semantic-definition",
+      "id": "syn-g211-press",
+      "version": "1.0.0",
+      "sha256": "685a23d4fdbc73881351bbae9e0bf7f7e03424f5d5fde7aabee4eb04b9e23439"
+    },
+    "memberPath": [
+      {
+        "kind": "member",
+        "memberId": "recipe"
+      },
+      {
+        "kind": "member",
+        "memberId": "a"
+      }
+    ],
+    "previousContextRef": null,
+    "businessDefinition": {
+      "text": "First parameter of the active recipe.",
+      "confirmation": {
+        "status": "confirmed",
+        "evidenceBasis": "declared-by-reviewer",
+        "reviewer": "synthetic-reviewer-a",
+        "reason": "synthetic line notes",
+        "decidedAt": "2026-12-18T10:00:00Z",
+        "evidenceRefs": [
+          "synthetic line notes"
+        ]
+      }
+    },
+    "identityBasis": {
+      "text": "One synthetic line.",
+      "confirmation": {
+        "status": "confirmed",
+        "evidenceBasis": "declared-by-reviewer",
+        "reviewer": "synthetic-reviewer-a",
+        "reason": "one model per line",
+        "decidedAt": "2026-12-18T10:00:00Z",
+        "evidenceRefs": [
+          "synthetic line notes"
+        ]
+      }
+    },
+    "workScope": {
+      "value": "unscoped",
+      "confirmation": {
+        "status": "confirmed",
+        "evidenceBasis": "declared-by-reviewer",
+        "reviewer": "synthetic-reviewer-a",
+        "reason": "not tied to work",
+        "decidedAt": "2026-12-18T10:00:00Z",
+        "evidenceRefs": [
+          "synthetic line notes"
+        ]
+      }
+    },
+    "observation": {
+      "value": "instantaneous",
+      "confirmation": {
+        "status": "confirmed",
+        "evidenceBasis": "declared-by-reviewer",
+        "reviewer": "synthetic-reviewer-a",
+        "reason": "as read",
+        "decidedAt": "2026-12-18T10:00:00Z",
+        "evidenceRefs": [
+          "synthetic line notes"
+        ]
+      }
+    },
+    "period": {
+      "confirmation": {
+        "status": "unknown",
+        "reason": "not reviewed"
+      }
+    },
+    "quantityCategory": {
+      "value": "not-a-quantity",
+      "confirmation": {
+        "status": "confirmed",
+        "evidenceBasis": "declared-by-reviewer",
+        "reviewer": "synthetic-reviewer-a",
+        "reason": "not a count",
+        "decidedAt": "2026-12-18T10:00:00Z",
+        "evidenceRefs": [
+          "synthetic line notes"
+        ]
+      }
+    },
+    "validity": {
+      "absent": {
+        "value": "error",
+        "confirmation": {
+          "status": "confirmed",
+          "evidenceBasis": "declared-by-reviewer",
+          "reviewer": "synthetic-reviewer-a",
+          "reason": "missing is an error",
+          "decidedAt": "2026-12-18T10:00:00Z",
+          "evidenceRefs": [
+            "synthetic line notes"
+          ]
+        }
+      },
+      "undefinedCode": {
+        "value": "not-applicable",
+        "confirmation": {
+          "status": "confirmed",
+          "evidenceBasis": "declared-by-reviewer",
+          "reviewer": "synthetic-reviewer-a",
+          "reason": "as stated",
+          "decidedAt": "2026-12-18T10:00:00Z",
+          "evidenceRefs": [
+            "synthetic line notes"
+          ]
+        }
+      }
+    },
+    "codeDictionary": {
+      "entries": [],
+      "confirmation": {
+        "status": "confirmed",
+        "evidenceBasis": "declared-by-reviewer",
+        "reviewer": "synthetic-reviewer-a",
+        "reason": "synthetic code table",
+        "decidedAt": "2026-12-18T10:00:00Z",
+        "evidenceRefs": [
+          "synthetic line notes"
+        ]
+      }
+    }
+  },
+  "digest": "4c1a6d5735a8e318398683e83a7799430ac494501327f3b17bae837e8b2f57e9"
+}

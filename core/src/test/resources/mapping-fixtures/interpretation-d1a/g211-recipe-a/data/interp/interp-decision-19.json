@@ -1,0 +1,28 @@
+{
+  "kind": "review-decision",
+  "contractVersion": "2.0.0",
+  "id": "synthetic/g211/decision-e2-node",
+  "version": "1.0.0",
+  "body": {
+    "snapshotRef": {
+      "kind": "interpretation-snapshot",
+      "id": "synthetic/synthetic-structure-raw/snapshot",
+      "version": "1.0.0",
+      "digest": "bfaf684c8d93ce12bf995000188f39a01caa990d8f1d88f21af25e532d11772b"
+    },
+    "target": {
+      "type": "node",
+      "id": "n.r-arr-e2"
+    },
+    "decision": "confirm",
+    "evidenceBasis": "declared-by-reviewer",
+    "reviewer": "synthetic-reviewer-c",
+    "reason": "The graph's element node stands for Press2.Slots[2].",
+    "decidedAt": "2026-12-19T10:00:18Z",
+    "previousDecisionDigest": "a7ed2b5b49c49f6748efe1ba9cab04724dea5f5b9bf47fa52c2c251fafdd9977",
+    "evidenceRefs": [
+      "synthetic press 2 notes"
+    ]
+  },
+  "digest": "802f60ec2fe17f6eecdd4b16f025a7f8437b172f7bd4feb7ace5443b7d0a267e"
+}
