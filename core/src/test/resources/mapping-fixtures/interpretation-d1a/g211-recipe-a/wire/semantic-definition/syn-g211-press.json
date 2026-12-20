@@ -1,0 +1,97 @@
+{
+  "kind": "semantic-definition",
+  "schemaVersion": "2.12.0",
+  "id": "syn-g211-press",
+  "version": "1.0.0",
+  "members": [
+    {
+      "memberId": "count",
+      "name": "count",
+      "semanticId": "urn:tyr:concept:syn-g211.count",
+      "description": "Synthetic count.",
+      "valueType": "Double",
+      "unit": {
+        "status": "known",
+        "code": "1"
+      },
+      "role": "measurement",
+      "range": null
+    },
+    {
+      "memberId": "temp",
+      "name": "temp",
+      "semanticId": "urn:tyr:concept:syn-g211.temp",
+      "description": "Synthetic temp.",
+      "valueType": "Double",
+      "unit": {
+        "status": "known",
+        "code": "Cel"
+      },
+      "role": "measurement",
+      "range": null
+    },
+    {
+      "memberId": "recipe",
+      "name": "recipe",
+      "semanticId": "urn:tyr:concept:syn-g211.recipe",
+      "description": "Synthetic recipe object.",
+      "valueType": "Structure",
+      "members": [
+        {
+          "memberId": "a",
+          "name": "a",
+          "semanticId": "urn:tyr:concept:syn-g211.a",
+          "description": "Synthetic a.",
+          "valueType": "Double",
+          "unit": {
+            "status": "known",
+            "code": "1"
+          },
+          "role": "measurement",
+          "range": null
+        },
+        {
+          "memberId": "b",
+          "name": "b",
+          "semanticId": "urn:tyr:concept:syn-g211.b",
+          "description": "Synthetic b.",
+          "valueType": "Double",
+          "unit": {
+            "status": "known",
+            "code": "1"
+          },
+          "role": "measurement",
+          "range": null
+        }
+      ]
+    },
+    {
+      "memberId": "slots",
+      "name": "slots",
+      "semanticId": "urn:tyr:concept:syn-g211.slots",
+      "description": "Synthetic slot array.",
+      "valueType": "StructureArray",
+      "shape": [
+        4
+      ],
+      "lowerBounds": [
+        1
+      ],
+      "members": [
+        {
+          "memberId": "value",
+          "name": "value",
+          "semanticId": "urn:tyr:concept:syn-g211.value",
+          "description": "Synthetic value.",
+          "valueType": "Double",
+          "unit": {
+            "status": "known",
+            "code": "1"
+          },
+          "role": "measurement",
+          "range": null
+        }
+      ]
+    }
+  ]
+}

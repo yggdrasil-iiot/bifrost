@@ -1,0 +1,28 @@
+{
+  "kind": "review-decision",
+  "contractVersion": "2.0.0",
+  "id": "synthetic/g211/decision-e2-fit",
+  "version": "1.0.0",
+  "body": {
+    "snapshotRef": {
+      "kind": "interpretation-snapshot",
+      "id": "synthetic/synthetic-structure-raw/snapshot",
+      "version": "1.0.0",
+      "digest": "bfaf684c8d93ce12bf995000188f39a01caa990d8f1d88f21af25e532d11772b"
+    },
+    "target": {
+      "type": "node",
+      "id": "n.r-arr-e2"
+    },
+    "decision": "confirm",
+    "evidenceBasis": "declared-by-reviewer",
+    "reviewer": "synthetic-reviewer-c",
+    "reason": "Slot 2 is the slot value the context describes.",
+    "decidedAt": "2026-12-19T10:00:17Z",
+    "previousDecisionDigest": "7055f542935ea63acd77977ded128fd131af8698739df5a6f0ebf629ad9260f4",
+    "evidenceRefs": [
+      "synthetic press 2 notes"
+    ]
+  },
+  "digest": "a7ed2b5b49c49f6748efe1ba9cab04724dea5f5b9bf47fa52c2c251fafdd9977"
+}

@@ -1,0 +1,28 @@
+{
+  "kind": "review-decision",
+  "contractVersion": "2.0.0",
+  "id": "synthetic/g211/decision-low-word",
+  "version": "1.0.0",
+  "body": {
+    "snapshotRef": {
+      "kind": "interpretation-snapshot",
+      "id": "synthetic/synthetic-structure-raw/snapshot",
+      "version": "1.0.0",
+      "digest": "bfaf684c8d93ce12bf995000188f39a01caa990d8f1d88f21af25e532d11772b"
+    },
+    "target": {
+      "type": "node",
+      "id": "n.r-low"
+    },
+    "decision": "confirm",
+    "evidenceBasis": "declared-by-reviewer",
+    "reviewer": "synthetic-reviewer-c",
+    "reason": "Press2.Count.Low is the low word of the count.",
+    "decidedAt": "2026-12-19T10:00:02Z",
+    "previousDecisionDigest": "5d333abfd547410c654f3e190dd6e1ccfa00cbfa4f42bfda7292744f6d6146b0",
+    "evidenceRefs": [
+      "synthetic press 2 notes"
+    ]
+  },
+  "digest": "8db349c1aa8e7a29d6012ca34648cac2da34ae65df3603da273cd07b11658683"
+}

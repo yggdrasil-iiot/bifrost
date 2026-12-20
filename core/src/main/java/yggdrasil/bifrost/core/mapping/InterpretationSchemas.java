@@ -7,7 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Bundled data copies of the Mimir interpretation 1.1.0 and Tyr editor 2.0.0 / 2.2.0 schemas that a 2.28.0
+/** Bundled data copies of the Mimir interpretation 1.1.0 and Tyr editor schemas that a 2.28.0 or 2.29.0
  *  interpretation-evidence manifest carries documents of (resources under /interpretation-contracts/). Schemas are
  *  resolved only from this fixed list by their own $id; no caller-supplied or remote schema is fetched. */
 final class InterpretationSchemas {
@@ -16,7 +16,13 @@ final class InterpretationSchemas {
     private static final Map<String, List<String>> FILES = Map.of(
         "mimir/1.1.0", List.of("common", "interpretation-snapshot", "source-bundle", "interpretation-profile"),
         "tyr-editor/2.0.0", List.of("common", "endpoint-assessment", "review-decision"),
-        "tyr-editor/2.2.0", List.of("common", "semantic-context", "generation-contract", "conversion-plan"));
+        "tyr-editor/2.2.0", List.of("common", "semantic-context", "generation-contract", "conversion-plan"),
+        // P4-F D2a: the 2.29.0 carried documents (editor 2.3.0 common is shared by the later versions).
+        "tyr-editor/2.3.0", List.of("common", "semantic-context", "generation-contract"),
+        "tyr-editor/2.10.0", List.of("virtual-run"),
+        "tyr-editor/2.11.0", List.of("generation-contract"),
+        "tyr-editor/2.13.0", List.of("virtual-run"),
+        "tyr-editor/2.16.0", List.of("conversion-plan"));
     private static final Map<String, String> PREFIX = Map.of("mimir", "urn:mimir:interpretation:", "tyr-editor", "urn:tyr:editor:");
     private static final Map<String, JsonSchema> CACHE = new ConcurrentHashMap<>();
     private static volatile JsonSchemaFactory factory;

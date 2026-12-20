@@ -1,0 +1,96 @@
+{
+  "kind": "conversion-plan",
+  "contractVersion": "2.16.0",
+  "id": "synthetic/d1a/plan-g211-recipe-a",
+  "version": "1.0.0",
+  "body": {
+    "subject": {
+      "kind": "generation-contract",
+      "contractVersion": "2.11.0",
+      "id": "synthetic/g211/contract-recipe-a",
+      "version": "1.0.0",
+      "digest": "237e70c8e3ceddc7cbf3ee220dac2e2869a92b235cdba88cd8f6992038e82e4c"
+    },
+    "run": {
+      "kind": "virtual-run",
+      "contractVersion": "2.13.0",
+      "id": "syn-v213.g211-recipe-a.d1a",
+      "version": "1.0.0",
+      "digest": "a517009599dc776826cebf937cdc864ada1ceb9121be7676cd057961dbfe6837"
+    },
+    "basis": {
+      "resultDigest": "4b6ddf56a70a5670953f2974428ccb7ec177fc8bedabf5e2cdf3001e5c02c207",
+      "workspace": "322947d8caee7d17aa40bb8085ae0d2cc739a07eb51138738bdf9c8322384735"
+    },
+    "target": {
+      "shape": "source",
+      "sources": [
+        {
+          "kind": "source-definition",
+          "id": "syn-g211-a",
+          "version": "1.0.0",
+          "sha256": "e33d1fd66f8c0305919f175044ed136102d513175d0b2a2ebe571eea82d836bc"
+        }
+      ],
+      "graphs": [],
+      "semanticDefinition": {
+        "kind": "semantic-definition",
+        "id": "syn-g211-press",
+        "version": "1.0.0",
+        "sha256": "685a23d4fdbc73881351bbae9e0bf7f7e03424f5d5fde7aabee4eb04b9e23439"
+      },
+      "targetInstance": {
+        "kind": "target-instance",
+        "id": "syn-g211-press2",
+        "version": "1.0.0",
+        "sha256": "b4e4e485a9a0d3372daad71ff5ce936b86d96116f34530cda87a8554fa8507c1"
+      },
+      "mappingSet": {
+        "kind": "mapping-set",
+        "id": "syn-g211-mapping",
+        "version": "1.0.0",
+        "sha256": "680e115a9cb0b4b4c7adabaa694baa32299a8a54520577147868ebb25cde5c91"
+      },
+      "mappingId": "a",
+      "memberPath": [
+        {
+          "kind": "member",
+          "memberId": "recipe"
+        },
+        {
+          "kind": "member",
+          "memberId": "a"
+        }
+      ]
+    },
+    "axes": {
+      "dependencies": {
+        "status": "complete",
+        "reasons": []
+      },
+      "structure": {
+        "status": "interpreted",
+        "reasons": []
+      },
+      "representability": {
+        "status": "representable",
+        "reasons": []
+      },
+      "virtualTest": {
+        "status": "passed-in-scope",
+        "reasons": []
+      },
+      "meaning": {
+        "status": "confirmed",
+        "reasons": []
+      },
+      "approval": {
+        "status": "not-requested",
+        "reasons": []
+      }
+    },
+    "status": "candidate",
+    "blockers": []
+  },
+  "digest": "1cd314f07876c5473526b9849fb5c4ddf16e2d528234ff1618e81844d1d3200d"
+}

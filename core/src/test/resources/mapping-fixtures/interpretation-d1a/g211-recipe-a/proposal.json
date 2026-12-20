@@ -1,0 +1,415 @@
+{
+  "kind": "mapping-proposal",
+  "schemaVersion": "2.29.0",
+  "id": "p4f-d1a-g211-recipe-a",
+  "version": "1.0.0",
+  "baseRelease": null,
+  "files": [
+    {
+      "path": "evidence/interp-bundle.json",
+      "kind": "evidence-artifact",
+      "id": "interp-bundle",
+      "version": "1.0.0",
+      "sha256": "a26a68ef728b8f7d032deb258043421aa5293382db6c07e0d6d4597056b383ee"
+    },
+    {
+      "path": "evidence/interp-conversion-plan.json",
+      "kind": "evidence-artifact",
+      "id": "interp-conversion-plan",
+      "version": "1.0.0",
+      "sha256": "73395ef19ac578cfe6a8e899e102b8714c12c0f7ddfb4bfe62273d11ea4c7c06"
+    },
+    {
+      "path": "evidence/interp-decision-1.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-1",
+      "version": "1.0.0",
+      "sha256": "da7a7f277e4b410f7f0c3318150edbc8ed40675831be09fac3e5478de3ba9530"
+    },
+    {
+      "path": "evidence/interp-decision-10.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-10",
+      "version": "1.0.0",
+      "sha256": "a3b924433ecc96ceb7bfcf4b505b62a843c1bb88cf5dda15435de969b87965b6"
+    },
+    {
+      "path": "evidence/interp-decision-11.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-11",
+      "version": "1.0.0",
+      "sha256": "1a1128fcb3e40ccce9ab1928c751d210c2ffa2fd42d3f34222bb6ef5c9679fea"
+    },
+    {
+      "path": "evidence/interp-decision-12.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-12",
+      "version": "1.0.0",
+      "sha256": "51c010d0fa92228955b07c8056a00670b984ead573be8d5633a11568334e86b8"
+    },
+    {
+      "path": "evidence/interp-decision-13.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-13",
+      "version": "1.0.0",
+      "sha256": "03122e1658aaa3d525aacf48a8e928e51e81f5eaefa8718922f7c1c5fb4e5463"
+    },
+    {
+      "path": "evidence/interp-decision-14.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-14",
+      "version": "1.0.0",
+      "sha256": "d5a703ef6d1c45c1f6d1fec4475056287800089ce378659d16d944f07663cfc3"
+    },
+    {
+      "path": "evidence/interp-decision-15.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-15",
+      "version": "1.0.0",
+      "sha256": "1ab3ec6baa665be62dde577bf5ef6244dd50a986068fe97126846a28e4c7c99e"
+    },
+    {
+      "path": "evidence/interp-decision-16.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-16",
+      "version": "1.0.0",
+      "sha256": "4c3f4e822e3a08b70993be7208da0f2eb495c7b2d3a273fab6be6b165a42eb59"
+    },
+    {
+      "path": "evidence/interp-decision-17.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-17",
+      "version": "1.0.0",
+      "sha256": "745816ebfd4ae47e7ec9439f8a082cdb483fda8e49911c623b59dcb99f330243"
+    },
+    {
+      "path": "evidence/interp-decision-18.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-18",
+      "version": "1.0.0",
+      "sha256": "eca63d701cc69006ab8a00afc0f2edf65babc94f4cac03e7e964a18ad811fe6b"
+    },
+    {
+      "path": "evidence/interp-decision-19.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-19",
+      "version": "1.0.0",
+      "sha256": "141c9eecbf4ef3951e9e79faa34feece285b86e039fbc928ca5fa126627e0e61"
+    },
+    {
+      "path": "evidence/interp-decision-2.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-2",
+      "version": "1.0.0",
+      "sha256": "a6915620bb57785abd148c2b8c9ea093321a54801a6d21344dc08108959f9a51"
+    },
+    {
+      "path": "evidence/interp-decision-20.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-20",
+      "version": "1.0.0",
+      "sha256": "ea75961fe2b59b0b90abe61ea394ff8dc3acf43131fd13168198636a37ef38bb"
+    },
+    {
+      "path": "evidence/interp-decision-21.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-21",
+      "version": "1.0.0",
+      "sha256": "b35eebcbe8f33d8aed6c8516050899609f9421db594e74870577b0a8df4e39f8"
+    },
+    {
+      "path": "evidence/interp-decision-22.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-22",
+      "version": "1.0.0",
+      "sha256": "ad019ff9d58c5e7d98bd97845ee8105abd1ae56020212f1ec1c4c2f0d6253f29"
+    },
+    {
+      "path": "evidence/interp-decision-23.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-23",
+      "version": "1.0.0",
+      "sha256": "359fec3d151a48c102fd6305152ae2501601da001a448cbe1d32fc15c8b5713d"
+    },
+    {
+      "path": "evidence/interp-decision-24.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-24",
+      "version": "1.0.0",
+      "sha256": "2f347dc676ebda95d05908f49bec1ebce1473025e76a3ae93c7af2a43587ba0e"
+    },
+    {
+      "path": "evidence/interp-decision-25.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-25",
+      "version": "1.0.0",
+      "sha256": "edd6311daa9bf8e1890b6cdfeffc200f3492f42856a011a91c0e06b352503f0a"
+    },
+    {
+      "path": "evidence/interp-decision-26.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-26",
+      "version": "1.0.0",
+      "sha256": "d54c919019e8aff7f8b2cb3a2526f4a81fe49b4fb635421563e663221a749ab9"
+    },
+    {
+      "path": "evidence/interp-decision-27.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-27",
+      "version": "1.0.0",
+      "sha256": "406f3f7776ae123dc188d425913c70e7d13b00e5ec35d654a81344b4fcc51ff3"
+    },
+    {
+      "path": "evidence/interp-decision-28.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-28",
+      "version": "1.0.0",
+      "sha256": "a19982b1a32e031f87549683fad2bf15cf6c02fa9332d06ef3671688c19a3106"
+    },
+    {
+      "path": "evidence/interp-decision-29.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-29",
+      "version": "1.0.0",
+      "sha256": "f1b83dfbf6572de7c1af318905b5e9f934922a96eb7d8f371e34b7e5c3dfe7c6"
+    },
+    {
+      "path": "evidence/interp-decision-3.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-3",
+      "version": "1.0.0",
+      "sha256": "42bbd0fd15876d16b3063bbe86f6633b97a9e8d2698480030e771266772bda7a"
+    },
+    {
+      "path": "evidence/interp-decision-30.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-30",
+      "version": "1.0.0",
+      "sha256": "11b92417731060283f8c02318aecd568b965154bb3c0a602b7e4a592b6f4f1ee"
+    },
+    {
+      "path": "evidence/interp-decision-31.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-31",
+      "version": "1.0.0",
+      "sha256": "41fdfde1e6f43c3b58b1c165a32a336eaa5b79d6395dad67efe067a741026939"
+    },
+    {
+      "path": "evidence/interp-decision-32.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-32",
+      "version": "1.0.0",
+      "sha256": "56fa8103c4c4f61bf563dd04405663cbb7ece868cdfe532229bc9d911f5da1ab"
+    },
+    {
+      "path": "evidence/interp-decision-33.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-33",
+      "version": "1.0.0",
+      "sha256": "7dc28b0f11506e185502235d973c771c84848b24f5677cdfd22593b336424e53"
+    },
+    {
+      "path": "evidence/interp-decision-34.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-34",
+      "version": "1.0.0",
+      "sha256": "f51ac5491fa08dca9621c8fe80c174ac37518554a767b7b55c8f511e22eed3c8"
+    },
+    {
+      "path": "evidence/interp-decision-4.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-4",
+      "version": "1.0.0",
+      "sha256": "b7e8bda3368579de6844dabf914d70a3318ba2fce74f9d6b7178889f01133201"
+    },
+    {
+      "path": "evidence/interp-decision-5.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-5",
+      "version": "1.0.0",
+      "sha256": "03b923a3891aeb2d545b3624b5cbe3b4754f12901c28bcd1b99b4375a684c766"
+    },
+    {
+      "path": "evidence/interp-decision-6.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-6",
+      "version": "1.0.0",
+      "sha256": "551b6f9aa1086296c2c037457b7773178196d5aea15c5b6b27818956c82c4754"
+    },
+    {
+      "path": "evidence/interp-decision-7.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-7",
+      "version": "1.0.0",
+      "sha256": "e03a7da58da4708b18927a762086b1ea9daf48c2a6668c7ce3d540523f7d7d9e"
+    },
+    {
+      "path": "evidence/interp-decision-8.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-8",
+      "version": "1.0.0",
+      "sha256": "b80c60d3b6706fb96563165966f7e4d12eb1d6673334780d0858cf49056ea746"
+    },
+    {
+      "path": "evidence/interp-decision-9.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-9",
+      "version": "1.0.0",
+      "sha256": "87ae5ef6f373cf0691d60ed6e4b2f06e47c475df2eb8e100ab081ee0b371b8e7"
+    },
+    {
+      "path": "evidence/interp-generation-contract.json",
+      "kind": "evidence-artifact",
+      "id": "interp-generation-contract",
+      "version": "1.0.0",
+      "sha256": "300fa650062eba0cd48fbd21911e0a02a76714e2f003db29a8c05076854814ea"
+    },
+    {
+      "path": "evidence/interp-profile.json",
+      "kind": "evidence-artifact",
+      "id": "interp-profile",
+      "version": "1.0.0",
+      "sha256": "e6c377f805b0f8371824fda720000bb12e60f398c648138626543e1ef92f3ed3"
+    },
+    {
+      "path": "evidence/interp-semantic-context.json",
+      "kind": "evidence-artifact",
+      "id": "interp-semantic-context",
+      "version": "1.0.0",
+      "sha256": "d2a38230c0b9947b5e06adc0cd54ed2e1985c8f57e2a02ad97609b895375d1e1"
+    },
+    {
+      "path": "evidence/interp-snapshot.json",
+      "kind": "evidence-artifact",
+      "id": "interp-snapshot",
+      "version": "1.0.0",
+      "sha256": "ccc575efa11353b4f38c91820f56dc05c2b4bc60507baa688f5b934677b0a4a8"
+    },
+    {
+      "path": "evidence/interp-virtual-run.json",
+      "kind": "evidence-artifact",
+      "id": "interp-virtual-run",
+      "version": "1.0.0",
+      "sha256": "c4f3237ae3942dd5e24be4aa31193a9dad62b13aed1ab4c381095fc724235efa"
+    },
+    {
+      "path": "evidence/synthetic-g211-notes.json",
+      "kind": "evidence-artifact",
+      "id": "synthetic-g211-notes",
+      "version": "1.0.0",
+      "sha256": "e822338e69a6d4e20a15788f62494c2ff57e2c0276acb909f4baca427a801fd1"
+    },
+    {
+      "path": "interpretation/0.json",
+      "kind": "interpretation-evidence",
+      "id": "interp-d1a-g211-recipe-a",
+      "version": "1.0.0",
+      "sha256": "4b7e9536c71a19187c5e2cbf08c7e74c3126a3a02b0413410380cdbe1c3967f6"
+    },
+    {
+      "path": "wire/mapping-set/syn-g211-mapping.json",
+      "kind": "mapping-set",
+      "id": "syn-g211-mapping",
+      "version": "1.0.0",
+      "sha256": "680e115a9cb0b4b4c7adabaa694baa32299a8a54520577147868ebb25cde5c91"
+    },
+    {
+      "path": "wire/semantic-definition/syn-g211-press.json",
+      "kind": "semantic-definition",
+      "id": "syn-g211-press",
+      "version": "1.0.0",
+      "sha256": "685a23d4fdbc73881351bbae9e0bf7f7e03424f5d5fde7aabee4eb04b9e23439"
+    },
+    {
+      "path": "wire/source-definition/syn-g211-a.json",
+      "kind": "source-definition",
+      "id": "syn-g211-a",
+      "version": "1.0.0",
+      "sha256": "e33d1fd66f8c0305919f175044ed136102d513175d0b2a2ebe571eea82d836bc"
+    },
+    {
+      "path": "wire/source-definition/syn-g211-arr.json",
+      "kind": "source-definition",
+      "id": "syn-g211-arr",
+      "version": "1.0.0",
+      "sha256": "b587e204810d23240ff67b2f335f6b8e5a3a5582d5bc0507a0a98f90fabad466"
+    },
+    {
+      "path": "wire/source-definition/syn-g211-b.json",
+      "kind": "source-definition",
+      "id": "syn-g211-b",
+      "version": "1.0.0",
+      "sha256": "72219818a43f7c2dc401d25d12c945e75e07fdbd5cd93fc879ded027d0372d20"
+    },
+    {
+      "path": "wire/source-definition/syn-g211-high.json",
+      "kind": "source-definition",
+      "id": "syn-g211-high",
+      "version": "1.0.0",
+      "sha256": "484e0b755c67d440ca8bfb829771a180d31e3ea3ba89bdd7fb05f6b1a34ace40"
+    },
+    {
+      "path": "wire/source-definition/syn-g211-low.json",
+      "kind": "source-definition",
+      "id": "syn-g211-low",
+      "version": "1.0.0",
+      "sha256": "1cd8af06798079fcb6fde4ced8bbb55f9419e78eff8899e66cbb9b0a430d84f5"
+    },
+    {
+      "path": "wire/source-definition/syn-g211-temp.json",
+      "kind": "source-definition",
+      "id": "syn-g211-temp",
+      "version": "1.0.0",
+      "sha256": "bc3c54257e3a11e834dbfae2a3a308240f2a120f27379c463b393b4b02f46b11"
+    },
+    {
+      "path": "wire/target-instance/syn-g211-press2.json",
+      "kind": "target-instance",
+      "id": "syn-g211-press2",
+      "version": "1.0.0",
+      "sha256": "b4e4e485a9a0d3372daad71ff5ce936b86d96116f34530cda87a8554fa8507c1"
+    },
+    {
+      "path": "wire/value-graph/syn-g211-count.json",
+      "kind": "value-graph",
+      "id": "syn-g211-count",
+      "version": "1.0.0",
+      "sha256": "401733fd5d86df6ed6daa262d589ec528a5d075d74628630fea52db20b322ced"
+    },
+    {
+      "path": "wire/value-graph/syn-g211-element-1.json",
+      "kind": "value-graph",
+      "id": "syn-g211-element-1",
+      "version": "1.0.0",
+      "sha256": "9cfd2ab238a34b1c3212de7cb647891431b00510ccf811f1e2928b5e7c8986ac"
+    },
+    {
+      "path": "wire/value-graph/syn-g211-element-3.json",
+      "kind": "value-graph",
+      "id": "syn-g211-element-3",
+      "version": "1.0.0",
+      "sha256": "653d1e03feff260f0dae0f51024ea2e7d99a6a5427ed6799a18a14be0c829439"
+    },
+    {
+      "path": "wire/value-graph/syn-g211-element-4.json",
+      "kind": "value-graph",
+      "id": "syn-g211-element-4",
+      "version": "1.0.0",
+      "sha256": "151d455a2ef9a6b983f017a67421a1a7c2577e1fd0f235ea84996f82a19360cc"
+    },
+    {
+      "path": "wire/value-graph/syn-g211-element.json",
+      "kind": "value-graph",
+      "id": "syn-g211-element",
+      "version": "1.0.0",
+      "sha256": "f21e038f42614b0f64d1712c01a2432c39578923935d0238de0e9ccc0cf2b782"
+    },
+    {
+      "path": "wire/value-graph/syn-g211-temp.json",
+      "kind": "value-graph",
+      "id": "syn-g211-temp",
+      "version": "1.0.0",
+      "sha256": "76b5f4916df1a80283b52c06b7a21b8e1201b461c668069c543d4213f20e59ce"
+    }
+  ]
+}

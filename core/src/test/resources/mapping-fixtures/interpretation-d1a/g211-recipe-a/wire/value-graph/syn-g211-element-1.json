@@ -1,0 +1,39 @@
+{
+  "kind": "value-graph",
+  "schemaVersion": "2.17.0",
+  "id": "syn-g211-element-1",
+  "version": "1.0.0",
+  "equipmentInstanceId": "syn-g211-press2",
+  "nodes": [
+    {
+      "nodeId": "value",
+      "op": "array-element",
+      "inputs": {
+        "value": {
+          "kind": "source",
+          "sourceRef": {
+            "id": "syn-g211-arr",
+            "version": "1.0.0"
+          }
+        }
+      },
+      "valueType": "UInt16",
+      "unit": {
+        "status": "known",
+        "code": "1"
+      },
+      "evidenceRefs": [
+        {
+          "artifactId": "synthetic-g211-notes",
+          "locator": {
+            "kind": "text-line",
+            "line": 1
+          }
+        }
+      ],
+      "indices": [
+        1
+      ]
+    }
+  ]
+}

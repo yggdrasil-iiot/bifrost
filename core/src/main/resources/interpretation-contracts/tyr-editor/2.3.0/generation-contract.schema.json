@@ -1,0 +1,564 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tyr:editor:2.3.0:generation-contract.schema.json",
+  "title": "GenerationContract 2.3.0: how one snapshot endpoint becomes existing wire documents under a 2.3.0 semantic context; it assembles existing contracts, adds no execution language and runs nothing",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "const": "generation-contract"
+    },
+    "contractVersion": {
+      "const": "2.3.0"
+    },
+    "id": {
+      "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/id"
+    },
+    "version": {
+      "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/version"
+    },
+    "body": {
+      "type": "object",
+      "properties": {
+        "snapshotRef": {
+          "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/snapshotRef"
+        },
+        "bundleRef": {
+          "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/bundleRef"
+        },
+        "profileRef": {
+          "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/profileRef"
+        },
+        "semanticContextRef": {
+          "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/semanticContextRef"
+        },
+        "endpoint": {
+          "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/endpointPin"
+        },
+        "closure": {
+          "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/closurePin"
+        },
+        "captureScope": {
+          "description": "The snapshot's own coverage.capture, carried as is.",
+          "enum": [
+            "unknown",
+            "partial",
+            "declared-complete"
+          ]
+        },
+        "exclusions": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/exclusion"
+          }
+        },
+        "assembly": {
+          "description": "Existing wire documents that generate the value. This version takes one shape: one mapping of one mapping set whose value is one solution-tag source.",
+          "type": "object",
+          "properties": {
+            "shape": {
+              "const": "mapping"
+            },
+            "sourceDefinition": {
+              "allOf": [
+                {
+                  "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/wireDocumentPin"
+                },
+                {
+                  "properties": {
+                    "kind": {
+                      "const": "source-definition"
+                    }
+                  }
+                }
+              ]
+            },
+            "semanticDefinition": {
+              "allOf": [
+                {
+                  "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/wireDocumentPin"
+                },
+                {
+                  "properties": {
+                    "kind": {
+                      "const": "semantic-definition"
+                    }
+                  }
+                }
+              ]
+            },
+            "targetInstance": {
+              "allOf": [
+                {
+                  "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/wireDocumentPin"
+                },
+                {
+                  "properties": {
+                    "kind": {
+                      "const": "target-instance"
+                    }
+                  }
+                }
+              ]
+            },
+            "mappingSet": {
+              "allOf": [
+                {
+                  "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/wireDocumentPin"
+                },
+                {
+                  "properties": {
+                    "kind": {
+                      "const": "mapping-set"
+                    }
+                  }
+                }
+              ]
+            },
+            "mappingId": {
+              "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/id"
+            },
+            "memberPath": {
+              "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/memberPath"
+            }
+          },
+          "required": [
+            "shape",
+            "sourceDefinition",
+            "semanticDefinition",
+            "targetInstance",
+            "mappingSet",
+            "mappingId",
+            "memberPath"
+          ],
+          "additionalProperties": false
+        },
+        "valueFacts": {
+          "description": "Where each value fact the wire states comes from. wireValue is read back from the wire; claimsConsidered lists every asserted closure claim about the same fact; basis is a claim or a reviewer declaration.",
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "properties": {
+              "field": {
+                "enum": [
+                  "valueType",
+                  "unit",
+                  "transform"
+                ]
+              },
+              "wireValue": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "claimsConsidered": {
+                "type": "array",
+                "maxItems": 64,
+                "items": {
+                  "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/id"
+                }
+              },
+              "basis": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "claimIds": {
+                        "type": "array",
+                        "maxItems": 64,
+                        "items": {
+                          "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/id"
+                        },
+                        "minItems": 1
+                      }
+                    },
+                    "required": [
+                      "claimIds"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "decisionRef": {
+                        "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/decisionRef"
+                      }
+                    },
+                    "required": [
+                      "decisionRef"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
+            "required": [
+              "field",
+              "wireValue",
+              "claimsConsidered",
+              "basis"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "nodeAccounts": {
+          "description": "Every closure node other than the endpoint, with how the generated value accounts for it.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "nodeId": {
+                "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/id"
+              },
+              "account": {
+                "enum": [
+                  "claim-considered",
+                  "computed-by-product",
+                  "not-represented"
+                ]
+              },
+              "reason": {
+                "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/text"
+              }
+            },
+            "required": [
+              "nodeId",
+              "account",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "containedNodes": {
+          "description": "Every node the endpoint contains that is outside the closure and opaque, not stateless, owns a write or unknown-access edge, or carries an unresolved item; computed by the checker, listed here exactly.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "nodeId": {
+                "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/id"
+              },
+              "involvement": {
+                "enum": [
+                  "not-in-value",
+                  "in-value",
+                  "unknown"
+                ]
+              },
+              "decisionRef": {
+                "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/decisionRef"
+              }
+            },
+            "required": [
+              "nodeId",
+              "involvement"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "inboundWrites": {
+          "description": "Every write edge in the snapshot whose target is a closure node or is not resolved; computed by the checker, listed here exactly.",
+          "type": "array",
+          "items": {
+            "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/id"
+          }
+        },
+        "policies": {
+          "type": "object",
+          "properties": {
+            "selection": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": "referenced"
+                    },
+                    "field": {
+                      "enum": [
+                        "temporalPolicy",
+                        "invalidValuePolicy"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "field"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "unsupported",
+                        "unknown",
+                        "not-applicable"
+                      ]
+                    },
+                    "reason": {
+                      "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/text"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "reason"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "condition": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": "referenced"
+                    },
+                    "field": {
+                      "enum": [
+                        "temporalPolicy",
+                        "invalidValuePolicy"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "field"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "unsupported",
+                        "unknown",
+                        "not-applicable"
+                      ]
+                    },
+                    "reason": {
+                      "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/text"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "reason"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "time": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": "referenced"
+                    },
+                    "field": {
+                      "enum": [
+                        "temporalPolicy",
+                        "invalidValuePolicy"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "field"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "unsupported",
+                        "unknown",
+                        "not-applicable"
+                      ]
+                    },
+                    "reason": {
+                      "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/text"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "reason"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "error": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": "referenced"
+                    },
+                    "field": {
+                      "enum": [
+                        "temporalPolicy",
+                        "invalidValuePolicy"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "field"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "unsupported",
+                        "unknown",
+                        "not-applicable"
+                      ]
+                    },
+                    "reason": {
+                      "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/text"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "reason"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "quality": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": "referenced"
+                    },
+                    "field": {
+                      "enum": [
+                        "temporalPolicy",
+                        "invalidValuePolicy"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "field"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "unsupported",
+                        "unknown",
+                        "not-applicable"
+                      ]
+                    },
+                    "reason": {
+                      "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/text"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "reason"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "required": [
+            "selection",
+            "condition",
+            "time",
+            "error",
+            "quality"
+          ],
+          "additionalProperties": false
+        },
+        "businessFit": {
+          "description": "Whether the generated value satisfies the semantic context; a reviewer's declaration, not a proof.",
+          "type": "object",
+          "properties": {
+            "status": {
+              "enum": [
+                "confirmed",
+                "unknown",
+                "disputed"
+              ]
+            },
+            "decisionRef": {
+              "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/decisionRef"
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "interpretationLoss": {
+          "enum": [
+            "none",
+            "lossy",
+            "unsupported",
+            "unknown"
+          ]
+        },
+        "virtualEquivalence": {
+          "description": "No virtual equivalence is run for 2.3.0 yet.",
+          "const": "not-run"
+        }
+      },
+      "required": [
+        "snapshotRef",
+        "bundleRef",
+        "profileRef",
+        "semanticContextRef",
+        "endpoint",
+        "closure",
+        "captureScope",
+        "exclusions",
+        "assembly",
+        "valueFacts",
+        "nodeAccounts",
+        "containedNodes",
+        "inboundWrites",
+        "policies",
+        "businessFit",
+        "interpretationLoss",
+        "virtualEquivalence"
+      ],
+      "additionalProperties": false
+    },
+    "digest": {
+      "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/sha256"
+    },
+    "envelope": {
+      "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/envelope"
+    }
+  },
+  "required": [
+    "kind",
+    "contractVersion",
+    "id",
+    "version",
+    "body",
+    "digest"
+  ],
+  "additionalProperties": false
+}

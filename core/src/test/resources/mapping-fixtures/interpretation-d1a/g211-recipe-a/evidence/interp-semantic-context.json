@@ -1,0 +1,17 @@
+{
+  "kind": "evidence-artifact",
+  "schemaVersion": "1.1.0",
+  "id": "interp-semantic-context",
+  "version": "1.0.0",
+  "origin": "synthetic",
+  "file": {
+    "path": "data/interp/interp-semantic-context.json",
+    "sha256": "b5945856ec3580759f04423e7035979e9e6105ce57c1de9f184d69084a678625",
+    "mediaType": "application/vnd.yggdrasil.tyr.semantic-context+json"
+  },
+  "capturedAt": "2026-12-19T00:00:00Z",
+  "product": null,
+  "scope": [
+    "syn-g211-press2"
+  ]
+}

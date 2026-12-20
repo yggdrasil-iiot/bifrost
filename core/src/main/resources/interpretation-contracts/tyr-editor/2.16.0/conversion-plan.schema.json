@@ -1,0 +1,340 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tyr:editor:2.16.0:conversion-plan.schema.json",
+  "title": "ConversionPlan 2.16.0: a dry run of converting one generation contract or object template to existing wire contracts, on six separate axes, with its status (candidate or blocked) and the blockers left. An editor document only; no intake or wire entry takes it, it is never adopted or submitted, and a candidate is not an approval.",
+  "type": "object",
+  "required": [
+    "kind",
+    "contractVersion",
+    "id",
+    "version",
+    "body",
+    "digest"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "conversion-plan"
+    },
+    "contractVersion": {
+      "const": "2.16.0"
+    },
+    "id": {
+      "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/id"
+    },
+    "version": {
+      "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/version"
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "subject",
+        "run",
+        "basis",
+        "target",
+        "axes",
+        "status",
+        "blockers"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "subject": {
+          "$ref": "#/$defs/subject"
+        },
+        "run": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/run"
+            }
+          ]
+        },
+        "basis": {
+          "type": "object",
+          "required": [
+            "resultDigest",
+            "workspace"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "resultDigest": {
+              "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/sha256"
+            },
+            "workspace": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/sha256"
+                }
+              ]
+            }
+          }
+        },
+        "target": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "axes": {
+          "type": "object",
+          "required": [
+            "dependencies",
+            "structure",
+            "representability",
+            "virtualTest",
+            "meaning",
+            "approval"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "dependencies": {
+              "type": "object",
+              "required": [
+                "status",
+                "reasons"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "status": {
+                  "enum": [
+                    "complete",
+                    "incomplete"
+                  ]
+                },
+                "reasons": {
+                  "type": "array",
+                  "maxItems": 64,
+                  "uniqueItems": true,
+                  "items": {
+                    "$ref": "#/$defs/reason"
+                  }
+                }
+              }
+            },
+            "structure": {
+              "type": "object",
+              "required": [
+                "status",
+                "reasons"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "status": {
+                  "enum": [
+                    "interpreted",
+                    "blocked"
+                  ]
+                },
+                "reasons": {
+                  "type": "array",
+                  "maxItems": 64,
+                  "uniqueItems": true,
+                  "items": {
+                    "$ref": "#/$defs/reason"
+                  }
+                }
+              }
+            },
+            "representability": {
+              "type": "object",
+              "required": [
+                "status",
+                "reasons"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "status": {
+                  "enum": [
+                    "representable",
+                    "blocked"
+                  ]
+                },
+                "reasons": {
+                  "type": "array",
+                  "maxItems": 64,
+                  "uniqueItems": true,
+                  "items": {
+                    "$ref": "#/$defs/reason"
+                  }
+                }
+              }
+            },
+            "virtualTest": {
+              "type": "object",
+              "required": [
+                "status",
+                "reasons"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "status": {
+                  "enum": [
+                    "passed-in-scope",
+                    "failed",
+                    "not-run"
+                  ]
+                },
+                "reasons": {
+                  "type": "array",
+                  "maxItems": 64,
+                  "uniqueItems": true,
+                  "items": {
+                    "$ref": "#/$defs/reason"
+                  }
+                }
+              }
+            },
+            "meaning": {
+              "type": "object",
+              "required": [
+                "status",
+                "reasons"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "status": {
+                  "enum": [
+                    "confirmed",
+                    "unknown",
+                    "disputed"
+                  ]
+                },
+                "reasons": {
+                  "type": "array",
+                  "maxItems": 64,
+                  "uniqueItems": true,
+                  "items": {
+                    "$ref": "#/$defs/reason"
+                  }
+                }
+              }
+            },
+            "approval": {
+              "type": "object",
+              "required": [
+                "status",
+                "reasons"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "status": {
+                  "const": "not-requested"
+                },
+                "reasons": {
+                  "type": "array",
+                  "maxItems": 0
+                }
+              }
+            }
+          }
+        },
+        "status": {
+          "enum": [
+            "candidate",
+            "blocked"
+          ]
+        },
+        "blockers": {
+          "type": "array",
+          "maxItems": 384,
+          "items": {
+            "$ref": "#/$defs/reason"
+          }
+        }
+      }
+    },
+    "digest": {
+      "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/sha256"
+    }
+  },
+  "$defs": {
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[a-z][a-z0-9-]*(:[^\\s]+)*$"
+    },
+    "subject": {
+      "type": "object",
+      "required": [
+        "kind",
+        "contractVersion",
+        "id",
+        "version",
+        "digest"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "generation-contract",
+            "object-template"
+          ]
+        },
+        "contractVersion": {
+          "enum": [
+            "2.3.0",
+            "2.4.0",
+            "2.5.0",
+            "2.6.0",
+            "2.7.0",
+            "2.11.0",
+            "2.12.0",
+            "2.14.0"
+          ]
+        },
+        "id": {
+          "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/id"
+        },
+        "version": {
+          "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/version"
+        },
+        "digest": {
+          "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/sha256"
+        }
+      }
+    },
+    "run": {
+      "type": "object",
+      "required": [
+        "kind",
+        "contractVersion",
+        "id",
+        "version",
+        "digest"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "virtual-run"
+          ]
+        },
+        "contractVersion": {
+          "enum": [
+            "2.10.0",
+            "2.13.0"
+          ]
+        },
+        "id": {
+          "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/id"
+        },
+        "version": {
+          "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/version"
+        },
+        "digest": {
+          "$ref": "urn:tyr:editor:2.3.0:common.schema.json#/$defs/sha256"
+        }
+      }
+    }
+  }
+}

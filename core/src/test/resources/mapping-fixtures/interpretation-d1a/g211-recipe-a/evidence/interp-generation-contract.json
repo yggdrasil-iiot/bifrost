@@ -1,0 +1,17 @@
+{
+  "kind": "evidence-artifact",
+  "schemaVersion": "1.1.0",
+  "id": "interp-generation-contract",
+  "version": "1.0.0",
+  "origin": "synthetic",
+  "file": {
+    "path": "data/interp/interp-generation-contract.json",
+    "sha256": "6c0f855e670bdf9c974b24cc48bedae0f6cb20d81729c27139d0a8ec76e847f6",
+    "mediaType": "application/vnd.yggdrasil.tyr.generation-contract+json"
+  },
+  "capturedAt": "2026-12-19T00:00:00Z",
+  "product": null,
+  "scope": [
+    "syn-g211-press2"
+  ]
+}

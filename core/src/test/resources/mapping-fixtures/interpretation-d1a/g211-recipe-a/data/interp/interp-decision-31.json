@@ -1,0 +1,28 @@
+{
+  "kind": "review-decision",
+  "contractVersion": "2.0.0",
+  "id": "synthetic/g211/decision-temp-raw-count",
+  "version": "1.0.0",
+  "body": {
+    "snapshotRef": {
+      "kind": "interpretation-snapshot",
+      "id": "synthetic/synthetic-structure-raw/snapshot",
+      "version": "1.0.0",
+      "digest": "bfaf684c8d93ce12bf995000188f39a01caa990d8f1d88f21af25e532d11772b"
+    },
+    "target": {
+      "type": "node",
+      "id": "n.r-temp-raw"
+    },
+    "decision": "confirm",
+    "evidenceBasis": "declared-by-reviewer",
+    "reviewer": "synthetic-reviewer-c",
+    "reason": "Press2.TempRaw is a raw count without a unit.",
+    "decidedAt": "2026-12-19T10:00:30Z",
+    "previousDecisionDigest": "2dba1017e199b79760b9dc381e5c98dc2a8bda99524e7012cda1cf567c663ed0",
+    "evidenceRefs": [
+      "synthetic press 2 notes"
+    ]
+  },
+  "digest": "49da1eaed3b4f27279a35e6f50d29cea7c217137fd917262d5a2023e7206470f"
+}

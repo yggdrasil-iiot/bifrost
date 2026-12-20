@@ -1,0 +1,28 @@
+{
+  "kind": "review-decision",
+  "contractVersion": "2.0.0",
+  "id": "synthetic/g211/decision-b-fit",
+  "version": "1.0.0",
+  "body": {
+    "snapshotRef": {
+      "kind": "interpretation-snapshot",
+      "id": "synthetic/synthetic-structure-raw/snapshot",
+      "version": "1.0.0",
+      "digest": "bfaf684c8d93ce12bf995000188f39a01caa990d8f1d88f21af25e532d11772b"
+    },
+    "target": {
+      "type": "node",
+      "id": "n.r-obj-b"
+    },
+    "decision": "confirm",
+    "evidenceBasis": "declared-by-reviewer",
+    "reviewer": "synthetic-reviewer-c",
+    "reason": "Recipe.B is the recipe parameter the context describes.",
+    "decidedAt": "2026-12-19T10:00:27Z",
+    "previousDecisionDigest": "1ea269caae28dab3b007db9393cd31991e33948268c4b509cc54fde00b256ef4",
+    "evidenceRefs": [
+      "synthetic press 2 notes"
+    ]
+  },
+  "digest": "cdef4155f0d33c1ec6eaacce75fdda3aee8d46b7ba2a48a69c5b9ac3fc1a8129"
+}

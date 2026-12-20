@@ -1,0 +1,28 @@
+{
+  "kind": "review-decision",
+  "contractVersion": "2.0.0",
+  "id": "synthetic/g211/decision-high-address",
+  "version": "1.0.0",
+  "body": {
+    "snapshotRef": {
+      "kind": "interpretation-snapshot",
+      "id": "synthetic/synthetic-structure-raw/snapshot",
+      "version": "1.0.0",
+      "digest": "bfaf684c8d93ce12bf995000188f39a01caa990d8f1d88f21af25e532d11772b"
+    },
+    "target": {
+      "type": "node",
+      "id": "n.r-high"
+    },
+    "decision": "confirm",
+    "evidenceBasis": "declared-by-reviewer",
+    "reviewer": "synthetic-reviewer-c",
+    "reason": "Register D701 is the register the address claim of Press2.Count.High names.",
+    "decidedAt": "2026-12-19T10:00:01Z",
+    "previousDecisionDigest": "55f080db2a23a8b8b5f4a1d4cf9e440ab9b10abd0ac1467dd643fe90fe9c2a1b",
+    "evidenceRefs": [
+      "synthetic press 2 notes"
+    ]
+  },
+  "digest": "5d333abfd547410c654f3e190dd6e1ccfa00cbfa4f42bfda7292744f6d6146b0"
+}
