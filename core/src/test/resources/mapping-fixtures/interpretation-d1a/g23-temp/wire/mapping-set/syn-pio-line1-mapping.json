@@ -1,0 +1,164 @@
+{
+  "kind": "mapping-set",
+  "schemaVersion": "2.12.0",
+  "id": "syn-pio-line1-mapping",
+  "version": "1.0.0",
+  "equipmentInstanceId": "syn-pio-line1",
+  "targetInstanceRef": {
+    "id": "syn-pio-line1",
+    "version": "1.0.0"
+  },
+  "mappings": [
+    {
+      "mappingId": "temp",
+      "valueRef": {
+        "kind": "source",
+        "sourceRef": {
+          "id": "syn-l1-temp",
+          "version": "1.0.0"
+        }
+      },
+      "memberPath": [
+        {
+          "kind": "member",
+          "memberId": "temp"
+        }
+      ],
+      "transform": [],
+      "outputUnit": {
+        "status": "known",
+        "code": "Cel"
+      },
+      "invalidValuePolicy": "bad-quality",
+      "evidenceRefs": [
+        {
+          "artifactId": "synthetic-pio-like-manual",
+          "locator": {
+            "kind": "text-line",
+            "line": 1
+          }
+        }
+      ],
+      "temporalPolicy": {
+        "timestampBasis": "source",
+        "maxAgeMs": 5000,
+        "maxSkewMs": 0,
+        "uncertainInput": "reject",
+        "missingInput": "reject",
+        "badInput": "propagate",
+        "assembly": "latest"
+      }
+    },
+    {
+      "mappingId": "speed",
+      "valueRef": {
+        "kind": "source",
+        "sourceRef": {
+          "id": "syn-l1-speed",
+          "version": "1.0.0"
+        }
+      },
+      "memberPath": [
+        {
+          "kind": "member",
+          "memberId": "speed"
+        }
+      ],
+      "transform": [],
+      "outputUnit": {
+        "status": "known",
+        "code": "rpm"
+      },
+      "invalidValuePolicy": "bad-quality",
+      "evidenceRefs": [
+        {
+          "artifactId": "synthetic-pio-like-manual",
+          "locator": {
+            "kind": "text-line",
+            "line": 1
+          }
+        }
+      ]
+    },
+    {
+      "mappingId": "mode",
+      "valueRef": {
+        "kind": "source",
+        "sourceRef": {
+          "id": "syn-l1-mode",
+          "version": "1.0.0"
+        }
+      },
+      "memberPath": [
+        {
+          "kind": "member",
+          "memberId": "mode"
+        }
+      ],
+      "transform": [],
+      "outputUnit": {
+        "status": "known",
+        "code": "1"
+      },
+      "invalidValuePolicy": "bad-quality",
+      "evidenceRefs": [
+        {
+          "artifactId": "synthetic-pio-like-manual",
+          "locator": {
+            "kind": "text-line",
+            "line": 1
+          }
+        }
+      ],
+      "temporalPolicy": {
+        "timestampBasis": "source",
+        "maxAgeMs": 5000,
+        "maxSkewMs": 0,
+        "uncertainInput": "reject",
+        "missingInput": "reject",
+        "badInput": "propagate",
+        "assembly": "latest"
+      }
+    },
+    {
+      "mappingId": "reset",
+      "valueRef": {
+        "kind": "source",
+        "sourceRef": {
+          "id": "syn-l1-reset",
+          "version": "1.0.0"
+        }
+      },
+      "memberPath": [
+        {
+          "kind": "member",
+          "memberId": "reset"
+        }
+      ],
+      "transform": [],
+      "outputUnit": {
+        "status": "known",
+        "code": "1"
+      },
+      "invalidValuePolicy": "bad-quality",
+      "evidenceRefs": [
+        {
+          "artifactId": "synthetic-pio-like-manual",
+          "locator": {
+            "kind": "text-line",
+            "line": 1
+          }
+        }
+      ],
+      "temporalPolicy": {
+        "timestampBasis": "source",
+        "maxAgeMs": 5000,
+        "maxSkewMs": 0,
+        "uncertainInput": "reject",
+        "missingInput": "reject",
+        "badInput": "propagate",
+        "assembly": "latest"
+      }
+    }
+  ]
+}

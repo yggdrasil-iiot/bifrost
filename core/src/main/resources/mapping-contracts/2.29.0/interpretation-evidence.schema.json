@@ -1,0 +1,694 @@
+{
+  "type": "object",
+  "properties": {
+    "kind": {
+      "const": "interpretation-evidence"
+    },
+    "schemaVersion": {
+      "const": "2.29.0"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^interp-[a-z0-9._/-]+$",
+      "maxLength": 200
+    },
+    "version": {
+      "$ref": "common.schema.json#/$defs/version"
+    },
+    "mimir": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "const": "1.1.0"
+        },
+        "profileClass": {
+          "description": "synthetic: a virtual Mimir profile; a PASS is never product support.",
+          "const": "synthetic"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/documentPin"
+        },
+        "bundle": {
+          "$ref": "#/$defs/documentPin"
+        },
+        "profile": {
+          "$ref": "#/$defs/documentPin"
+        }
+      },
+      "required": [
+        "contractVersion",
+        "profileClass",
+        "snapshot",
+        "bundle",
+        "profile"
+      ],
+      "additionalProperties": false
+    },
+    "inputManifest": {
+      "type": "object",
+      "properties": {
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "artifactId": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9._/-]*$",
+                "maxLength": 200
+              },
+              "sha256": {
+                "$ref": "common.schema.json#/$defs/sha256"
+              }
+            },
+            "required": [
+              "artifactId",
+              "sha256"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 4096,
+          "minItems": 1
+        },
+        "bytesCarried": {
+          "description": "No input bytes travel: the Mimir set is synthetic.",
+          "const": false
+        }
+      },
+      "required": [
+        "entries",
+        "bytesCarried"
+      ],
+      "additionalProperties": false
+    },
+    "endpoint": {
+      "type": "object",
+      "properties": {
+        "nativeNodeId": {
+          "$ref": "#/$defs/snapshotId"
+        },
+        "nodeKey": {
+          "type": "object",
+          "properties": {
+            "namespace": {
+              "$ref": "#/$defs/snapshotId"
+            },
+            "nativeId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            }
+          },
+          "required": [
+            "namespace",
+            "nativeId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "nativeNodeId",
+        "nodeKey"
+      ],
+      "additionalProperties": false
+    },
+    "closure": {
+      "type": "object",
+      "properties": {
+        "nodeIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/snapshotId"
+          },
+          "maxItems": 4096,
+          "minItems": 1
+        },
+        "edgeIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/snapshotId"
+          },
+          "maxItems": 4096
+        },
+        "digest": {
+          "$ref": "common.schema.json#/$defs/sha256"
+        }
+      },
+      "required": [
+        "nodeIds",
+        "edgeIds",
+        "digest"
+      ],
+      "additionalProperties": false
+    },
+    "captureScope": {
+      "enum": [
+        "unknown",
+        "partial",
+        "declared-complete"
+      ]
+    },
+    "exclusions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "unresolvedId": {
+            "$ref": "#/$defs/snapshotId"
+          },
+          "relation": {
+            "enum": [
+              "outside-closure",
+              "contained-by-endpoint"
+            ]
+          }
+        },
+        "required": [
+          "unresolvedId",
+          "relation"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 4096
+    },
+    "scope": {
+      "type": "object",
+      "properties": {
+        "policy": {
+          "description": "One endpoint; unresolved items outside its closure are listed in exclusions and excluded.",
+          "const": "one-endpoint-closure"
+        }
+      },
+      "required": [
+        "policy"
+      ],
+      "additionalProperties": false
+    },
+    "editor": {
+      "type": "object",
+      "properties": {
+        "semanticContext": {
+          "$ref": "#/$defs/documentPin"
+        },
+        "decisions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/documentPin"
+          },
+          "maxItems": 256,
+          "minItems": 1
+        },
+        "generationContract": {
+          "$ref": "#/$defs/documentPin"
+        },
+        "virtualRun": {
+          "$ref": "#/$defs/documentPin"
+        },
+        "conversionPlan": {
+          "$ref": "#/$defs/documentPin"
+        }
+      },
+      "required": [
+        "semanticContext",
+        "decisions",
+        "generationContract",
+        "virtualRun",
+        "conversionPlan"
+      ],
+      "additionalProperties": false
+    },
+    "planInputs": {
+      "description": "The rows of the 2.16.0 plan's workspace SHA-256, sorted.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "pattern": "^[a-z][a-z-]*$",
+            "maxLength": 64
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "version": {
+            "$ref": "common.schema.json#/$defs/version"
+          },
+          "sha256": {
+            "$ref": "common.schema.json#/$defs/sha256"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "version",
+          "sha256"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 4096,
+      "minItems": 1
+    },
+    "planBasis": {
+      "type": "object",
+      "properties": {
+        "resultDigest": {
+          "$ref": "common.schema.json#/$defs/sha256"
+        },
+        "workspace": {
+          "$ref": "common.schema.json#/$defs/sha256"
+        }
+      },
+      "required": [
+        "resultDigest",
+        "workspace"
+      ],
+      "additionalProperties": false
+    },
+    "status": {
+      "type": "object",
+      "properties": {
+        "businessFit": {
+          "enum": [
+            "confirmed"
+          ]
+        },
+        "virtualTest": {
+          "enum": [
+            "passed-in-scope"
+          ]
+        },
+        "signedApproval": {
+          "const": "not-requested"
+        },
+        "runtimeConfirmation": {
+          "const": "unknown"
+        }
+      },
+      "required": [
+        "businessFit",
+        "virtualTest",
+        "signedApproval",
+        "runtimeConfirmation"
+      ],
+      "additionalProperties": false
+    },
+    "equivalence": {
+      "type": "object",
+      "properties": {
+        "engine": {
+          "const": "preview"
+        },
+        "caseIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "maxItems": 256,
+          "minItems": 1
+        },
+        "notCovered": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "maxItems": 64
+        },
+        "scope": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "required": [
+        "engine",
+        "caseIds",
+        "notCovered",
+        "scope"
+      ],
+      "additionalProperties": false
+    },
+    "unconfirmed": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/text"
+      },
+      "maxItems": 64,
+      "minItems": 1
+    },
+    "targets": {
+      "type": "object",
+      "properties": {
+        "shape": {
+          "enum": [
+            "mapping",
+            "source"
+          ]
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "source-definition",
+                  "value-graph",
+                  "semantic-definition",
+                  "target-instance",
+                  "mapping-set"
+                ]
+              },
+              "id": {
+                "$ref": "common.schema.json#/$defs/id"
+              },
+              "version": {
+                "$ref": "common.schema.json#/$defs/version"
+              },
+              "sha256": {
+                "$ref": "common.schema.json#/$defs/sha256"
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "version",
+              "sha256"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 256
+        },
+        "graphs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "source-definition",
+                  "value-graph",
+                  "semantic-definition",
+                  "target-instance",
+                  "mapping-set"
+                ]
+              },
+              "id": {
+                "$ref": "common.schema.json#/$defs/id"
+              },
+              "version": {
+                "$ref": "common.schema.json#/$defs/version"
+              },
+              "sha256": {
+                "$ref": "common.schema.json#/$defs/sha256"
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "version",
+              "sha256"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 256
+        },
+        "sourceDefinition": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "source-definition",
+                "value-graph",
+                "semantic-definition",
+                "target-instance",
+                "mapping-set"
+              ]
+            },
+            "id": {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            "version": {
+              "$ref": "common.schema.json#/$defs/version"
+            },
+            "sha256": {
+              "$ref": "common.schema.json#/$defs/sha256"
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "version",
+            "sha256"
+          ],
+          "additionalProperties": false
+        },
+        "semanticDefinition": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "source-definition",
+                "value-graph",
+                "semantic-definition",
+                "target-instance",
+                "mapping-set"
+              ]
+            },
+            "id": {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            "version": {
+              "$ref": "common.schema.json#/$defs/version"
+            },
+            "sha256": {
+              "$ref": "common.schema.json#/$defs/sha256"
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "version",
+            "sha256"
+          ],
+          "additionalProperties": false
+        },
+        "targetInstance": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "source-definition",
+                "value-graph",
+                "semantic-definition",
+                "target-instance",
+                "mapping-set"
+              ]
+            },
+            "id": {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            "version": {
+              "$ref": "common.schema.json#/$defs/version"
+            },
+            "sha256": {
+              "$ref": "common.schema.json#/$defs/sha256"
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "version",
+            "sha256"
+          ],
+          "additionalProperties": false
+        },
+        "mappingSet": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "source-definition",
+                "value-graph",
+                "semantic-definition",
+                "target-instance",
+                "mapping-set"
+              ]
+            },
+            "id": {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            "version": {
+              "$ref": "common.schema.json#/$defs/version"
+            },
+            "sha256": {
+              "$ref": "common.schema.json#/$defs/sha256"
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "version",
+            "sha256"
+          ],
+          "additionalProperties": false
+        },
+        "mappingId": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "memberPath": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "maxItems": 64,
+          "minItems": 1
+        }
+      },
+      "required": [
+        "shape",
+        "semanticDefinition",
+        "targetInstance",
+        "mappingSet",
+        "mappingId",
+        "memberPath"
+      ],
+      "additionalProperties": false
+    },
+    "adoption": {
+      "type": "object",
+      "properties": {
+        "workspaceRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "workspaceSha256": {
+          "$ref": "common.schema.json#/$defs/sha256"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._-]{0,99}$"
+        }
+      },
+      "required": [
+        "workspaceRevision",
+        "workspaceSha256",
+        "idempotencyKey"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "kind",
+    "schemaVersion",
+    "id",
+    "version",
+    "mimir",
+    "inputManifest",
+    "endpoint",
+    "closure",
+    "captureScope",
+    "exclusions",
+    "scope",
+    "editor",
+    "planInputs",
+    "planBasis",
+    "status",
+    "equivalence",
+    "unconfirmed",
+    "targets",
+    "adoption"
+  ],
+  "additionalProperties": false,
+  "description": "P4-F stage D (D1a): one stage C candidate (a 2.16.0 conversion plan with status candidate) for one endpoint, with every document Bifrost needs to check it on its own. Proposed version: Bifrost refuses it until it supports it. Every carried file travels as an evidence-artifact 1.1.0 whose id starts with interp-. Statuses stay apart: no approval and no runtime confirmation is claimed.",
+  "$defs": {
+    "snapshotId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "documentPin": {
+      "type": "object",
+      "properties": {
+        "evidence": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^interp-[a-z0-9._/-]+$",
+              "maxLength": 200
+            },
+            "version": {
+              "$ref": "common.schema.json#/$defs/version"
+            }
+          },
+          "required": [
+            "id",
+            "version"
+          ],
+          "additionalProperties": false
+        },
+        "sha256": {
+          "description": "Raw SHA-256 of the carried file.",
+          "$ref": "common.schema.json#/$defs/sha256"
+        },
+        "document": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "pattern": "^[a-z][a-z-]*$",
+              "maxLength": 64
+            },
+            "contractVersion": {
+              "anyOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/version"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._/-]*$",
+              "maxLength": 200
+            },
+            "version": {
+              "$ref": "common.schema.json#/$defs/version"
+            },
+            "digest": {
+              "$ref": "common.schema.json#/$defs/sha256"
+            }
+          },
+          "required": [
+            "kind",
+            "contractVersion",
+            "id",
+            "version",
+            "digest"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "evidence",
+        "sha256",
+        "document"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tyr:contract:2.29.0:interpretation-evidence"
+}

@@ -1,0 +1,89 @@
+{
+  "kind": "conversion-plan",
+  "contractVersion": "2.16.0",
+  "id": "synthetic/d1a/plan-g23-temp",
+  "version": "1.0.0",
+  "body": {
+    "subject": {
+      "kind": "generation-contract",
+      "contractVersion": "2.3.0",
+      "id": "synthetic/gc23/contract-temp",
+      "version": "1.0.0",
+      "digest": "7dc139a6960b73d4410def466acf5a4a7211089d5368a82cf9a647038d549d90"
+    },
+    "run": {
+      "kind": "virtual-run",
+      "contractVersion": "2.10.0",
+      "id": "syn-v210.g23-temp.d1a",
+      "version": "1.0.0",
+      "digest": "2bf1457edb28f5388fa7f9e0f8b1fbfbf54a0fe5a813653295d40c2ae9c4f538"
+    },
+    "basis": {
+      "resultDigest": "42e59283a08b051f766ba3169aff251f741897d0d84e5273eda41b3437f865d0",
+      "workspace": "1210ee58b995344ebec5e751028b097b27c75626af56d458eb98305dcdb977ab"
+    },
+    "target": {
+      "shape": "mapping",
+      "sourceDefinition": {
+        "kind": "source-definition",
+        "id": "syn-l1-temp",
+        "version": "1.0.0",
+        "sha256": "5e795dd45fc6e81573f8e4e93bb73e123a47c612ddb680a036b33820af824f9b"
+      },
+      "semanticDefinition": {
+        "kind": "semantic-definition",
+        "id": "syn-pio-line1-model",
+        "version": "1.0.0",
+        "sha256": "7052d3e284080703b38861de37fdb799577c167162e681d3996de36f01195a21"
+      },
+      "targetInstance": {
+        "kind": "target-instance",
+        "id": "syn-pio-line1",
+        "version": "1.0.0",
+        "sha256": "b9ff1323d87bd349853d9a7d1e98ea988bf4e0c6292bc0f0ab47a34b0a5ecfb1"
+      },
+      "mappingSet": {
+        "kind": "mapping-set",
+        "id": "syn-pio-line1-mapping",
+        "version": "1.0.0",
+        "sha256": "483ae222a4989ed0eda6ae49f078a16b691b6c6a4bf37e5c0f6e4768c0402442"
+      },
+      "mappingId": "temp",
+      "memberPath": [
+        {
+          "kind": "member",
+          "memberId": "temp"
+        }
+      ]
+    },
+    "axes": {
+      "dependencies": {
+        "status": "complete",
+        "reasons": []
+      },
+      "structure": {
+        "status": "interpreted",
+        "reasons": []
+      },
+      "representability": {
+        "status": "representable",
+        "reasons": []
+      },
+      "virtualTest": {
+        "status": "passed-in-scope",
+        "reasons": []
+      },
+      "meaning": {
+        "status": "confirmed",
+        "reasons": []
+      },
+      "approval": {
+        "status": "not-requested",
+        "reasons": []
+      }
+    },
+    "status": "candidate",
+    "blockers": []
+  },
+  "digest": "b507ea94d28b2e35a1e9c9c3e3aefd8788f5004efe4fee684982cd305de501d8"
+}

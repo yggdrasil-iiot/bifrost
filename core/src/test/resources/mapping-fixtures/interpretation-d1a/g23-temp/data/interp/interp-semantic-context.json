@@ -1,0 +1,134 @@
+{
+  "kind": "semantic-context",
+  "contractVersion": "2.3.0",
+  "id": "synthetic/gc23/context-temp",
+  "version": "1.0.0",
+  "body": {
+    "semanticDefinition": {
+      "kind": "semantic-definition",
+      "id": "syn-pio-line1-model",
+      "version": "1.0.0",
+      "sha256": "7052d3e284080703b38861de37fdb799577c167162e681d3996de36f01195a21"
+    },
+    "memberPath": [
+      {
+        "kind": "member",
+        "memberId": "temp"
+      }
+    ],
+    "previousContextRef": null,
+    "businessDefinition": {
+      "text": "Temperature of Line1 as the product reports it, already scaled.",
+      "confirmation": {
+        "status": "confirmed",
+        "evidenceBasis": "declared-by-reviewer",
+        "reviewer": "synthetic-reviewer-a",
+        "reason": "synthetic line notes",
+        "decidedAt": "2026-12-18T10:00:00Z",
+        "evidenceRefs": [
+          "synthetic line notes"
+        ]
+      }
+    },
+    "identityBasis": {
+      "text": "One synthetic line.",
+      "confirmation": {
+        "status": "confirmed",
+        "evidenceBasis": "declared-by-reviewer",
+        "reviewer": "synthetic-reviewer-a",
+        "reason": "one model per line",
+        "decidedAt": "2026-12-18T10:00:00Z",
+        "evidenceRefs": [
+          "synthetic line notes"
+        ]
+      }
+    },
+    "workScope": {
+      "value": "unscoped",
+      "confirmation": {
+        "status": "confirmed",
+        "evidenceBasis": "declared-by-reviewer",
+        "reviewer": "synthetic-reviewer-a",
+        "reason": "not tied to work",
+        "decidedAt": "2026-12-18T10:00:00Z",
+        "evidenceRefs": [
+          "synthetic line notes"
+        ]
+      }
+    },
+    "observation": {
+      "value": "instantaneous",
+      "confirmation": {
+        "status": "confirmed",
+        "evidenceBasis": "declared-by-reviewer",
+        "reviewer": "synthetic-reviewer-a",
+        "reason": "as read",
+        "decidedAt": "2026-12-18T10:00:00Z",
+        "evidenceRefs": [
+          "synthetic line notes"
+        ]
+      }
+    },
+    "period": {
+      "confirmation": {
+        "status": "unknown",
+        "reason": "not reviewed"
+      }
+    },
+    "quantityCategory": {
+      "value": "not-a-quantity",
+      "confirmation": {
+        "status": "confirmed",
+        "evidenceBasis": "declared-by-reviewer",
+        "reviewer": "synthetic-reviewer-a",
+        "reason": "not a count",
+        "decidedAt": "2026-12-18T10:00:00Z",
+        "evidenceRefs": [
+          "synthetic line notes"
+        ]
+      }
+    },
+    "validity": {
+      "absent": {
+        "value": "error",
+        "confirmation": {
+          "status": "confirmed",
+          "evidenceBasis": "declared-by-reviewer",
+          "reviewer": "synthetic-reviewer-a",
+          "reason": "missing is an error",
+          "decidedAt": "2026-12-18T10:00:00Z",
+          "evidenceRefs": [
+            "synthetic line notes"
+          ]
+        }
+      },
+      "undefinedCode": {
+        "value": "not-applicable",
+        "confirmation": {
+          "status": "confirmed",
+          "evidenceBasis": "declared-by-reviewer",
+          "reviewer": "synthetic-reviewer-a",
+          "reason": "as stated",
+          "decidedAt": "2026-12-18T10:00:00Z",
+          "evidenceRefs": [
+            "synthetic line notes"
+          ]
+        }
+      }
+    },
+    "codeDictionary": {
+      "entries": [],
+      "confirmation": {
+        "status": "confirmed",
+        "evidenceBasis": "declared-by-reviewer",
+        "reviewer": "synthetic-reviewer-a",
+        "reason": "synthetic code table",
+        "decidedAt": "2026-12-18T10:00:00Z",
+        "evidenceRefs": [
+          "synthetic line notes"
+        ]
+      }
+    }
+  },
+  "digest": "7c4e49666e90d967079bef2fe692a370e10f7c850edae74f426a300c89a4c8a4"
+}

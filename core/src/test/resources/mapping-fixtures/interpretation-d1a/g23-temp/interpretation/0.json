@@ -1,0 +1,505 @@
+{
+  "kind": "interpretation-evidence",
+  "schemaVersion": "2.29.0",
+  "id": "interp-d1a-g23-temp",
+  "version": "1.0.0",
+  "mimir": {
+    "contractVersion": "1.1.0",
+    "profileClass": "synthetic",
+    "snapshot": {
+      "evidence": {
+        "id": "interp-snapshot",
+        "version": "1.0.0"
+      },
+      "sha256": "41c5a04766a43662a1b95aecbbb83539a845a31141d27fbd94a84736411d9ddc",
+      "document": {
+        "kind": "interpretation-snapshot",
+        "contractVersion": null,
+        "id": "synthetic/synthetic-pio-like/snapshot",
+        "version": "1.0.0",
+        "digest": "bcb10e40f0f71cd86e773b72bc5865a7d3382bbd3fe40de7154376d4d7462954"
+      }
+    },
+    "bundle": {
+      "evidence": {
+        "id": "interp-bundle",
+        "version": "1.0.0"
+      },
+      "sha256": "0006204ac64d00d603314e38e7fadd4dfaa68c700c316fe974f5dde8d0ceb217",
+      "document": {
+        "kind": "source-bundle",
+        "contractVersion": null,
+        "id": "synthetic/synthetic-pio-like/bundle",
+        "version": "1.0.0",
+        "digest": "e539be7102f1d4678963f361811d2af38ca75b62363c3afddacb0c2932763bbb"
+      }
+    },
+    "profile": {
+      "evidence": {
+        "id": "interp-profile",
+        "version": "1.0.0"
+      },
+      "sha256": "a3a760ddb75ecf83f4a60634ba10eb95d6f9be1b9edc23151c9f1dd60098236a",
+      "document": {
+        "kind": "interpretation-profile",
+        "contractVersion": null,
+        "id": "synthetic/synthetic-pio-like/profile",
+        "version": "1.0.0",
+        "digest": "b7a92b5b883ecd9c6df7568901a3deed93004dae17c9bbf75b8f0fb9f4dcc9cf"
+      }
+    }
+  },
+  "inputManifest": {
+    "entries": [
+      {
+        "artifactId": "cfg",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1"
+      }
+    ],
+    "bytesCarried": false
+  },
+  "endpoint": {
+    "nativeNodeId": "n.p-l1-temp",
+    "nodeKey": {
+      "namespace": "synthetic-pio-like",
+      "nativeId": "Line1.Temp"
+    }
+  },
+  "closure": {
+    "nodeIds": [
+      "n.p-l1-raw",
+      "n.p-l1-temp",
+      "n.p-plc1"
+    ],
+    "edgeIds": [
+      "e.p-l1-raw-plc",
+      "e.p-l1-temp-raw"
+    ],
+    "digest": "01ed660fc6faf93f393793d2c6d40b2e70867d4c268e9c2e76e3b7323aa02ef4"
+  },
+  "captureScope": "partial",
+  "exclusions": [
+    {
+      "unresolvedId": "u.p-avg-temp",
+      "relation": "outside-closure"
+    },
+    {
+      "unresolvedId": "u.p-ext",
+      "relation": "outside-closure"
+    },
+    {
+      "unresolvedId": "u.p-sub",
+      "relation": "outside-closure"
+    },
+    {
+      "unresolvedId": "u.p-fmt",
+      "relation": "outside-closure"
+    },
+    {
+      "unresolvedId": "u.p-blob",
+      "relation": "outside-closure"
+    },
+    {
+      "unresolvedId": "u.p-note",
+      "relation": "outside-closure"
+    }
+  ],
+  "scope": {
+    "policy": "one-endpoint-closure"
+  },
+  "editor": {
+    "semanticContext": {
+      "evidence": {
+        "id": "interp-semantic-context",
+        "version": "1.0.0"
+      },
+      "sha256": "0db5814f462dbff16f4afc5152535dfda6daea54ce4b734874a5ba258c343476",
+      "document": {
+        "kind": "semantic-context",
+        "contractVersion": "2.3.0",
+        "id": "synthetic/gc23/context-temp",
+        "version": "1.0.0",
+        "digest": "7c4e49666e90d967079bef2fe692a370e10f7c850edae74f426a300c89a4c8a4"
+      }
+    },
+    "decisions": [
+      {
+        "evidence": {
+          "id": "interp-decision-1",
+          "version": "1.0.0"
+        },
+        "sha256": "e41113f2f66da1d5211e84ccd20405f2465a58aceefdb27ee3e789898e5b2c92",
+        "document": {
+          "kind": "review-decision",
+          "contractVersion": "2.0.0",
+          "id": "synthetic/gc23/decision-temp-facts",
+          "version": "1.0.0",
+          "digest": "835e70ea2ebc7b546aa8786f0cc2c6bf24e4f9da84426730ec28ff24dc4bb0f6"
+        }
+      },
+      {
+        "evidence": {
+          "id": "interp-decision-2",
+          "version": "1.0.0"
+        },
+        "sha256": "2e3b435707fb936070252d4f04bf550990136c5fb860fa2517476603536d138b",
+        "document": {
+          "kind": "review-decision",
+          "contractVersion": "2.0.0",
+          "id": "synthetic/gc23/decision-temp-fit",
+          "version": "1.0.0",
+          "digest": "37857ad39909e02d5042187edc3234f62325fab8dba236c95d721b44f10d3871"
+        }
+      },
+      {
+        "evidence": {
+          "id": "interp-decision-3",
+          "version": "1.0.0"
+        },
+        "sha256": "72d3d979cd6bdd3596590bf3958316333d76353bc531a7d116e75ec35f93d749",
+        "document": {
+          "kind": "review-decision",
+          "contractVersion": "2.0.0",
+          "id": "synthetic/gc23/decision-speed-facts",
+          "version": "1.0.0",
+          "digest": "c901d70417698f08a5be838ae374a5be6f36b58e553aea2d24f0042c96e54338"
+        }
+      },
+      {
+        "evidence": {
+          "id": "interp-decision-4",
+          "version": "1.0.0"
+        },
+        "sha256": "a80952f446077c963d978d55c0546fb5afd68274a43ce1323b719bb159e7b382",
+        "document": {
+          "kind": "review-decision",
+          "contractVersion": "2.0.0",
+          "id": "synthetic/gc23/decision-speed-fit",
+          "version": "1.0.0",
+          "digest": "b7b65bce2198821fafc88501a8c1eacc3d7984d104a0aaa602d6322cf1e00ee6"
+        }
+      },
+      {
+        "evidence": {
+          "id": "interp-decision-5",
+          "version": "1.0.0"
+        },
+        "sha256": "b88366b477191b8aaf5dfdb5379bcafb3d7cf602950461e4063ae891596cc6bb",
+        "document": {
+          "kind": "review-decision",
+          "contractVersion": "2.0.0",
+          "id": "synthetic/gc23/decision-mode-facts",
+          "version": "1.0.0",
+          "digest": "b842da76ad0b9ee0b537f343d827285fc3d32852c3addedec255620cc6d2a835"
+        }
+      },
+      {
+        "evidence": {
+          "id": "interp-decision-6",
+          "version": "1.0.0"
+        },
+        "sha256": "11033bfde5a6763bb7c1562e107bdf5f9635e1c2d7d52343b91a77dd4aa5bbd4",
+        "document": {
+          "kind": "review-decision",
+          "contractVersion": "2.0.0",
+          "id": "synthetic/gc23/decision-mode-fit",
+          "version": "1.0.0",
+          "digest": "ded6f80855f4e6fc1cf7b29387b0d4294975d025c5f434b88c162954738e5fe1"
+        }
+      },
+      {
+        "evidence": {
+          "id": "interp-decision-7",
+          "version": "1.0.0"
+        },
+        "sha256": "24f17aad5889b35eb80dac0f60fa180dfff7df50afae146d82229627bb43b734",
+        "document": {
+          "kind": "review-decision",
+          "contractVersion": "2.0.0",
+          "id": "synthetic/gc23/decision-mode-script",
+          "version": "1.0.0",
+          "digest": "54a6f763a3aaabf8008a6a853373334fd0b2a5311f528b0628bc9bbe987b1fcf"
+        }
+      },
+      {
+        "evidence": {
+          "id": "interp-decision-8",
+          "version": "1.0.0"
+        },
+        "sha256": "34f246242d359dcf314c42477a6d762d9cc7aba0f586f52873d54302eee91351",
+        "document": {
+          "kind": "review-decision",
+          "contractVersion": "2.0.0",
+          "id": "synthetic/gc23/decision-reset-facts",
+          "version": "1.0.0",
+          "digest": "3e618384d026fe003425703d8c56c4f2c109fbe40715c363be81170ec47a74c4"
+        }
+      },
+      {
+        "evidence": {
+          "id": "interp-decision-9",
+          "version": "1.0.0"
+        },
+        "sha256": "89b5a0a398f5c99e6a2f2a8f833ba0d348589260e8568ed3769dc91c7164b95c",
+        "document": {
+          "kind": "review-decision",
+          "contractVersion": "2.0.0",
+          "id": "synthetic/gc23/decision-reset-fit",
+          "version": "1.0.0",
+          "digest": "dbffe84fe742d1b78cf1002c610c8deff6aad3955be93a022a1f2e8bd18361ae"
+        }
+      }
+    ],
+    "generationContract": {
+      "evidence": {
+        "id": "interp-generation-contract",
+        "version": "1.0.0"
+      },
+      "sha256": "4b9c725b7ad505218b71e9838d10ccdbb27f9738ff7997ac77fe2d53d3319b29",
+      "document": {
+        "kind": "generation-contract",
+        "contractVersion": "2.3.0",
+        "id": "synthetic/gc23/contract-temp",
+        "version": "1.0.0",
+        "digest": "7dc139a6960b73d4410def466acf5a4a7211089d5368a82cf9a647038d549d90"
+      }
+    },
+    "virtualRun": {
+      "evidence": {
+        "id": "interp-virtual-run",
+        "version": "1.0.0"
+      },
+      "sha256": "c51f7a122515256f488649c806c70b8ae3fe2f2c9c9a7ec302b771845069e4f7",
+      "document": {
+        "kind": "virtual-run",
+        "contractVersion": "2.10.0",
+        "id": "syn-v210.g23-temp.d1a",
+        "version": "1.0.0",
+        "digest": "2bf1457edb28f5388fa7f9e0f8b1fbfbf54a0fe5a813653295d40c2ae9c4f538"
+      }
+    },
+    "conversionPlan": {
+      "evidence": {
+        "id": "interp-conversion-plan",
+        "version": "1.0.0"
+      },
+      "sha256": "554ad35450860df47629842f6573754ab6592aca7334775c669eb483b239848d",
+      "document": {
+        "kind": "conversion-plan",
+        "contractVersion": "2.16.0",
+        "id": "synthetic/d1a/plan-g23-temp",
+        "version": "1.0.0",
+        "digest": "b507ea94d28b2e35a1e9c9c3e3aefd8788f5004efe4fee684982cd305de501d8"
+      }
+    }
+  },
+  "planInputs": [
+    {
+      "kind": "generation-contract",
+      "id": "synthetic/gc23/contract-temp",
+      "version": "1.0.0",
+      "sha256": "7dc139a6960b73d4410def466acf5a4a7211089d5368a82cf9a647038d549d90"
+    },
+    {
+      "kind": "interpretation-profile",
+      "id": "synthetic/synthetic-pio-like/profile",
+      "version": "1.0.0",
+      "sha256": "b7a92b5b883ecd9c6df7568901a3deed93004dae17c9bbf75b8f0fb9f4dcc9cf"
+    },
+    {
+      "kind": "interpretation-snapshot",
+      "id": "synthetic/synthetic-pio-like/snapshot",
+      "version": "1.0.0",
+      "sha256": "bcb10e40f0f71cd86e773b72bc5865a7d3382bbd3fe40de7154376d4d7462954"
+    },
+    {
+      "kind": "mapping-set",
+      "id": "syn-pio-line1-mapping",
+      "version": "1.0.0",
+      "sha256": "483ae222a4989ed0eda6ae49f078a16b691b6c6a4bf37e5c0f6e4768c0402442"
+    },
+    {
+      "kind": "review-decision",
+      "id": "synthetic/gc23/decision-mode-facts",
+      "version": "1.0.0",
+      "sha256": "b842da76ad0b9ee0b537f343d827285fc3d32852c3addedec255620cc6d2a835"
+    },
+    {
+      "kind": "review-decision",
+      "id": "synthetic/gc23/decision-mode-fit",
+      "version": "1.0.0",
+      "sha256": "ded6f80855f4e6fc1cf7b29387b0d4294975d025c5f434b88c162954738e5fe1"
+    },
+    {
+      "kind": "review-decision",
+      "id": "synthetic/gc23/decision-mode-script",
+      "version": "1.0.0",
+      "sha256": "54a6f763a3aaabf8008a6a853373334fd0b2a5311f528b0628bc9bbe987b1fcf"
+    },
+    {
+      "kind": "review-decision",
+      "id": "synthetic/gc23/decision-reset-facts",
+      "version": "1.0.0",
+      "sha256": "3e618384d026fe003425703d8c56c4f2c109fbe40715c363be81170ec47a74c4"
+    },
+    {
+      "kind": "review-decision",
+      "id": "synthetic/gc23/decision-reset-fit",
+      "version": "1.0.0",
+      "sha256": "dbffe84fe742d1b78cf1002c610c8deff6aad3955be93a022a1f2e8bd18361ae"
+    },
+    {
+      "kind": "review-decision",
+      "id": "synthetic/gc23/decision-speed-facts",
+      "version": "1.0.0",
+      "sha256": "c901d70417698f08a5be838ae374a5be6f36b58e553aea2d24f0042c96e54338"
+    },
+    {
+      "kind": "review-decision",
+      "id": "synthetic/gc23/decision-speed-fit",
+      "version": "1.0.0",
+      "sha256": "b7b65bce2198821fafc88501a8c1eacc3d7984d104a0aaa602d6322cf1e00ee6"
+    },
+    {
+      "kind": "review-decision",
+      "id": "synthetic/gc23/decision-temp-facts",
+      "version": "1.0.0",
+      "sha256": "835e70ea2ebc7b546aa8786f0cc2c6bf24e4f9da84426730ec28ff24dc4bb0f6"
+    },
+    {
+      "kind": "review-decision",
+      "id": "synthetic/gc23/decision-temp-fit",
+      "version": "1.0.0",
+      "sha256": "37857ad39909e02d5042187edc3234f62325fab8dba236c95d721b44f10d3871"
+    },
+    {
+      "kind": "semantic-context",
+      "id": "synthetic/gc23/context-temp",
+      "version": "1.0.0",
+      "sha256": "7c4e49666e90d967079bef2fe692a370e10f7c850edae74f426a300c89a4c8a4"
+    },
+    {
+      "kind": "semantic-definition",
+      "id": "syn-pio-line1-model",
+      "version": "1.0.0",
+      "sha256": "7052d3e284080703b38861de37fdb799577c167162e681d3996de36f01195a21"
+    },
+    {
+      "kind": "source-bundle",
+      "id": "synthetic/synthetic-pio-like/bundle",
+      "version": "1.0.0",
+      "sha256": "e539be7102f1d4678963f361811d2af38ca75b62363c3afddacb0c2932763bbb"
+    },
+    {
+      "kind": "source-definition",
+      "id": "syn-l1-mode",
+      "version": "1.0.0",
+      "sha256": "bcf4271b3e45776da69ee8952644d15ea19af67fa07a26ba8c67bd800e062a46"
+    },
+    {
+      "kind": "source-definition",
+      "id": "syn-l1-reset",
+      "version": "1.0.0",
+      "sha256": "b00c90b092672e1e0984536e63ef5e051d3b74f7febc150644c78496a7f6147b"
+    },
+    {
+      "kind": "source-definition",
+      "id": "syn-l1-speed",
+      "version": "1.0.0",
+      "sha256": "9e0f0bb2075b90bcefa10b1efc1569435b7fce8d22fdf29d8b9424de1f7ec901"
+    },
+    {
+      "kind": "source-definition",
+      "id": "syn-l1-temp",
+      "version": "1.0.0",
+      "sha256": "5e795dd45fc6e81573f8e4e93bb73e123a47c612ddb680a036b33820af824f9b"
+    },
+    {
+      "kind": "target-instance",
+      "id": "syn-pio-line1",
+      "version": "1.0.0",
+      "sha256": "b9ff1323d87bd349853d9a7d1e98ea988bf4e0c6292bc0f0ab47a34b0a5ecfb1"
+    },
+    {
+      "kind": "virtual-run",
+      "id": "syn-v210.g23-temp.d1a",
+      "version": "1.0.0",
+      "sha256": "2bf1457edb28f5388fa7f9e0f8b1fbfbf54a0fe5a813653295d40c2ae9c4f538"
+    }
+  ],
+  "planBasis": {
+    "resultDigest": "42e59283a08b051f766ba3169aff251f741897d0d84e5273eda41b3437f865d0",
+    "workspace": "1210ee58b995344ebec5e751028b097b27c75626af56d458eb98305dcdb977ab"
+  },
+  "status": {
+    "businessFit": "confirmed",
+    "virtualTest": "passed-in-scope",
+    "signedApproval": "not-requested",
+    "runtimeConfirmation": "unknown"
+  },
+  "equivalence": {
+    "engine": "preview",
+    "caseIds": [
+      "normal",
+      "negative",
+      "out-of-range",
+      "bad-quality",
+      "stale",
+      "boolean-value"
+    ],
+    "notCovered": [
+      "inputs-outside-cases",
+      "product-behaviour",
+      "vendor-scale-text"
+    ],
+    "scope": "Tyr's virtual run of the listed cases on the clean wire set; not the product's value, timing or behaviour"
+  },
+  "unconfirmed": [
+    "capture scope is partial; no final-value equivalence is claimed",
+    "no input bytes are carried: the Mimir set is synthetic",
+    "semantic context period is unknown",
+    "the virtual run does not cover inputs-outside-cases",
+    "the virtual run does not cover product-behaviour",
+    "the virtual run does not cover vendor-scale-text",
+    "runtime operation is not confirmed"
+  ],
+  "targets": {
+    "shape": "mapping",
+    "sourceDefinition": {
+      "kind": "source-definition",
+      "id": "syn-l1-temp",
+      "version": "1.0.0",
+      "sha256": "5e795dd45fc6e81573f8e4e93bb73e123a47c612ddb680a036b33820af824f9b"
+    },
+    "semanticDefinition": {
+      "kind": "semantic-definition",
+      "id": "syn-pio-line1-model",
+      "version": "1.0.0",
+      "sha256": "7052d3e284080703b38861de37fdb799577c167162e681d3996de36f01195a21"
+    },
+    "targetInstance": {
+      "kind": "target-instance",
+      "id": "syn-pio-line1",
+      "version": "1.0.0",
+      "sha256": "b9ff1323d87bd349853d9a7d1e98ea988bf4e0c6292bc0f0ab47a34b0a5ecfb1"
+    },
+    "mappingSet": {
+      "kind": "mapping-set",
+      "id": "syn-pio-line1-mapping",
+      "version": "1.0.0",
+      "sha256": "483ae222a4989ed0eda6ae49f078a16b691b6c6a4bf37e5c0f6e4768c0402442"
+    },
+    "mappingId": "temp",
+    "memberPath": [
+      {
+        "kind": "member",
+        "memberId": "temp"
+      }
+    ]
+  },
+  "adoption": {
+    "workspaceRevision": 2,
+    "workspaceSha256": "81453c5a490fdc440c543645d048108943f78a981be1a863f3356fe2a8b8f50e",
+    "idempotencyKey": "d1a-g23-temp"
+  }
+}

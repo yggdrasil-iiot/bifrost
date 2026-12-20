@@ -1,0 +1,28 @@
+{
+  "kind": "review-decision",
+  "contractVersion": "2.0.0",
+  "id": "synthetic/gc23/decision-mode-facts",
+  "version": "1.0.0",
+  "body": {
+    "snapshotRef": {
+      "kind": "interpretation-snapshot",
+      "id": "synthetic/synthetic-pio-like/snapshot",
+      "version": "1.0.0",
+      "digest": "bcb10e40f0f71cd86e773b72bc5865a7d3382bbd3fe40de7154376d4d7462954"
+    },
+    "target": {
+      "type": "node",
+      "id": "n.p-mode"
+    },
+    "decision": "confirm",
+    "evidenceBasis": "declared-by-reviewer",
+    "reviewer": "synthetic-reviewer-a",
+    "reason": "Line1.Mode is read as Int32 code without unit conversion.",
+    "decidedAt": "2026-12-18T10:00:04Z",
+    "previousDecisionDigest": "b7b65bce2198821fafc88501a8c1eacc3d7984d104a0aaa602d6322cf1e00ee6",
+    "evidenceRefs": [
+      "synthetic line notes"
+    ]
+  },
+  "digest": "b842da76ad0b9ee0b537f343d827285fc3d32852c3addedec255620cc6d2a835"
+}

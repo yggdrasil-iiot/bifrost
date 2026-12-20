@@ -1,0 +1,40 @@
+{
+  "kind": "source-definition",
+  "schemaVersion": "2.7.0",
+  "id": "syn-l1-reset",
+  "version": "1.0.0",
+  "sourceKind": "solution-tag",
+  "accessMode": "read",
+  "equipmentInstanceId": "syn-pio-line1",
+  "connectionProfileRef": null,
+  "accessProfileRef": "solution-tag-v1",
+  "status": "ready",
+  "rawAddressText": "solution-tag:Line1.Reset",
+  "addressRadix": null,
+  "access": {
+    "kind": "solution-tag",
+    "solutionInstanceRef": "syn-pio-1",
+    "solutionName": "synthetic-pio-like",
+    "solutionVersion": "1",
+    "tagPath": "Line1.Reset"
+  },
+  "rawRepresentation": {
+    "mode": "typed",
+    "valueType": "Int32"
+  },
+  "inputStage": "raw",
+  "unit": {
+    "status": "known",
+    "code": "1"
+  },
+  "evidenceRefs": [
+    {
+      "artifactId": "synthetic-pio-like-manual",
+      "locator": {
+        "kind": "text-line",
+        "line": 1
+      }
+    }
+  ],
+  "viewOf": null
+}

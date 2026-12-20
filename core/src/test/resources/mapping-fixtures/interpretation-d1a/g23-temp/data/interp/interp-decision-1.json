@@ -1,0 +1,28 @@
+{
+  "kind": "review-decision",
+  "contractVersion": "2.0.0",
+  "id": "synthetic/gc23/decision-temp-facts",
+  "version": "1.0.0",
+  "body": {
+    "snapshotRef": {
+      "kind": "interpretation-snapshot",
+      "id": "synthetic/synthetic-pio-like/snapshot",
+      "version": "1.0.0",
+      "digest": "bcb10e40f0f71cd86e773b72bc5865a7d3382bbd3fe40de7154376d4d7462954"
+    },
+    "target": {
+      "type": "node",
+      "id": "n.p-l1-temp"
+    },
+    "decision": "confirm",
+    "evidenceBasis": "declared-by-reviewer",
+    "reviewer": "synthetic-reviewer-a",
+    "reason": "Line1.Temp is read as Double in Cel; the product already applies the 0.1 scale, so the mapping adds none.",
+    "decidedAt": "2026-12-18T10:00:00Z",
+    "previousDecisionDigest": null,
+    "evidenceRefs": [
+      "synthetic line notes"
+    ]
+  },
+  "digest": "835e70ea2ebc7b546aa8786f0cc2c6bf24e4f9da84426730ec28ff24dc4bb0f6"
+}

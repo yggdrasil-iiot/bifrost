@@ -1,0 +1,17 @@
+{
+  "kind": "evidence-artifact",
+  "schemaVersion": "1.1.0",
+  "id": "interp-profile",
+  "version": "1.0.0",
+  "origin": "synthetic",
+  "file": {
+    "path": "data/interp/interp-profile.json",
+    "sha256": "a3a760ddb75ecf83f4a60634ba10eb95d6f9be1b9edc23151c9f1dd60098236a",
+    "mediaType": "application/vnd.yggdrasil.mimir.interpretation-profile+json"
+  },
+  "capturedAt": "2026-12-19T00:00:00Z",
+  "product": null,
+  "scope": [
+    "syn-pio-line1"
+  ]
+}

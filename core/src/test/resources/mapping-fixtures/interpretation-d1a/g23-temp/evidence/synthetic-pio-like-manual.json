@@ -1,0 +1,17 @@
+{
+  "kind": "evidence-artifact",
+  "schemaVersion": "1.1.0",
+  "id": "synthetic-pio-like-manual",
+  "version": "1.0.0",
+  "origin": "synthetic",
+  "file": {
+    "path": "data/notes/synthetic-pio-like-manual.txt",
+    "sha256": "1bed17dfc779346454eae120c73ec4df51bee9d716cab9c33487e2d7d54ca19b",
+    "mediaType": "text/plain"
+  },
+  "capturedAt": "2026-12-19T00:00:00Z",
+  "product": null,
+  "scope": [
+    "syn-pio-line1"
+  ]
+}

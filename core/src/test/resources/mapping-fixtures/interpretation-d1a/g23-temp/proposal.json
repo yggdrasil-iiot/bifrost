@@ -1,0 +1,184 @@
+{
+  "kind": "mapping-proposal",
+  "schemaVersion": "2.29.0",
+  "id": "p4f-d1a-g23-temp",
+  "version": "1.0.0",
+  "baseRelease": null,
+  "files": [
+    {
+      "path": "evidence/interp-bundle.json",
+      "kind": "evidence-artifact",
+      "id": "interp-bundle",
+      "version": "1.0.0",
+      "sha256": "647816d3bd6857948d26e283a573fb1bd15a87a7aef167433b377543efc5dd60"
+    },
+    {
+      "path": "evidence/interp-conversion-plan.json",
+      "kind": "evidence-artifact",
+      "id": "interp-conversion-plan",
+      "version": "1.0.0",
+      "sha256": "668836351485554e041c7c062e1800f232a66573b07bb55e18948fc9a0e75290"
+    },
+    {
+      "path": "evidence/interp-decision-1.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-1",
+      "version": "1.0.0",
+      "sha256": "68360481e6455c7de6ac08e7928b1822943538723f2f37c10d0b4d0551231071"
+    },
+    {
+      "path": "evidence/interp-decision-2.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-2",
+      "version": "1.0.0",
+      "sha256": "1a1f0e7c206384656ba3e04a3a3ef061a66122e79e58e754db34261226081f72"
+    },
+    {
+      "path": "evidence/interp-decision-3.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-3",
+      "version": "1.0.0",
+      "sha256": "16bf2b5f4d9e1eb556d4b0ab536c1ebb8c5296af2349cea9ec269232f0e58deb"
+    },
+    {
+      "path": "evidence/interp-decision-4.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-4",
+      "version": "1.0.0",
+      "sha256": "bf8ade54e76c137f6c33181bec882820a93f01075ae98a3f63a651d1f674ced8"
+    },
+    {
+      "path": "evidence/interp-decision-5.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-5",
+      "version": "1.0.0",
+      "sha256": "c4355a7d8edc822a61468938b9bf1771ec02695d108f7acd2b4751103a6ab1ee"
+    },
+    {
+      "path": "evidence/interp-decision-6.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-6",
+      "version": "1.0.0",
+      "sha256": "04155e7cd4cca621ae96eda882acd00a0328b31d9d30dc633718f870c206ae0e"
+    },
+    {
+      "path": "evidence/interp-decision-7.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-7",
+      "version": "1.0.0",
+      "sha256": "0cbc4175220f7f43894a6382b231f058ac154c07498ecbc016a6e1bced1abcd2"
+    },
+    {
+      "path": "evidence/interp-decision-8.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-8",
+      "version": "1.0.0",
+      "sha256": "9f5ca5c41cf2c04c12bcf952c0b2d21232090d614a5e99b16d0e7baad2f72b8a"
+    },
+    {
+      "path": "evidence/interp-decision-9.json",
+      "kind": "evidence-artifact",
+      "id": "interp-decision-9",
+      "version": "1.0.0",
+      "sha256": "f2de72f89ed397ecdbb952883d8282cdd3e218eaf37e3f44f58beaf818ea6ddb"
+    },
+    {
+      "path": "evidence/interp-generation-contract.json",
+      "kind": "evidence-artifact",
+      "id": "interp-generation-contract",
+      "version": "1.0.0",
+      "sha256": "db8f83effc43ac93d2490e74026137354394e8b99a621b99e8857e8a5bb93612"
+    },
+    {
+      "path": "evidence/interp-profile.json",
+      "kind": "evidence-artifact",
+      "id": "interp-profile",
+      "version": "1.0.0",
+      "sha256": "20cd9c9abf8c402327e0350622f7c21f749c75267a7ee2a0b4fa53665ea289c2"
+    },
+    {
+      "path": "evidence/interp-semantic-context.json",
+      "kind": "evidence-artifact",
+      "id": "interp-semantic-context",
+      "version": "1.0.0",
+      "sha256": "7ad2e12e73a31036aeada12836dd4801dfd3ed6283a14da6d3c7adb0b8b18fbd"
+    },
+    {
+      "path": "evidence/interp-snapshot.json",
+      "kind": "evidence-artifact",
+      "id": "interp-snapshot",
+      "version": "1.0.0",
+      "sha256": "b3d1401b1298a8522dc8f69422944f8595a1d18d4efa65956e9f1caaeb4af1bb"
+    },
+    {
+      "path": "evidence/interp-virtual-run.json",
+      "kind": "evidence-artifact",
+      "id": "interp-virtual-run",
+      "version": "1.0.0",
+      "sha256": "7af515d70a16dade560c5406f1f7845a93fe475a94702db8aa0d8bfcab5b5f3a"
+    },
+    {
+      "path": "evidence/synthetic-pio-like-manual.json",
+      "kind": "evidence-artifact",
+      "id": "synthetic-pio-like-manual",
+      "version": "1.0.0",
+      "sha256": "25f4cec924bdfc62c69e24ddc4121464ceee4c7417d3b9021b63b22ce3d202c2"
+    },
+    {
+      "path": "interpretation/0.json",
+      "kind": "interpretation-evidence",
+      "id": "interp-d1a-g23-temp",
+      "version": "1.0.0",
+      "sha256": "c54499356a789437673d6814b3d6e03486d6fae2c9d2af56cafed36398ebb562"
+    },
+    {
+      "path": "wire/mapping-set/syn-pio-line1-mapping.json",
+      "kind": "mapping-set",
+      "id": "syn-pio-line1-mapping",
+      "version": "1.0.0",
+      "sha256": "483ae222a4989ed0eda6ae49f078a16b691b6c6a4bf37e5c0f6e4768c0402442"
+    },
+    {
+      "path": "wire/semantic-definition/syn-pio-line1-model.json",
+      "kind": "semantic-definition",
+      "id": "syn-pio-line1-model",
+      "version": "1.0.0",
+      "sha256": "7052d3e284080703b38861de37fdb799577c167162e681d3996de36f01195a21"
+    },
+    {
+      "path": "wire/source-definition/syn-l1-mode.json",
+      "kind": "source-definition",
+      "id": "syn-l1-mode",
+      "version": "1.0.0",
+      "sha256": "bcf4271b3e45776da69ee8952644d15ea19af67fa07a26ba8c67bd800e062a46"
+    },
+    {
+      "path": "wire/source-definition/syn-l1-reset.json",
+      "kind": "source-definition",
+      "id": "syn-l1-reset",
+      "version": "1.0.0",
+      "sha256": "b00c90b092672e1e0984536e63ef5e051d3b74f7febc150644c78496a7f6147b"
+    },
+    {
+      "path": "wire/source-definition/syn-l1-speed.json",
+      "kind": "source-definition",
+      "id": "syn-l1-speed",
+      "version": "1.0.0",
+      "sha256": "9e0f0bb2075b90bcefa10b1efc1569435b7fce8d22fdf29d8b9424de1f7ec901"
+    },
+    {
+      "path": "wire/source-definition/syn-l1-temp.json",
+      "kind": "source-definition",
+      "id": "syn-l1-temp",
+      "version": "1.0.0",
+      "sha256": "5e795dd45fc6e81573f8e4e93bb73e123a47c612ddb680a036b33820af824f9b"
+    },
+    {
+      "path": "wire/target-instance/syn-pio-line1.json",
+      "kind": "target-instance",
+      "id": "syn-pio-line1",
+      "version": "1.0.0",
+      "sha256": "b9ff1323d87bd349853d9a7d1e98ea988bf4e0c6292bc0f0ab47a34b0a5ecfb1"
+    }
+  ]
+}

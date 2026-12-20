@@ -1,0 +1,17 @@
+{
+  "kind": "evidence-artifact",
+  "schemaVersion": "1.1.0",
+  "id": "interp-conversion-plan",
+  "version": "1.0.0",
+  "origin": "synthetic",
+  "file": {
+    "path": "data/interp/interp-conversion-plan.json",
+    "sha256": "554ad35450860df47629842f6573754ab6592aca7334775c669eb483b239848d",
+    "mediaType": "application/vnd.yggdrasil.tyr.conversion-plan+json"
+  },
+  "capturedAt": "2026-12-19T00:00:00Z",
+  "product": null,
+  "scope": [
+    "syn-pio-line1"
+  ]
+}

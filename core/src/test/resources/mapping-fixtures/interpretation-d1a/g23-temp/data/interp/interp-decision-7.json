@@ -1,0 +1,28 @@
+{
+  "kind": "review-decision",
+  "contractVersion": "2.0.0",
+  "id": "synthetic/gc23/decision-mode-script",
+  "version": "1.0.0",
+  "body": {
+    "snapshotRef": {
+      "kind": "interpretation-snapshot",
+      "id": "synthetic/synthetic-pio-like/snapshot",
+      "version": "1.0.0",
+      "digest": "bcb10e40f0f71cd86e773b72bc5865a7d3382bbd3fe40de7154376d4d7462954"
+    },
+    "target": {
+      "type": "node",
+      "id": "n.p-mode-script"
+    },
+    "decision": "confirm",
+    "evidenceBasis": "declared-by-reviewer",
+    "reviewer": "synthetic-reviewer-a",
+    "reason": "The on-change script only writes Line1.Reset; it does not compute Line1.Mode.",
+    "decidedAt": "2026-12-18T10:00:06Z",
+    "previousDecisionDigest": "ded6f80855f4e6fc1cf7b29387b0d4294975d025c5f434b88c162954738e5fe1",
+    "evidenceRefs": [
+      "synthetic line notes"
+    ]
+  },
+  "digest": "54a6f763a3aaabf8008a6a853373334fd0b2a5311f528b0628bc9bbe987b1fcf"
+}
