@@ -1,9 +1,11 @@
-# Receiving a 2.29.0 proposal: integrity and references (P4-F D2a)
+# Receiving a 2.29.0 proposal (P4-F D2a and D2b)
 
-Bifrost's own rules for the first half of receiving Tyr's proposed wire 2.29.0 (an `interpretation-evidence` manifest that
-carries one stage C candidate). This half checks capability, integrity and the references between the carried documents.
-It does not judge the content (the generation contract against the wire mapping, plan axes, run records): that is the
-second half. Until the second half exists, a 2.29.0 proposal that passes every check here is still refused (section 9).
+Bifrost's own rules for receiving Tyr's proposed wire 2.29.0 (an `interpretation-evidence` manifest that carries one
+stage C candidate). The first half (D2a, sections 2 to 9) checks capability, integrity and the references between the
+carried documents. The second half (D2b, section 11) judges the content from the carried documents: the closure against
+the snapshot, the run records, the plan axes, the statuses, and the generation contract against the wire mapping. Bifrost
+does not run the virtual cases again: that would claim an equivalence nobody declared. A proposal that passes every check
+is accepted; a PASS is never product support (synthetic profiles only).
 
 Inputs: the bundle folder (`proposal.json`, `submission.json` and every listed file). The fixtures are data copies of
 Tyr's D1a bundles (`../interpretation-d1a/<scenario>/`); the test harness adds `submission.json` (section 10).
@@ -123,8 +125,7 @@ proposal entry with that kind, id and version (`interpretation.target-missing`) 
    is `false` (`interpretation.status-claim`).
 2. `adoption.workspaceSha256` equals the submission's `workspaceSha256` (`interpretation.workspace`). Bifrost cannot
    compute Tyr's workspace SHA-256; this only binds the manifest to the submission that carries it.
-3. Every check passed: the proposal is still refused with `capability.interpretation-support-pending` until the support
-   rules (second half) are added.
+3. The support rules of section 11 follow. A proposal that passes them is accepted (no finding).
 
 ## 10. Fixtures and cases
 
@@ -142,20 +143,101 @@ the changes, every proposal entry takes the `kind`, `id` and `version` of its fi
 
 Re-sealing, unless the case sets `noReseal`:
 
+0. If the case sets `rewire`: for every changed file that is a wire document (a proposal entry whose kind is neither
+   `evidence-artifact` nor `interpretation-evidence`), its entry's `sha256` as it stands before re-sealing is replaced,
+   as a string, with the file's new raw SHA-256 in the manifest, the generation contract file and the plan file (this
+   updates the wire pins, the plan-input rows, the plan's target and the contract's assembly). The generation contract
+   and plan files then count as changed. A `rewire` case also lists them in `redigest`.
 1. If the case sets `redigest` (one file, or a list of files taken in order): for each file, its `digest` is recomputed
    (section 5.7), and every occurrence of its old digest string is replaced with the new one in the manifest and in the
-   files that come later in the list (before they are recomputed). Other files are not touched.
+   files that come later in the list (before they are recomputed). Other files are not touched. When the case sets
+   `rewire` or `reworkspace`, right before the plan file (`data/interp/interp-conversion-plan.json`) is recomputed in
+   this list, the workspace SHA-256 is recomputed from the manifest's `planInputs` as they stand then (section 8.2), and
+   the manifest's `planBasis.workspace` string is replaced with it in the manifest and the plan file.
 2. For every changed file under `data/interp/` (a file the changes or step 1 wrote): the `file.sha256` of each
    evidence-artifact naming it and the manifest pin `sha256` whose evidence id is that artifact's id are set to its raw
    SHA-256.
 3. Every proposal entry's `sha256` is set to its file's raw SHA-256, then the submission's `proposalSha256` to the
    SHA-256 of `proposal.json`.
 
-Wire pins in `targets`, wire rows of `planInputs`, `planBasis` and the plan's `basis` are never re-sealed.
+Except through `rewire`, wire pins in `targets`, wire rows of `planInputs`, `planBasis` and the plan's `basis` are never re-sealed.
 
 A case's `mode` is `full` (the whole receiver: base checks then the receiving check) or `stage` (only the receiving check
 of sections 2 to 9, on the proposal, the submission and every file the proposal lists, read as JSON; other files are read
 only as the data files that evidence-artifacts name, and base checks do not run). Stage mode exists because the base schema check already refuses many
 of the values the receiving check refuses again; the receiving check must refuse them on its own.
 
-The expected result of a case is the list of rule codes of the report: `[]` is never expected; a refusal is one code.
+The expected result of a case is the list of rule codes of the report: `[]` when accepted; a refusal is one code.
+
+## 11. Support rules (D2b)
+
+Checked in this order after section 9.2; the first failure refuses with its code. "The snapshot" is the carried snapshot's
+`body`; `G` is the generation contract's `body`, `P` the plan's `body`, `R` the virtual run's `body`; `M` is the manifest.
+
+### 11.1 Closure, judged from the snapshot
+
+1. `M.endpoint` equals `G.endpoint`, and the snapshot has exactly one native node whose `nodeId` is
+   `M.endpoint.nativeNodeId`, with `namespace` and `nativeId` equal to `M.endpoint.nodeKey`'s (`interpretation.closure-endpoint`).
+2. `M.closure` equals `G.closure` (`interpretation.closure-mismatch`).
+3. Bifrost computes the closure. An evaluation edge is a snapshot `referenceEdges` entry whose `relation` is `input`,
+   `reference`, `inherits`, `overrides`, `policy` or `external`. Starting from the endpoint, a node joins the closure when a
+   closure node owns (`owner.nodeId`) a `resolved` evaluation edge whose `targetNodeId` is that node. The computed edge
+   set is every evaluation edge owned by a closure node. Every such edge must be `resolved`
+   (`interpretation.closure-incomplete`); the computed node and edge id sets must equal `M.closure.nodeIds` and
+   `M.closure.edgeIds`, each a list without repeats, (`interpretation.closure-mismatch`); the closure edges must form no cycle (a closure node reachable
+   from itself through closure edges) (`interpretation.closure-cycle`). There is no depth limit here: a closure Tyr cut at
+   a depth limit is smaller than the computed one and is refused as a mismatch.
+4. Every closure node either has no `state` or has `state` `stateless` (`interpretation.closure-state`), and no closure
+   edge has `access` `write` (`interpretation.closure-write`).
+5. No snapshot edge with `access` `write` has a `resolution` other than `resolved` or a `targetNodeId` in the closure
+   (`interpretation.inbound-write`).
+6. `M.captureScope`, `G.captureScope` and the snapshot's `coverage.capture` are equal (`interpretation.capture-mismatch`).
+7. `M.exclusions` and `G.exclusions`, each as a set of `(unresolvedId, relation)` pairs without a repeated
+   `unresolvedId`, equal the expected set: every snapshot `unresolved` item that touches no closure node (by `nodeId` or
+   `affectedNodeIds`) and no closure edge (by `edgeId`), with relation `contained-by-endpoint` when its `nodeId` or an
+   affected node is a node the endpoint contains through resolved `contains` edges (transitively, the endpoint itself not
+   counted), else `outside-closure`. An unresolved item that touches the closure refuses with
+   `interpretation.closure-touched` before the comparison (`interpretation.exclusions-mismatch`).
+8. The closure digest (SHA-256 of the RFC 8785 form of `{snapshotDigest: the snapshot's digest, endpoint: the endpoint
+   node id, nodeIds, edgeIds}`, both lists sorted) equals `M.closure.digest` (`interpretation.closure-digest`).
+
+### 11.2 The virtual run
+
+`R.engine` and `M.equivalence.engine` are `preview`; `R.status` is `passed-in-scope`; the case ids of `R.cases` are
+unique and equal `M.equivalence.caseIds` in order; `R.summary.cases` and `R.summary.matched` equal the number of cases and
+`R.summary.mismatched` is 0; `R.notCovered` equals `M.equivalence.notCovered` (`interpretation.run-record`).
+
+### 11.3 The plan
+
+`P.status` is `candidate`, `P.blockers` is empty, and `P.axes` has exactly the axes `dependencies` `complete`,
+`structure` `interpreted`, `representability` `representable`, `virtualTest` `passed-in-scope`, `meaning` `confirmed`,
+`approval` `not-requested` (each axis's `status`) (`interpretation.plan-axes`).
+
+### 11.4 Statuses (MG08 keeps them apart)
+
+1. `M.status.businessFit` equals `G.businessFit.status`, and `G.businessFit.decisionRef` matches a carried decision whose
+   `body.decision` is `confirm` (`interpretation.business-fit`).
+2. `M.status.virtualTest` equals `R.status` and `P.axes.virtualTest.status` (`interpretation.virtual-test`).
+3. `G.interpretationLoss` is `none` (`interpretation.loss`).
+
+### 11.5 The generation contract against the wire mapping
+
+The documents are the proposal's documents named by the wire pins of `M.targets` (section 7).
+
+1. The mapping set's `targetInstanceRef` names the target instance (id and version) and the target instance's
+   `semanticDefinitionRef` names the semantic definition (`interpretation.target-chain`).
+2. Shape `source` is supported with exactly one entry in `sources` and none in `graphs` (`capability.interpretation-subject`).
+3. Exactly one mapping of the mapping set has `mappingId` `M.targets.mappingId` (`interpretation.mapping-missing`).
+4. Its `valueRef` is `{kind: "source", sourceRef: {id, version}}` naming the source pin (`sourceDefinition`, or the one
+   entry of `sources`) (`interpretation.mapping-source`).
+5. Its `memberPath` equals `M.targets.memberPath`; every element has `kind` `member`; and the path resolves in the
+   semantic definition, the first element among its `members` and each next one among the `members` of the member before
+   it (`interpretation.member-path`).
+6. The source is `status` `ready`, and the source, the target instance and the mapping set have the same
+   `equipmentInstanceId` (`interpretation.equipment`).
+7. Value facts: let the `valueType` facts and the `unit` facts be the `G.valueFacts` entries with that `field`, in list
+   order; both lists are non-empty. The first `valueType` fact's `wireValue` equals the source's
+   `rawRepresentation.valueType`; the last one's equals the resolved member's `valueType`. The first `unit` fact's
+   `wireValue` equals the source's `unit.code`; the last one's equals the member's `unit.code` and the mapping's
+   `outputUnit.code`. When a `transform` fact exists, its `wireValue` is the RFC 8785 form of the mapping's `transform`
+   (`interpretation.value-facts`).

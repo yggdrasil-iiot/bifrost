@@ -95,11 +95,23 @@ final class Evidence229Bundle {
         }
         write("proposal.json", p);
         if (c.path("noReseal").asBoolean(false)) return;
+        if (c.path("rewire").asBoolean(false)) {
+            String gc = "data/interp/interp-generation-contract.json", plan = "data/interp/interp-conversion-plan.json";
+            for (JsonNode e : p.path("files")) {
+                if (Set.of("evidence-artifact", "interpretation-evidence").contains(text(e, "kind")) || !changed.contains(text(e, "path"))) continue;
+                String old = text(e, "sha256"), now = sha(root.resolve(text(e, "path")));
+                for (String f : List.of(MANIFEST, gc, plan)) replace(f, old, now);
+            }
+            changed.add(gc);
+            changed.add(plan);
+        }
         if (c.hasNonNull("redigest")) {
             List<String> list = new ArrayList<>();
             if (c.path("redigest").isArray()) c.path("redigest").forEach(x -> list.add(x.asText())); else list.add(text(c, "redigest"));
+            boolean reworkspace = c.path("rewire").asBoolean(false) || c.path("reworkspace").asBoolean(false);
             for (int i = 0; i < list.size(); i++) {
                 String file = list.get(i);
+                if (reworkspace && file.equals("data/interp/interp-conversion-plan.json")) reworkspace(file);
                 ObjectNode d = (ObjectNode) json(file);
                 String old = text(d, "digest"), now = RestrictedJcs.digest(RestrictedJcs.parse(Files.readAllBytes(root.resolve(file))));
                 d.put("digest", now);
@@ -134,6 +146,24 @@ final class Evidence229Bundle {
         ObjectNode s = (ObjectNode) json("submission.json");
         s.put("proposalSha256", sha(root.resolve("proposal.json")));
         write("submission.json", s);
+    }
+
+    /** Recomputes the workspace SHA-256 from the manifest's plan inputs and puts it in the manifest and the plan. */
+    private void reworkspace(String plan) throws Exception {
+        JsonNode m = json(MANIFEST);
+        List<List<String>> rows = new ArrayList<>();
+        for (JsonNode r : m.path("planInputs")) rows.add(List.of(text(r, "kind"), text(r, "id"), text(r, "version"), text(r, "sha256")));
+        rows.sort((a, b) -> {
+            for (int i = 0; i < 4; i++) {int x = a.get(i).compareTo(b.get(i)); if (x != 0) return x;}
+            return 0;
+        });
+        String old = text(m.path("planBasis"), "workspace"), now = RestrictedJcs.sha256(rows);
+        for (String f : List.of(MANIFEST, plan)) replace(f, old, now);
+    }
+
+    private void replace(String file, String from, String to) throws Exception {
+        String s = Files.readString(root.resolve(file), StandardCharsets.UTF_8);
+        Files.writeString(root.resolve(file), s.replace(from, to), StandardCharsets.UTF_8);
     }
 
     private static List<JsonNode> pins(JsonNode m) {
