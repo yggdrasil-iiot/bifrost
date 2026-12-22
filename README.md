@@ -3,7 +3,7 @@
 [![CI](https://github.com/yggdrasil-iiot/bifrost/actions/workflows/ci.yml/badge.svg)](https://github.com/yggdrasil-iiot/bifrost/actions/workflows/ci.yml)
 ![Java](https://img.shields.io/badge/Java-17-orange?logo=openjdk&logoColor=white)
 ![Build](https://img.shields.io/badge/build-Maven%20multi--module-blue)
-![Tests](https://img.shields.io/badge/tests-1283-brightgreen)
+![Tests](https://img.shields.io/badge/tests-1343-brightgreen)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-blue.svg)](LICENSE)
 
 **[Yggdrasil](https://github.com/yggdrasil-iiot) IIoT 스파인(spine)의 거버넌스 코어 — OT 거버넌스 경계의 "IAM"**
@@ -168,7 +168,7 @@ sim은 `Line1/Mixer1`, `Line1/Mixer2`, `BodyShop/Weld1` 외에도 forseti의 시
 ## 빌드 및 테스트
 
 ```bash
-mvn install     # Java 17 · 1,283 tests (core 897 · heimdall 178 · gates 143 · sim 65)
+mvn install     # Java 17 · 1,343 tests (core 932 · heimdall 188 · gates 158 · sim 65)
                 # also writes target/bifrost-sbom.{json,xml} — one CycloneDX 1.6 SBOM
                 # for the whole reactor (45 components, licences resolved)
 ```
@@ -191,7 +191,9 @@ mvn install     # Java 17 · 1,283 tests (core 897 · heimdall 178 · gates 143 
 
 ## 오프라인 매핑 발행
 
-`mapping` 게이트는 공개된 Tyr 와이어 스키마(1.0.0–2.27.0)의 동봉 사본을 기준으로 Tyr 매핑 제안을 독립 검증한다. Tyr 코드는 임포트하거나 호출하지 않는다. 근거 번들(evidence bundle)을 고정하고, 등록된 서로 다른 Ed25519 키의 2인 승인(four-eyes)을 요구하며, 불변 파일 릴리스를 원자 단위로(atomically) 발행한다. 런타임 활성화와 장비/SQL/쓰기 실행은 제외한다. 위 테스트 중 485개가 이 경로를 다룬다(core 479 · gates CLI 6, 2026-12-13 실측). [경계, 계약 버전 및 사용법](docs/MAPPING-PUBLICATION.md).
+`mapping` 게이트는 공개된 Tyr 와이어 스키마(1.0.0–2.29.0)의 동봉 사본을 기준으로 Tyr 매핑 제안을 독립 검증한다. Tyr 코드는 임포트하거나 호출하지 않는다. 근거 번들(evidence bundle)을 고정하고, 등록된 서로 다른 Ed25519 키의 2인 승인(four-eyes)을 요구하며, 불변 파일 릴리스를 원자 단위로(atomically) 발행한다. 런타임 활성화와 장비/SQL/쓰기 실행은 제외한다. 위 테스트 중 485개가 이 경로를 다룬다(core 479 · gates CLI 6, 2026-12-13 실측). [경계, 계약 버전 및 사용법](docs/MAPPING-PUBLICATION.md).
+
+제안 버전 2.28.0과 2.29.0에는 매핑의 출처 해석(Mimir 해석 스냅샷과 Tyr 편집기 문서)을 담은 Tyr의 선택형 해석 근거 매니페스트가 실린다. 2.28.0은 Ignition 8.3.10 태그 엔드포인트 1개(Tyr P4-F D0 슬라이스)를, 2.29.0은 엔드포인트 1개의 stage C 후보(상태가 `candidate`인 Tyr 편집기 2.16.0 전환 계획) 1개를 허용한다. Bifrost는 Tyr나 Mimir와 코드를 공유하지 않고, 실린 스키마의 동봉 바이트 사본만 읽어 자체 코드로 순서대로 검사하며 첫 위반에서 즉시 거부한다. 먼저 기능과 무결성(버전, 핀, 실린 파일의 원시 SHA-256, 재계산 다이제스트, 문서 간 참조, 재계산 워크스페이스 SHA-256)을, 다음으로 지원 규칙(Bifrost가 직접 재계산한 엔드포인트 클로저, 가상 실행, 계획, 상태, 매핑과 스냅샷 엔드포인트 대응)을 확인하므로 해시를 모두 다시 계산해 바꿔 넣은 태그도 여전히 거부된다. 세부 규칙은 [docs/MAPPING-PUBLICATION.md](docs/MAPPING-PUBLICATION.md)에 있다.
 
 ## 라이선스
 
