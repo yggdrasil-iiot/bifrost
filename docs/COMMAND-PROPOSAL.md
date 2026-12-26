@@ -210,6 +210,34 @@ In the command policy, a rule's constraint may be `{"type": "String", "allowed":
 
 In the OPA policy `command_method`, the entry Heimdall builds for a work-order Method sets `workOrder` to `true` and includes the `allowed` list. When `workOrder` is `true`, the co-signer must hold `attest_work_order` instead of `approve_command`, and the single input must be a string from the `allowed` list.
 
+### gates command propose-work-order
+
+```
+gates command propose-work-order <registry> --stream <id> --method <nodeId> --process <joiningProcessId> --visit <id> --permit <file>|none --by <id> --by-key <path> --approved-by <id> --valid-for <seconds> --out <path>
+```
+
+All options are required. The verb verifies the stream head in `<registry>`, finds the release's one 2.31.0 command binding for `--method`, and takes the target group, edge, device, and Object from that binding. The proposer supplies only the Method, the joining process, and the visit it read from the controller.
+
+The verb writes a `command-proposal/v3` envelope to `--out` with the proposer's one signature. The window starts at the current second and lasts `--valid-for` seconds. A permit file goes into the statement byte for byte; `--permit none` writes `evidence` as `null`, which represents a command without a work order and is refused by the edge with `command.workorder.required`. The report kind is `work-order-command-proposal`. The co-signature is the execution system's own (Sindri's `attest`).
+
+The verb refuses if the proposer's key does not match a registered key (`command.signature`) or if `--out` already exists (`command.out-exists`). It does not check the permit against the command and does not check grants; the edge does that.
+
+### Gate for work-order commands
+
+`scripts/run-command-work-order-gate.sh` starts HiveMQ CE, the OPC UA sim requiring the edge's certificate, and a running Heimdall, using `scripts/line2-joining-bundle.py <out> <server-cert.der>` to write the line 2 bundle (the `attribution-plc-stamped` fixture raised to proposal 2.31.0 with one command binding naming the certificate the sim minted at start) and `SimVisitWriter` in Heimdall to put a unit on a line 2 tool or take it off in one Write request. After every refusal, the gate asserts that the sim has logged exactly one selection; with `--negative-control`, it expects W2 to be applied and exits non-zero.
+
+| Leg | Command | Result |
+| --- | --- | --- |
+| W1 | Permit co-signed by its issuer | Nutrunner1 selects TP-17 once, reserved and applied in the ledger |
+| W2 | Line controller and a person both sign, no work order | `command.workorder.required` |
+| W3 | W1's envelope again | `command.replay` |
+| W4 | Command names TP-10, permit names TP-17 | `command.workorder.mismatch` |
+| W5 | Co-signed by a person who holds `approve_command` | `command.workorder.issuer` |
+| W6 | 60 s window where the release allows 30 | `command.window` |
+| W7 | TP-27 ordered and co-signed, not in the edge's list | `command.policy.denied` |
+| W8 | Another unit stands at the tool | `command.workorder.visit` |
+| W9 | The visit ended | `command.workorder.visit` |
+
 ## Reason codes
 
 - `command.malformed` - not a statement of this shape, a bad base64 field, or evidence that does not parse.

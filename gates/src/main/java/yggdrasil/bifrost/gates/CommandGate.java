@@ -3,10 +3,10 @@ package yggdrasil.bifrost.gates;
 import com.fasterxml.jackson.databind.JsonNode;
 import yggdrasil.bifrost.core.command.CommandLink;
 import yggdrasil.bifrost.core.command.CommandProposal;
+import yggdrasil.bifrost.core.command.WorkOrderCommand;
 import java.nio.file.*;
-import java.time.Clock;
-import java.util.Base64;
-import java.util.Date;
+import java.time.*;
+import java.util.*;
 import org.eclipse.paho.client.mqttv3.MqttClient;
 import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
 import org.eclipse.tahu.message.SparkplugBPayloadEncoder;
@@ -18,12 +18,14 @@ import org.eclipse.tahu.message.model.PropertyValue;
 import org.eclipse.tahu.message.model.SparkplugBPayload.SparkplugBPayloadBuilder;
 import static yggdrasil.bifrost.core.mapping.MappingJson.*;
 
-/** Gate over command proposals: verify and approve are file/JSON only; publish delivers an envelope to the edge its
+/** Gate over command proposals: verify, approve and propose-work-order are file/JSON only; publish delivers an envelope to the edge its
  *  statement names, as the one String metric of a Sparkplug B NCMD. Publish checks nothing - the edge does - so a gate
  *  can also deliver an envelope the edge must refuse. */
 public final class CommandGate {
     private CommandGate(){}
-    static final String USAGE="usage: command verify <registry> <envelope> [--approved] | command approve <registry> <proposal> --approved-by <id> --approved-by-key <path> --policy <command-policy.json> --out <path> | command publish <envelope> --broker <url>";
+    private static final List<String> PROPOSE_OPTIONS=List.of("--stream","--method","--process","--visit","--permit","--by","--by-key","--approved-by","--valid-for","--out");
+    private static final String PROPOSE="command propose-work-order <registry> --stream <id> --method <nodeId> --process <joiningProcessId> --visit <id> --permit <file>|none --by <id> --by-key <path> --approved-by <id> --valid-for <seconds> --out <path>";
+    static final String USAGE="usage: command verify <registry> <envelope> [--approved] | command approve <registry> <proposal> --approved-by <id> --approved-by-key <path> --policy <command-policy.json> --out <path> | command publish <envelope> --broker <url> | "+PROPOSE;
     /** Must match the edge's NcmdOpcUaBridge.METHOD_METRIC; gates does not depend on heimdall. */
     static final String METRIC="bifrost/command/v1";
     public static int run(String[] a){return run(a,Clock.systemUTC());}
@@ -44,6 +46,22 @@ public final class CommandGate {
                     if(out.toAbsolutePath().getParent()!=null)Files.createDirectories(out.toAbsolutePath().getParent());
                     Files.write(out,JSON.writeValueAsBytes(approval.envelope()),StandardOpenOption.CREATE_NEW);
                     result=approval.report().put("out",out.toString());
+                }
+                case "propose-work-order" -> {
+                    Map<String,String> o=new HashMap<>();
+                    for(int i=2;i+1<a.length;i+=2)o.put(a[i],a[i+1]);
+                    require(a.length==2+2*PROPOSE_OPTIONS.size()&&o.keySet().equals(Set.copyOf(PROPOSE_OPTIONS))&&o.get("--valid-for").matches("[1-9][0-9]{0,4}"),USAGE);
+                    Path out=Path.of(o.get("--out"));
+                    require(!Files.exists(out),"command.out-exists");
+                    byte[] permit=o.get("--permit").equals("none")?null:Files.readAllBytes(Path.of(o.get("--permit")));
+                    var proposed=WorkOrderCommand.propose(Path.of(a[1]),o.get("--stream"),o.get("--method"),o.get("--process"),o.get("--visit"),permit,
+                        o.get("--by"),Path.of(o.get("--by-key")),o.get("--approved-by"),Duration.ofSeconds(Long.parseLong(o.get("--valid-for"))),clock);
+                    if(out.toAbsolutePath().getParent()!=null)Files.createDirectories(out.toAbsolutePath().getParent());
+                    Files.write(out,JSON.writeValueAsBytes(proposed.envelope()),StandardOpenOption.CREATE_NEW);
+                    var c=proposed.command();
+                    result=object().put("kind","work-order-command-proposal").put("accepted",true).put("cmdId",c.cmdId()).put("device",c.target().device())
+                        .put("joiningProcessId",c.joiningProcessId()).put("visitId",c.visitId()).put("permit",permit!=null).put("notAfter",c.notAfter().toString())
+                        .put("out",out.toString()).put("execution","excluded");
                 }
                 case "publish" -> {
                     require(a.length==4&&a[2].equals("--broker"),USAGE);
