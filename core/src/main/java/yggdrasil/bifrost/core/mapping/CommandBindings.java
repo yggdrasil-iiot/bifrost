@@ -18,20 +18,20 @@ final class CommandBindings {
  interface Reader {byte[] read(String path) throws Exception;}
  static void validate(Collection<JsonNode> docs,Reader files) throws Exception {
   Set<String> keys=new HashSet<>(),ordered=new HashSet<>();List<String> methods=new ArrayList<>();Map<String,Set<String>> ucum=new HashMap<>();
+  Map<String,JsonNode> by=new HashMap<>();for(JsonNode d:docs)by.putIfAbsent(key(text(d,"kind"),text(d,"id"),text(d,"version")),d);
   for(JsonNode c:docs){
    if(!text(c,"kind").equals(KIND))continue;
    methods.add(text(c.path("method"),"methodNodeId"));
    if(text(c,"schemaVersion").equals(WORK_ORDER_VERSION)){
-    workOrder(docs,c);endpoint(docs,c.path("endpointRef"),files);
+    workOrder(by,c);endpoint(by,c.path("endpointRef"),files);
     ordered.add(text(c.path("method"),"methodNodeId"));continue;
    }
-   JsonNode eq=c.path("equipmentRef"),hierarchy=find(docs,EquipmentHierarchy.KIND,eq),evidence=find(docs,"evidence-artifact",c.path("readBindingRef"));
+   JsonNode eq=c.path("equipmentRef"),hierarchy=find(by,EquipmentHierarchy.KIND,eq),evidence=find(by,"evidence-artifact",c.path("readBindingRef"));
    require(hierarchy!=null&&evidence!=null&&text(evidence,"schemaVersion").equals("1.1.0"),"command-binding.unresolved");
    Map<String,JsonNode> nodes=new HashMap<>();for(JsonNode n:hierarchy.path("nodes"))nodes.put(text(n,"equipmentInstanceId"),n);
    require(nodes.containsKey(text(eq,"equipmentInstanceId")),"command-binding.unresolved");
    ReadBindingProfile b=ReadBindingProfile.parse(files.read(text(evidence.path("file"),"path")),"command-binding.unresolved");
-   JsonNode set=null;
-   for(JsonNode d:docs)if(text(d,"kind").equals("mapping-set")&&text(d,"id").equals(b.mappingSetId())&&text(d,"version").equals(b.mappingSetVersion()))set=d;
+   JsonNode set=by.get(key("mapping-set",b.mappingSetId(),b.mappingSetVersion()));
    require(set!=null,"command-binding.unresolved");
    boolean mapped=false;for(JsonNode m:set.path("mappings"))mapped|=text(m,"mappingId").equals(b.mappingId());
    require(mapped,"command-binding.unresolved");
@@ -40,7 +40,7 @@ final class CommandBindings {
     &&b.device().equals(path(nodes,text(eq,"equipmentInstanceId"))),"command-binding.device-path");
    JsonNode in=c.path("method").path("inputs");
    require(in.size()==1&&!text(in.get(0),"name").isEmpty()&&text(in.get(0),"type").equals("Double")&&ucum.computeIfAbsent(text(c,"schemaVersion"),CommandBindings::ucum).contains(text(in.get(0),"unit")),"command-binding.inputs");
-   if(text(c,"schemaVersion").equals("2.26.0"))endpoint(docs,c.path("endpointRef"),files);
+   if(text(c,"schemaVersion").equals("2.26.0"))endpoint(by,c.path("endpointRef"),files);
    require(keys.add(b.device()+"\n"+text(c.path("method"),"methodNodeId")),"command-binding.duplicate");
   }
   for(String m:ordered)require(Collections.frequency(methods,m)==1,"command-binding.duplicate");
@@ -48,7 +48,7 @@ final class CommandBindings {
  /** The equipment is a node of the hierarchy, and the visit is read from three different nodes of that equipment's own
   *  mapping set: strings for the unit and the visit, a Boolean for presence, each one OPC UA node read as it is, with a
   *  freshness bound. */
- private static void workOrder(Collection<JsonNode> docs,JsonNode c){
+ private static void workOrder(Map<String,JsonNode> docs,JsonNode c){
   JsonNode eq=c.path("equipmentRef"),hierarchy=find(docs,EquipmentHierarchy.KIND,eq),visit=c.path("visit"),set=find(docs,"mapping-set",visit.path("mappingSetRef"));
   boolean known=false;if(hierarchy!=null)for(JsonNode n:hierarchy.path("nodes"))known|=text(n,"equipmentInstanceId").equals(text(eq,"equipmentInstanceId"));
   require(known&&set!=null,"command-binding.unresolved");
@@ -66,7 +66,7 @@ final class CommandBindings {
  }
  /** Every listed certificate resolves to a server-certificate artifact whose DER yields the listed thumbprint and the
   *  link's applicationUri; no certificate is listed twice. */
- private static void endpoint(Collection<JsonNode> docs,JsonNode ref,Reader files) throws Exception {
+ private static void endpoint(Map<String,JsonNode> docs,JsonNode ref,Reader files) throws Exception {
   Set<String> seen=new HashSet<>();
   for(JsonNode cert:ref.path("certificates")){
    JsonNode art=find(docs,"evidence-artifact",cert.path("certificateRef"));
@@ -79,10 +79,8 @@ final class CommandBindings {
     &&seen.add(parsed.thumbprintSha1()),"command-binding.endpoint");
   }
  }
- private static JsonNode find(Collection<JsonNode> docs,String kind,JsonNode ref){
-  for(JsonNode d:docs)if(text(d,"kind").equals(kind)&&text(d,"id").equals(text(ref,"id"))&&text(d,"version").equals(text(ref,"version")))return d;
-  return null;
- }
+ private static String key(String kind,String id,String version){return kind+":"+id+"@"+version;}
+ private static JsonNode find(Map<String,JsonNode> docs,String kind,JsonNode ref){return docs.get(key(kind,text(ref,"id"),text(ref,"version")));}
  /** Root first, joined with ':', as Muninn publishes it for the Sparkplug device id. The hierarchy validator has already
   *  refused cycles and missing parents. */
  private static String path(Map<String,JsonNode> nodes,String id){

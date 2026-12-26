@@ -74,6 +74,30 @@ class WorkOrderProposeTest {
         assertEquals("command.workorder.required", e.getMessage());
     }
 
+    /** Resolving one command reads the signals of its own equipment and no other's, so its cost does not grow with the
+     *  equipment in the release. The unrelated definitions are gone from disk and the link still resolves; a changed byte in
+     *  one it does read refuses it. Admission as a whole still refuses the gap: the head check covers every release file. */
+    @Test void resolvingOneCommandReadsOnlyTheSignalsItNames() throws Exception {
+        var proposed = propose(WorkOrderLinkBundle.METHOD, PERMIT, "line-controller");
+        var envelope = cosigned(proposed);
+        var release = CommandLink.Release.of(registry, new MappingRegistry(registry, CLOCK, () -> {}).verifyHead("line2").path("head"));
+        Path sources = release.dir().resolve("payload/sources");
+        Set<String> own = Set.of("nutrunner1-unit.json", "nutrunner1-visit.json", "nutrunner1-present.json");
+        int removed = 0;
+        try (var files = Files.list(sources)) {
+            for (Path f : files.toList()) if (!own.contains(f.getFileName().toString())) {Files.delete(f); removed++;}
+        }
+        assertTrue(removed > 0);
+        assertEquals("nsu=urn:bifrost:opcua:sim;s=Line2/Station1/Nutrunner1.UnitId", WorkOrderCommand.resolve(release, proposed.command()).visit().unit().nodeId());
+        assertThrows(Exception.class, () -> WorkOrderCommand.admit(registry, envelope, CLOCK));
+        for (String name : own) {
+            byte[] before = Files.readAllBytes(sources.resolve(name));
+            Files.writeString(sources.resolve(name), new String(before, StandardCharsets.UTF_8) + " ");
+            assertEquals("command.link.mismatch", assertThrows(CommandLink.Refusal.class, () -> WorkOrderCommand.resolve(release, proposed.command())).getMessage(), name);
+            Files.write(sources.resolve(name), before);
+        }
+    }
+
     @Test void aMethodWithoutALinkOrAnotherPrincipalsKeyWritesNothing() {
         assertEquals("command.link.missing", assertThrows(CommandLink.Refusal.class,
             () -> propose(WorkOrderLinkBundle.METHOD.replace("Nutrunner1", "Nutrunner2"), PERMIT, "line-controller")).getMessage());

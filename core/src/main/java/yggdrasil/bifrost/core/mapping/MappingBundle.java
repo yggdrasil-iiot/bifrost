@@ -142,12 +142,27 @@ public final class MappingBundle {
         for(JsonNode d:derived){if(text(d,"kind").equals("source-definition"))scoped.source(d);if(text(d,"kind").equals("semantic-definition"))scoped.semantic(d);}
         scoped.concepts();for(JsonNode g:GraphDependencies.order(scoped.docs.values()))scoped.graph(g);scoped.mappings();require(scoped.findings.isEmpty(),"record.derived-invalid:"+scoped.findings);
     }
+    /** Evidence artifacts by id and line counts by path, for this one validation. Every document cites evidence, so a scan
+     *  of all documents, or a new read of the cited file, per citation grows with the square of the equipment. */
+    private final Map<String,List<JsonNode>> artifacts=new HashMap<>();
+    private final Map<Path,Integer> lineCounts=new HashMap<>();
+    private int indexed;
+    private List<JsonNode> artifacts(String id){
+        if(indexed!=docs.size()){
+            artifacts.clear();for(JsonNode d:docs.values())if(text(d,"kind").equals("evidence-artifact"))artifacts.computeIfAbsent(text(d,"id"),k->new ArrayList<>()).add(d);
+            indexed=docs.size();
+        }
+        return artifacts.getOrDefault(id,List.of());
+    }
+    private int lines(Path p) throws Exception {
+        Integer n=lineCounts.get(p);if(n==null)lineCounts.put(p,n=Files.readAllLines(p).size());return n;
+    }
     private void evidence(JsonNode refs,String path) {
         for(JsonNode r:refs)try{
-            var arts=docs.values().stream().filter(x->text(x,"kind").equals("evidence-artifact")&&text(x,"id").equals(text(r,"artifactId"))).toList();
+            var arts=artifacts(text(r,"artifactId"));
             require(arts.size()==1,"evidence.missing");Path p=safe(root,text(arts.get(0).path("file"),"path"));JsonNode l=r.path("locator");
             switch(text(l,"kind")){
-                case "text-line" -> require(l.path("line").asInt()<=Files.readAllLines(p).size(),"evidence.locator");
+                case "text-line" -> require(l.path("line").asInt()<=lines(p),"evidence.locator");
                 case "json-pointer" -> require(!read(p).at(text(l,"pointer")).isMissingNode(),"evidence.locator");
                 case "xlsx-cell" -> require(XlsxEvidence.hasCell(p,text(l,"sheet"),text(l,"cell")),"evidence.locator");
                 default -> add("capability.evidence-locator",path);
