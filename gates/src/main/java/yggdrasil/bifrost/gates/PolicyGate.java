@@ -57,8 +57,12 @@ public final class PolicyGate {
             // Value RANGES now live in the governed conformance model (migrated out of policy.json in
             // a98e3cf), so a type-only constraint is VALID — it type-checks the value while conformance
             // enforces the range. Only flag when there is neither a type nor bounds.
-            if (c != null && c.type() == null && c.min() == null && c.max() == null) {
+            if (c != null && c.type() == null && c.min() == null && c.max() == null && c.allowed() == null) {
                 v.add("[lint-3] empty constraint (no type / min / max): rule " + r.id());
+            }
+            // A list of strings and a numeric range are two different constraints; the edge admits nothing under a mix.
+            if (c != null && c.allowed() != null && (!"String".equals(c.type()) || c.allowed().isEmpty() || c.min() != null || c.max() != null)) {
+                v.add("[lint-6] allowed takes type String, at least one value and no min / max: rule " + r.id());
             }
             // over-grant: group=* and edge=* with no value constraint allows any payload value
             if (c == null && "*".equals(r.target().group()) && "*".equals(r.target().edge())) {

@@ -53,6 +53,9 @@ public final class CommandLink {
         public String detail() {return detail;}
     }
 
+    /** An OPC UA node a release names for a live read, and how old its value may be. */
+    public record Source(String nodeId, long maxAgeMs) {}
+
     /** A published release as the verifiers read it: its directory, its root under mappings/, and release.json's files. */
     record Release(Path dir, String root, Map<String, String> files) {
         static Release of(Path registry, JsonNode head) throws Exception {
@@ -70,6 +73,27 @@ public final class CommandLink {
             return b;
         }
         JsonNode json(String path, String code, String detail) throws Exception {return JSON.readTree(bytes(path, code, detail));}
+
+        /** The OPC UA node behind one mapping of a mapping set and that mapping's freshness bound, or a refusal with code. */
+        Source source(String mappingSetPath, String mappingId, String code) throws Exception {
+            JsonNode mapping = null;
+            for (JsonNode m : json(mappingSetPath, code, "mapping-set").path("mappings")) if (text(m, "mappingId").equals(mappingId)) mapping = m;
+            require(mapping != null && text(mapping.path("valueRef"), "kind").equals("source") && mapping.path("temporalPolicy").path("maxAgeMs").canConvertToLong()
+                && mapping.path("temporalPolicy").path("maxAgeMs").asLong() > 0, code);
+            JsonNode ref = mapping.path("valueRef").path("sourceRef");
+            String node = null;
+            for (String path : new TreeSet<>(files.keySet())) {
+                if (!path.startsWith("payload/sources/")) continue;
+                JsonNode src = json(path, code, "source");
+                if (!text(src, "kind").equals("source-definition") || !text(src, "id").equals(text(ref, "id")) || !text(src, "version").equals(text(ref, "version"))) continue;
+                JsonNode a = src.path("access");
+                require(node == null && text(a, "kind").equals("opcua-node") && text(a, "identifierType").equals("string")
+                    && !text(a, "namespaceUri").isEmpty() && !text(a, "identifier").isEmpty(), code);
+                node = "nsu=" + text(a, "namespaceUri") + ";s=" + text(a, "identifier");
+            }
+            require(node != null, code);
+            return new Source(node, mapping.path("temporalPolicy").path("maxAgeMs").asLong());
+        }
     }
 
     private CommandLink() {}
@@ -93,7 +117,7 @@ public final class CommandLink {
         List<JsonNode> hitDocs = new ArrayList<>();
         for (JsonNode l : links) {
             // A link that needs a work order never authorizes this proposal: no field of a v2 proposal carries one.
-            if (text(l, "schemaVersion").equals("2.31.0")) {
+            if (text(l, "schemaVersion").equals(WorkOrderCommand.LINK_VERSION)) {
                 if (text(l.path("method"), "methodNodeId").equals(p.methodNodeId())) throw new Refusal("command.workorder.required", "methodNodeId");
                 continue;
             }
@@ -127,7 +151,7 @@ public final class CommandLink {
 
     /** The endpointRef's certificates from the release bytes, each re-derived: its SHA-1 is the listed thumbprint and its
      *  one subjectAltName URI is the link's applicationUri. */
-    private static Endpoint endpoint(Release r, JsonNode ref, Map<String, JsonNode> evidence) throws Exception {
+    static Endpoint endpoint(Release r, JsonNode ref, Map<String, JsonNode> evidence) throws Exception {
         String uri = text(ref, "applicationUri");
         if (uri.isEmpty() || ref.path("certificates").isEmpty()) throw new Refusal("command.link.endpoint", "missing");
         List<Endpoint.Certificate> certs = new ArrayList<>();

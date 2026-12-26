@@ -18,15 +18,19 @@ public final class OpaMethodAuthorizer {
     public OpaMethodAuthorizer() { this.policy = OpaPolicy.fromResource("/opa/command_method.wasm"); }
     OpaMethodAuthorizer(OpaPolicy policy) { this.policy = policy; }   // test seam
 
-    /** One Method the call may reach: its one input, by name and type, and the inclusive bounds on its value. */
-    public record MethodEntry(String input, String type, double min, double max) {}
+    /** One Method the call may reach: its one input, by name and type, and either the inclusive bounds on its value or,
+     *  for a Method that needs a work order, the strings it may be. */
+    public record MethodEntry(String input, String type, Double min, Double max, List<String> allowed) {
+        public MethodEntry(String input, String type, double min, double max) {this(input, type, min, max, null);}
+        public static MethodEntry workOrder(String input, List<String> allowed) {return new MethodEntry(input, "String", null, null, allowed);}
+    }
 
     /** What the policy sees. Grants are the ActivationAction JSON names each principal holds on the stream;
      *  distinctKeys and headMatch are the caller's own verification results. methods is the table the caller built for
      *  this call (input.methods); a Method missing from it is denied. */
     public record MethodFacts(String proposer, Collection<String> proposerGrants, String approver, Collection<String> approverGrants,
                               boolean distinctKeys, Instant notBefore, Instant notAfter, Instant now, boolean headMatch,
-                              boolean evidenceUsable, Target target, String methodNodeId, String inputName, String inputType, double value,
+                              boolean evidenceUsable, Target target, String methodNodeId, String inputName, String inputType, Object value,
                               Map<String, MethodEntry> methods) {}
 
     public Decision authorize(MethodFacts f) {
@@ -45,9 +49,13 @@ public final class OpaMethodAuthorizer {
             input.putObject("evidence").put("usable", f.evidenceUsable());
             input.putObject("target").put("group", f.target().group()).put("edge", f.target().edge()).put("device", f.target().device());
             input.put("method", f.methodNodeId());
-            input.putArray("inputs").addObject().put("name", f.inputName()).put("type", f.inputType()).put("value", f.value());
+            input.putArray("inputs").addObject().put("name", f.inputName()).put("type", f.inputType()).set("value", M.valueToTree(f.value()));
             ObjectNode methods = input.putObject("methods");
-            f.methods().forEach((id, m) -> methods.putObject(id).put("input", m.input()).put("type", m.type()).put("min", m.min()).put("max", m.max()));
+            f.methods().forEach((id, m) -> {
+                ObjectNode e = methods.putObject(id).put("input", m.input()).put("type", m.type());
+                if (m.allowed() == null) e.put("min", m.min()).put("max", m.max());
+                else m.allowed().forEach(e.put("workOrder", true).putArray("allowed")::add);
+            });
 
             JsonNode dec = M.readTree(policy.eval(M.writeValueAsString(input))).path(0).path("result");
             if (dec.isMissingNode()) return Decision.deny("opa: empty result set (deny-by-default)");

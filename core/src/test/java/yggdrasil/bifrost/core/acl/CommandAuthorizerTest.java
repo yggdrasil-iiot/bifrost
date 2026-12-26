@@ -168,6 +168,18 @@ class CommandAuthorizerTest {
         assertTrue(auth.authorize(p, req("Setpoint/Rpm", 1500.0, "Double")).allowed());
     }
 
+    @Test void a_string_is_admitted_from_the_closed_list_only() {
+        CommandPolicy p = policy(new Rule("r1","ops",gw3,"Select", new Constraint("String",null,null,java.util.List.of("TP-10","TP-17"))));
+        assertTrue(auth.authorize(p, req("Select", "TP-17", "String")).allowed());
+        for (Object other : new Object[] {"TP-99", "tp-17", "", null, 17.0}) {
+            assertFalse(auth.authorize(p, req("Select", other, "String")).allowed(), String.valueOf(other));
+        }
+        for (Constraint c : new Constraint[] {new Constraint("String",null,null), new Constraint("String",null,null,java.util.List.of()),
+                new Constraint("Double",0.0,3000.0,java.util.List.of("TP-17"))}) {
+            assertFalse(auth.authorize(policy(new Rule("r1","ops",gw3,"Select", c)), req("Select", "Double".equals(c.type()) ? 17.0 : "TP-17", c.type())).allowed());
+        }
+    }
+
     @Test void a_wildcard_rule_principal_admits_any_subject() {
         CommandPolicy p = policy(new Rule("r1","*",gw3,"Setpoint/Rpm", new Constraint("Double",0.0,3000.0)));
         assertTrue(auth.authorize(p, req("Setpoint/Rpm", 1500.0, "Double", "anyone")).allowed());

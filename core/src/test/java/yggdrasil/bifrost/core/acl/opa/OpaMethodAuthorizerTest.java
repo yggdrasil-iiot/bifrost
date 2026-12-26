@@ -29,7 +29,7 @@ class OpaMethodAuthorizerTest {
         c = edit.apply(c);
         @SuppressWarnings("unchecked") var r = new OpaMethodAuthorizer.MethodFacts((String) c[0], (List<String>) c[1], (String) c[2], (List<String>) c[3],
             (boolean) c[4], (Instant) c[5], (Instant) c[6], (Instant) c[7], (boolean) c[8], (boolean) c[9], (Target) c[10], (String) c[11],
-            (String) c[12], (String) c[13], (double) c[14], (Map<String, OpaMethodAuthorizer.MethodEntry>) c[15]);
+            (String) c[12], (String) c[13], c[14], (Map<String, OpaMethodAuthorizer.MethodEntry>) c[15]);
         return r;
     }
     static UnaryOperator<Object[]> set(int i, Object v) { return c -> { c[i] = v; return c; }; }
@@ -69,6 +69,17 @@ class OpaMethodAuthorizerTest {
         assertEquals("opa: argument", denied(with(set(15, Map.of(METHOD, new OpaMethodAuthorizer.MethodEntry("targetTemperature", "Double", 0, 40))))));
         assertEquals("opa: argument", denied(with(set(15, Map.of(METHOD, new OpaMethodAuthorizer.MethodEntry("rampRate", "Double", 0, 100))))));
         assertTrue(opa.authorize(with(set(15, Map.of(METHOD, new OpaMethodAuthorizer.MethodEntry("targetTemperature", "Double", 42, 42))))).allowed());
+    }
+
+    /** A Method that needs a work order: an attestation instead of an approval, and one string from the rule's list. */
+    @Test void aWorkOrderMethodIsAttestedAndTakesAListedString() {
+        Map<String, OpaMethodAuthorizer.MethodEntry> table = Map.of(METHOD, OpaMethodAuthorizer.MethodEntry.workOrder("joiningProcessId", List.of("TP-10", "TP-17")));
+        UnaryOperator<Object[]> ordered = c -> { c[3] = List.of("attest_work_order"); c[12] = "joiningProcessId"; c[13] = "String"; c[14] = "TP-17"; c[15] = table; return c; };
+        assertTrue(opa.authorize(with(ordered)).allowed());
+        assertEquals("opa: grant.approve", denied(with(c -> set(3, List.of("approve_command")).apply(ordered.apply(c)))));
+        assertEquals("opa: argument", denied(with(c -> set(14, "TP-99").apply(ordered.apply(c)))));
+        assertEquals("opa: argument", denied(with(c -> set(14, 17.0).apply(ordered.apply(c)))));
+        assertEquals("opa: grant.approve", denied(with(set(3, List.of("attest_work_order")))));
     }
 
     @Test void violationsAreAllListed() {

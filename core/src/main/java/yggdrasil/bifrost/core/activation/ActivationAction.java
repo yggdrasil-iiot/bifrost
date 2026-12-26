@@ -15,7 +15,10 @@ public enum ActivationAction {
     ACTIVATE, APPROVE, BREAK_GLASS_APPROVE, PUBLISH,
     /** A command proposal (core.command.CommandProposal): the agent signs it, the approver co-signs it. Neither is
      *  implied by ACTIVATE or APPROVE. */
-    PROPOSE_COMMAND, APPROVE_COMMAND;
+    PROPOSE_COMMAND, APPROVE_COMMAND,
+    /** A work-order command (core.command.WorkOrderCommand): the execution system co-signs that the work permit is its
+     *  own. The grant's kind is the issuer it may speak for. APPROVE_COMMAND does not imply it. */
+    ATTEST_WORK_ORDER;
 
     @JsonValue public String json() { return name().toLowerCase(); }
 

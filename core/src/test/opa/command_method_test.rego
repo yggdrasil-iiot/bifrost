@@ -63,6 +63,45 @@ test_rows if {
 	}
 }
 
+# A Method that needs a work order: the co-signer attests the order, and the one input is a string from a closed list.
+select := "nsu=urn:bifrost:opcua:sim;s=Line2/Station1/Nutrunner1/JoiningProcessManagement.SelectJoiningProcess"
+
+select_entry := {"input": "joiningProcessId", "type": "String", "allowed": ["TP-10", "TP-17"], "workOrder": true}
+
+process(v) := [{"name": "joiningProcessId", "type": "String", "value": v}]
+
+ordered := object.union(object.remove(base, ["methods", "inputs"]), {
+	"method": select,
+	"methods": {select: select_entry},
+	"inputs": process("TP-10"),
+	"approver": {"principal": "sindri", "grants": ["attest_work_order"]},
+})
+
+ordered_rows := [
+	{"name": "valid", "patch": {}, "want": set()},
+	{"name": "a person's approval is not an attestation", "patch": {"approver": {"grants": ["approve_command"]}}, "want": {"grant.approve"}},
+	{"name": "process not allowed", "patch": {"inputs": process("TP-99")}, "want": {"argument"}},
+	{"name": "process as a number", "patch": {"inputs": process(10)}, "want": {"argument"}},
+	{"name": "two processes", "patch": {"inputs": array.concat(process("TP-10"), process("TP-17"))}, "want": {"argument"}},
+	{"name": "a number where a process belongs", "patch": {"inputs": arg(42)}, "want": {"argument"}},
+	{"name": "allowed not a list", "patch": {"methods": {select: {"allowed": "TP-10"}}}, "want": {"argument"}},
+	{"name": "entry not marked", "patch": {"methods": {select: {"workOrder": false}}}, "want": {"grant.approve", "argument"}},
+	{"name": "mark not a boolean", "patch": {"methods": {select: {"workOrder": "true"}}}, "want": {"grant.approve", "argument"}},
+]
+
+test_ordered_rows if {
+	every row in ordered_rows {
+		got := method.violations with input as object.union(ordered, row.patch)
+		got == row.want
+	}
+}
+
+# A setpoint entry marked as needing a work order admits no setpoint, and an attestation approves none.
+test_a_setpoint_is_never_attested if {
+	method.violations == {"grant.approve", "argument"} with input as with_methods({base.method: object.union(entry, {"workOrder": true})})
+	method.violations == {"grant.approve"} with input as object.union(base, {"approver": {"grants": ["attest_work_order"]}})
+}
+
 test_allow_only_without_violations if {
 	method.decision.allow with input as base
 	not method.decision.allow with input as object.union(base, {"headMatch": false})

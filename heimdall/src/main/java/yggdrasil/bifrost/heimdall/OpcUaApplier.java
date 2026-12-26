@@ -12,6 +12,7 @@ import org.eclipse.milo.opcua.stack.core.security.SecurityPolicy;
 import org.eclipse.milo.opcua.stack.core.types.builtin.ByteString;
 import org.eclipse.milo.opcua.stack.core.types.builtin.DataValue;
 import org.eclipse.milo.opcua.stack.core.types.builtin.ExpandedNodeId;
+import org.eclipse.milo.opcua.stack.core.types.builtin.LocalizedText;
 import org.eclipse.milo.opcua.stack.core.types.builtin.NodeId;
 import org.eclipse.milo.opcua.stack.core.types.builtin.StatusCode;
 import org.eclipse.milo.opcua.stack.core.types.builtin.Variant;
@@ -439,6 +440,10 @@ public final class OpcUaApplier implements Applier {
         if (isConnectionFault(dv.getStatusCode())) {
             throw fault("read " + nodeId + ": " + dv.getStatusCode(), null);
         }
+        return sample(dv);
+    }
+
+    private static Sample sample(DataValue dv) {
         boolean good = dv.getStatusCode() != null && dv.getStatusCode().isGood();
         java.time.Instant source = dv.getSourceTime() == null || dv.getSourceTime().isNull()
                 ? null : dv.getSourceTime().getJavaInstant();
@@ -446,7 +451,76 @@ public final class OpcUaApplier implements Applier {
     }
 
     @Override
+    public List<Sample> samples(List<String> nodeIds) throws Exception {
+        ensureConnected();
+        List<DataValue> values;
+        try {
+            List<NodeId> nodes = new java.util.ArrayList<>();
+            for (String id : nodeIds) {
+                nodes.add(node(id));
+            }
+            values = client.readValues(0.0, TimestampsToReturn.Both, nodes);
+        } catch (Exception e) {
+            if (isUnreachable(e)) {
+                throw fault("read " + nodeIds + ": " + e.getMessage(), e);
+            }
+            throw e;
+        }
+        List<Sample> samples = new java.util.ArrayList<>();
+        for (DataValue dv : values) {
+            if (isConnectionFault(dv.getStatusCode())) {
+                throw fault("read " + nodeIds + ": " + dv.getStatusCode(), null);
+            }
+            samples.add(sample(dv));
+        }
+        return samples;
+    }
+
+    @Override
     public MethodResult method(String objectNodeId, String methodNodeId, double input, Function<Peer, String> endpoint)
+            throws Exception {
+        CallMethodResult r = call(objectNodeId, methodNodeId, c -> new Variant[] {new Variant(input)}, endpoint);
+        Variant[] out = r.getOutputArguments();
+        String output = out != null && out.length > 0 && out[0].getValue() != null ? out[0].getValue().toString() : null;
+        boolean ok = good(r);
+        return new MethodResult(ok, output, ok
+                ? "called " + methodNodeId + "(" + input + ") -> " + output
+                : failed(methodNodeId, r));
+    }
+
+    @Override
+    public MethodResult selectJoiningProcess(String objectNodeId, String methodNodeId, String joiningProcessId,
+            Function<Peer, String> endpoint) throws Exception {
+        CallMethodResult r = call(objectNodeId, methodNodeId,
+                c -> new Variant[] {new Variant(""), JoiningProcess.identification(c, joiningProcessId)}, endpoint);
+        Variant[] out = r.getOutputArguments();
+        Object status = out != null && out.length > 0 ? out[0].getValue() : null;
+        if (!good(r)) {
+            return new MethodResult(false, null, failed(methodNodeId, r));
+        }
+        Object message = out != null && out.length > 1 && out[1].getValue() instanceof LocalizedText l ? l.getText() : null;
+        boolean ok = status instanceof Long s && s == 0;
+        return new MethodResult(ok, String.valueOf(status), (ok ? "called " : "refused by the equipment: ")
+                + methodNodeId + "(" + joiningProcessId + ") -> status " + status + (message == null ? "" : " " + message));
+    }
+
+    private static boolean good(CallMethodResult r) {
+        StatusCode[] args = r.getInputArgumentResults();
+        return r.getStatusCode().isGood() && (args == null || java.util.Arrays.stream(args).allMatch(StatusCode::isGood));
+    }
+
+    private static String failed(String methodNodeId, CallMethodResult r) {
+        StatusCode[] args = r.getInputArgumentResults();
+        return "call " + methodNodeId + " failed: " + r.getStatusCode()
+                + (args == null ? "" : " inputs=" + java.util.Arrays.toString(args));
+    }
+
+    /** Builds a call's arguments with the client that makes it: a structure is encoded from that server's own definition. */
+    private interface Arguments {
+        Variant[] of(OpcUaClient client) throws Exception;
+    }
+
+    private CallMethodResult call(String objectNodeId, String methodNodeId, Arguments arguments, Function<Peer, String> endpoint)
             throws Exception {
         ensureConnected();
         // One client for the comparison and the call: a reconnect replaces the field, never this local.
@@ -458,7 +532,7 @@ public final class OpcUaApplier implements Applier {
         CallMethodResult r;
         try {
             r = c.call(List.of(new CallMethodRequest(node(c, objectNodeId), node(c, methodNodeId),
-                    new Variant[] {new Variant(input)}))).getResults()[0];
+                    arguments.of(c)))).getResults()[0];
         } catch (Exception e) {
             if (isUnreachable(e)) {
                 throw fault("call " + methodNodeId + ": " + e.getMessage(), e);
@@ -468,15 +542,7 @@ public final class OpcUaApplier implements Applier {
         if (isConnectionFault(r.getStatusCode())) {
             throw fault("call " + methodNodeId + ": " + r.getStatusCode(), null);
         }
-        StatusCode[] args = r.getInputArgumentResults();
-        boolean argsGood = args == null || java.util.Arrays.stream(args).allMatch(StatusCode::isGood);
-        Variant[] out = r.getOutputArguments();
-        String output = out != null && out.length > 0 && out[0].getValue() != null ? out[0].getValue().toString() : null;
-        boolean ok = r.getStatusCode().isGood() && argsGood;
-        return new MethodResult(ok, output, ok
-                ? "called " + methodNodeId + "(" + input + ") -> " + output
-                : "call " + methodNodeId + " failed: " + r.getStatusCode()
-                        + (args == null ? "" : " inputs=" + java.util.Arrays.toString(args)));
+        return r;
     }
 
     @Override

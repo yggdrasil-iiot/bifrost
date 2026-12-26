@@ -5,13 +5,14 @@
 # verified itself; a missing or mistyped fact is a violation, so the policy fails closed.
 #
 # The Method table is input, not data: Heimdall builds input.methods per call from the command binding it resolved
-# in the pinned release (the input's name and type) and the command-policy rule that admitted the call (the bounds),
+# in the pinned release (the input's name and type, whether it needs a work order) and the command-policy rule that
+# admitted the call (the bounds, or the list of allowed strings),
 # never from the proposal. A Method without an entry, or an entry of the wrong shape, is a violation.
 #
 # Times are Unix epoch seconds. The decision lists every violation, not only the first.
 package command.method
 
-# Methods admitted for this call, by expanded NodeId, with the one input each takes and its inclusive bounds.
+# Methods admitted for this call, by expanded NodeId, with the one input each takes and its inclusive bounds or allowed list.
 methods := input.methods
 
 max_window := 900
@@ -50,7 +51,18 @@ principals_ok if {
 
 proposer_granted if "propose_command" in input.proposer.grants
 
-approver_granted if "approve_command" in input.approver.grants
+approver_granted if {
+	not work_order
+	"approve_command" in input.approver.grants
+}
+
+approver_granted if {
+	work_order
+	"attest_work_order" in input.approver.grants
+}
+
+# The entry says so, from the released link: the co-signer is the execution system, not a person approving a value.
+work_order if methods[input.method].workOrder == true
 
 window_ok if {
 	is_number(input.window.notBefore)
@@ -62,6 +74,7 @@ window_ok if {
 }
 
 argument_ok if {
+	not work_order
 	m := methods[input.method]
 	is_string(m.input)
 	is_string(m.type)
@@ -74,6 +87,21 @@ argument_ok if {
 	is_number(arg.value)
 	arg.value >= m.min
 	arg.value <= m.max
+}
+
+# A Method that needs a work order takes one string, from the closed list of the admitting policy rule.
+argument_ok if {
+	work_order
+	m := methods[input.method]
+	is_string(m.input)
+	m.type == "String"
+	is_array(m.allowed)
+	count(input.inputs) == 1
+	arg := input.inputs[0]
+	arg.name == m.input
+	arg.type == "String"
+	is_string(arg.value)
+	arg.value in m.allowed
 }
 
 default allow := false

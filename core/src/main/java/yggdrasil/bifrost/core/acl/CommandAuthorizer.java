@@ -38,6 +38,11 @@ public final class CommandAuthorizer {
             if (!c.type().equals(req.type())) {
                 return Decision.deny("type-mismatch: expected " + c.type() + " got " + req.type());
             }
+            if ("String".equals(c.type()) || c.allowed() != null) {
+                // A string is admitted from a closed list only; a list on another type is a policy error, not an allow.
+                return "String".equals(c.type()) && c.allowed() != null && req.value() instanceof String s && c.allowed().contains(s)
+                        ? Decision.allow(r.id()) : Decision.deny("not-in-allowed-list [" + r.id() + "]");
+            }
             // fail-closed: if a value constraint exists but the value is null, not a Number, or not finite,
             // DENY rather than crash. NaN compares false against every bound, so the two checks below could
             // never refuse it; an infinity passes straight through whichever side of a bound is left open.
