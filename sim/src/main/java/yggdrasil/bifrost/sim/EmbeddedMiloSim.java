@@ -88,6 +88,8 @@ import org.eclipse.milo.opcua.stack.transport.server.tcp.OpcTcpServerTransportCo
  * timestamp. A Write request is never split across a scan. The scan period is the
  * {@code bifrost.sim.scanMs} system property (default 1000 ms) and also sets Mixer1's re-stamp
  * period. The pre-Line2 address space is unchanged node for node ({@code LegacySimCompatibilityTest}).
+ * Each nutrunner also organizes a {@code JoiningProcessManagement} object with the OPC 40450-1
+ * {@code SelectJoiningProcess} Method ({@link SelectJoiningProcessMethod}).
  */
 final class EmbeddedMiloSim implements AutoCloseable {
 
@@ -110,6 +112,7 @@ final class EmbeddedMiloSim implements AutoCloseable {
     /** The secured endpoint's certificate, minted at start; null on the anonymous-only sim. */
     private X509Certificate serverCertificate;
     private SimNamespace namespace;
+    private JoiningTypes joiningTypes;
 
     EmbeddedMiloSim() { this(BIND_PORT, DEFAULT_BIND_HOST); }
 
@@ -282,9 +285,12 @@ final class EmbeddedMiloSim implements AutoCloseable {
         // Pre-register the namespace URI so the custom namespace gets index 2 deterministically
         // (index 0 = OPC-UA foundation, index 1 = server application URI).
         server.getNamespaceTable().add(NAMESPACE_URI);
+        joiningTypes = new JoiningTypes(server);
+        joiningTypes.startup();
         namespace = new SimNamespace(server, requireIdentity ? new GovernedWriteFilter(governedThumbprint) : null,
-                scanMs);
+                scanMs, joiningTypes);
         namespace.startup();
+        joiningTypes.registerCodec();
         server.startup().get(30, TimeUnit.SECONDS);
 
         if (requireIdentity) {
@@ -302,6 +308,7 @@ final class EmbeddedMiloSim implements AutoCloseable {
         if (server != null) {
             try {
                 namespace.shutdown();
+                joiningTypes.shutdown();
             } catch (Exception ignore) {
                 // best-effort
             }
@@ -344,8 +351,11 @@ final class EmbeddedMiloSim implements AutoCloseable {
         /** Null when identity is not required, in which case the nodes keep UserAccessLevel 3. */
         private final GovernedWriteFilter writeFilter;
 
-        SimNamespace(OpcUaServer server, GovernedWriteFilter writeFilter, long scanMs) {
+        private final JoiningTypes joiningTypes;
+
+        SimNamespace(OpcUaServer server, GovernedWriteFilter writeFilter, long scanMs, JoiningTypes joiningTypes) {
             super(server, NAMESPACE_URI);
+            this.joiningTypes = joiningTypes;
             this.writeFilter = writeFilter;
             getLifecycleManager().addStartupTask(this::createNodes);
             getLifecycleManager().addStartupTask(() -> scanner.scheduleAtFixedRate(
@@ -515,7 +525,63 @@ final class EmbeddedMiloSim implements AutoCloseable {
                         "ToolType", TOOL_MEMBERS, initial);
                 station1.addReference(new Reference(station1.getNodeId(), NodeIds.Organizes,
                         tool.getNodeId().expanded(), true));
+                createJoiningProcessManagement(tool, JOINING_PROCESSES.get(i - 1));
             }
+        }
+
+        /** The joining processes configured on Nutrunner1 and Nutrunner2; the first is selected at start. */
+        static final List<List<String>> JOINING_PROCESSES = List.of(List.of("TP-10", "TP-17"), List.of("TP-20", "TP-27"));
+
+        /**
+         * {@code <tool>/JoiningProcessManagement}: the tool's {@code SelectJoiningProcess} Method (OPC
+         * 40450-1) and what came of it, {@code SelectedJoiningProcessId} and {@code SelectionCount}.
+         *
+         * <p>Organized by the tool, not its component: the tool's components stay exactly the members
+         * of the approved ToolType. The two Variables are the simulator's own, client-read-only and
+         * without a {@code Sim/} control, so only a successful call changes them. The count tells
+         * "never called" from "called and set back", which the selected id alone cannot. The Method is
+         * behind the same filter as {@link #setTemperatureMethod}.
+         */
+        private void createJoiningProcessManagement(UaObjectNode tool, List<String> processes) {
+            String id = tool.getNodeId().getIdentifier() + "/JoiningProcessManagement";
+            UaObjectNode management = new UaObjectNode.UaObjectNodeBuilder(getNodeContext())
+                    .setNodeId(newNodeId(id))
+                    .setBrowseName(joiningTypes.name("JoiningProcessManagement"))
+                    .setDisplayName(LocalizedText.english("JoiningProcessManagement"))
+                    .setTypeDefinition(NodeIds.BaseObjectType)
+                    .buildAndAdd();
+            tool.addReference(new Reference(tool.getNodeId(), NodeIds.Organizes, management.getNodeId().expanded(), true));
+            UaVariableNode selected = typeMember(id + ".SelectedJoiningProcessId", "SelectedJoiningProcessId",
+                    NodeIds.String, processes.get(0));
+            UaVariableNode count = typeMember(id + ".SelectionCount", "SelectionCount", NodeIds.UInt32, Unsigned.uint(0));
+            management.addComponent(selected);
+            management.addComponent(count);
+
+            UaMethodNode.UaMethodNodeBuilder builder = new UaMethodNode.UaMethodNodeBuilder(getNodeContext())
+                    .setNodeId(newNodeId(id + "." + SelectJoiningProcessMethod.NAME))
+                    .setBrowseName(joiningTypes.name(SelectJoiningProcessMethod.NAME))
+                    .setDisplayName(LocalizedText.english(SelectJoiningProcessMethod.NAME))
+                    .setExecutable(true)
+                    .setUserExecutable(true);
+            if (writeFilter != null) {
+                builder.addAttributeFilter(writeFilter);
+            }
+            UaMethodNode method = builder.build();
+            SelectJoiningProcessMethod handler = new SelectJoiningProcessMethod(method, joiningTypes.identification(),
+                    Set.copyOf(processes), process -> {
+                        synchronized (this) {
+                            DateTime now = DateTime.now();
+                            UInteger next = ((UInteger) count.getValue().getValue().getValue()).add(1);
+                            selected.setValue(new DataValue(new Variant(process), StatusCode.GOOD, now, now));
+                            count.setValue(new DataValue(new Variant(next), StatusCode.GOOD, now, now));
+                        }
+                        System.out.println("[SIM] select " + id + " = " + process);
+                    });
+            method.setInputArguments(handler.getInputArguments());
+            method.setOutputArguments(handler.getOutputArguments());
+            method.setInvocationHandler(handler);
+            getNodeManager().addNode(method);
+            management.addComponent(method);
         }
 
         /** A non-abstract ObjectType, subtype of BaseObjectType, with one HasComponent per member. */
@@ -535,8 +601,9 @@ final class EmbeddedMiloSim implements AutoCloseable {
 
         /**
          * One Line2 instance. Its members are client-read-only (access level 1, as
-         * {@link #typeMember} builds them), carry no {@code govern()} and no Method: they change
-         * only through their {@code Sim/} controls, at a scan.
+         * {@link #typeMember} builds them) and carry no {@code govern()}: they change only through
+         * their {@code Sim/} controls, at a scan. A tool's Method lives in a separate object, see
+         * {@link #createJoiningProcessManagement}.
          */
         private UaObjectNode createLine2Instance(String id, String browseName, String typeName,
                                                  List<Line2Member> members, DateTime initial) {
