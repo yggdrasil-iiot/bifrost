@@ -2,19 +2,29 @@ package yggdrasil.bifrost.core.mapping;
 import com.fasterxml.jackson.databind.*;
 import java.util.*;
 import static yggdrasil.bifrost.core.mapping.MappingJson.*;
-/** Independent 2.25/2.26 command-binding validator: the published link between one governed member's read binding and one OPC UA
+/** Independent command-binding validator: the published link between one governed member's read binding and one OPC UA
  *  Method of the same equipment. Every reference resolves inside the bundle, the read binding and the mapping set it reads
  *  belong to the equipment the link names, its device is that equipment's hierarchy path, the Method takes exactly one Double input with a UCUM unit, and no two links share a
  *  device and methodNodeId. From 2.26.0 the link also names the OPC UA server it may call: each listed certificate is a
  *  server-certificate evidence artifact in the bundle whose DER yields the listed SHA-1 thumbprint and, as its one
- *  subjectAltName URI, the link's applicationUri. */
+ *  subjectAltName URI, the link's applicationUri.
+ *  A 2.31.0 link is a Method call that needs a work order: OPC 40450-1 SelectJoiningProcess, called with an empty
+ *  productInstanceUri and a JoiningProcessId alone. It names who issues the work order, how long a proposal may stay valid,
+ *  and the three governed members of the same equipment that say which unit stands there, in which visit, and whether it
+ *  still does. No other link of the release may name its Method, under any device: a second link would be a way to call it
+ *  without the work order. */
 final class CommandBindings {
- static final String KIND="command-binding";
+ static final String KIND="command-binding",WORK_ORDER_VERSION="2.31.0";
  interface Reader {byte[] read(String path) throws Exception;}
  static void validate(Collection<JsonNode> docs,Reader files) throws Exception {
-  Set<String> keys=new HashSet<>();Map<String,Set<String>> ucum=new HashMap<>();
+  Set<String> keys=new HashSet<>(),ordered=new HashSet<>();List<String> methods=new ArrayList<>();Map<String,Set<String>> ucum=new HashMap<>();
   for(JsonNode c:docs){
    if(!text(c,"kind").equals(KIND))continue;
+   methods.add(text(c.path("method"),"methodNodeId"));
+   if(text(c,"schemaVersion").equals(WORK_ORDER_VERSION)){
+    workOrder(docs,c);endpoint(docs,c.path("endpointRef"),files);
+    ordered.add(text(c.path("method"),"methodNodeId"));continue;
+   }
    JsonNode eq=c.path("equipmentRef"),hierarchy=find(docs,EquipmentHierarchy.KIND,eq),evidence=find(docs,"evidence-artifact",c.path("readBindingRef"));
    require(hierarchy!=null&&evidence!=null&&text(evidence,"schemaVersion").equals("1.1.0"),"command-binding.unresolved");
    Map<String,JsonNode> nodes=new HashMap<>();for(JsonNode n:hierarchy.path("nodes"))nodes.put(text(n,"equipmentInstanceId"),n);
@@ -32,6 +42,26 @@ final class CommandBindings {
    require(in.size()==1&&!text(in.get(0),"name").isEmpty()&&text(in.get(0),"type").equals("Double")&&ucum.computeIfAbsent(text(c,"schemaVersion"),CommandBindings::ucum).contains(text(in.get(0),"unit")),"command-binding.inputs");
    if(text(c,"schemaVersion").equals("2.26.0"))endpoint(docs,c.path("endpointRef"),files);
    require(keys.add(b.device()+"\n"+text(c.path("method"),"methodNodeId")),"command-binding.duplicate");
+  }
+  for(String m:ordered)require(Collections.frequency(methods,m)==1,"command-binding.duplicate");
+ }
+ /** The equipment is a node of the hierarchy, and the visit is read from three different nodes of that equipment's own
+  *  mapping set: strings for the unit and the visit, a Boolean for presence, each one OPC UA node read as it is, with a
+  *  freshness bound. */
+ private static void workOrder(Collection<JsonNode> docs,JsonNode c){
+  JsonNode eq=c.path("equipmentRef"),hierarchy=find(docs,EquipmentHierarchy.KIND,eq),visit=c.path("visit"),set=find(docs,"mapping-set",visit.path("mappingSetRef"));
+  boolean known=false;if(hierarchy!=null)for(JsonNode n:hierarchy.path("nodes"))known|=text(n,"equipmentInstanceId").equals(text(eq,"equipmentInstanceId"));
+  require(known&&set!=null,"command-binding.unresolved");
+  require(text(set,"equipmentInstanceId").equals(text(eq,"equipmentInstanceId")),"command-binding.visit");
+  Set<String> nodes=new HashSet<>();
+  for(String[] f:new String[][]{{"unitMappingId","String"},{"visitMappingId","String"},{"presentMappingId","Boolean"}}){
+   JsonNode mapping=null;for(JsonNode m:set.path("mappings"))if(text(m,"mappingId").equals(text(visit,f[0])))mapping=m;
+   require(mapping!=null,"command-binding.unresolved");
+   JsonNode source=text(mapping.path("valueRef"),"kind").equals("source")?find(docs,"source-definition",mapping.path("valueRef").path("sourceRef")):null;
+   require(source!=null&&mapping.path("transform").isEmpty()&&mapping.path("temporalPolicy").path("maxAgeMs").asLong()>0
+    &&text(source.path("access"),"kind").equals("opcua-node")&&text(source.path("access"),"identifierType").equals("string")
+    &&text(source.path("rawRepresentation"),"mode").equals("typed")&&text(source.path("rawRepresentation"),"valueType").equals(f[1])
+    &&nodes.add(text(source.path("access"),"namespaceUri")+"\n"+text(source.path("access"),"identifier")),"command-binding.visit");
   }
  }
  /** Every listed certificate resolves to a server-certificate artifact whose DER yields the listed thumbprint and the

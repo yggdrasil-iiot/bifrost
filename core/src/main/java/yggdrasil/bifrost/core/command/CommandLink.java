@@ -92,6 +92,11 @@ public final class CommandLink {
         List<Link> hits = new ArrayList<>();
         List<JsonNode> hitDocs = new ArrayList<>();
         for (JsonNode l : links) {
+            // A link that needs a work order never authorizes this proposal: no field of a v2 proposal carries one.
+            if (text(l, "schemaVersion").equals("2.31.0")) {
+                if (text(l.path("method"), "methodNodeId").equals(p.methodNodeId())) throw new Refusal("command.workorder.required", "methodNodeId");
+                continue;
+            }
             JsonNode rb = l.path("readBindingRef"), ev = evidence.get(text(rb, "id") + "@" + text(rb, "version"));
             if (ev == null) throw new Refusal("command.link.mismatch", "readBindingRef");
             String data = "payload/" + text(ev.path("file"), "path");
