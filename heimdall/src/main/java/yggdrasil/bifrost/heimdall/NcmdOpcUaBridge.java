@@ -138,6 +138,9 @@ public final class NcmdOpcUaBridge implements MqttCallbackExtended {
     /** Per-node ordered, bounded dispatch for applies. See {@link CommandExecutor}. */
     private final CommandExecutor executor;
 
+    /** Sends the answers to commands that found their queue full: one thread, and bounded like the queues. */
+    private final CommandExecutor refusals = new CommandExecutor(1, 1024);
+
     /** Counters + the /healthz state. Owned by the caller in production so main can serve it. */
     private final EdgeHealth health;
 
@@ -1012,6 +1015,7 @@ public final class NcmdOpcUaBridge implements MqttCallbackExtended {
         closed = true;
         reconnector.shutdownNow();
         executor.close();
+        refusals.close();
         if (client != null) {
             synchronized (this) {
                 if (client.isConnected()) {
@@ -1063,9 +1067,36 @@ public final class NcmdOpcUaBridge implements MqttCallbackExtended {
 
     @Override public void deliveryComplete(IMqttDeliveryToken token) { }
 
+    /**
+     * What this command must stay in order with. Every signed command arrives under the one
+     * {@link #METHOD_METRIC}, so its name would put all equipment in one queue; the device it targets is
+     * read from the envelope instead. Nothing is trusted here: the key only picks a queue, and an
+     * envelope that cannot be read keeps the metric name and is refused by {@link #handle}.
+     */
+    static String stripeKey(SparkplugBPayload req) {
+        if (req.getMetrics() == null || req.getMetrics().isEmpty()) {
+            return "";
+        }
+        Metric m = req.getMetrics().get(0);
+        String name = String.valueOf(m.getName());
+        if (!METHOD_METRIC.equals(name) || !(m.getValue() instanceof String envelope)) {
+            return name;
+        }
+        try {
+            byte[] payload = java.util.Base64.getDecoder().decode(STRIPE_JSON.readTree(envelope).path("payload").asText());
+            String device = STRIPE_JSON.readTree(payload).path("predicate").path("target").path("device").asText();
+            return device.isEmpty() ? name : name + "|" + device;
+        } catch (Exception unreadable) {
+            return name;
+        }
+    }
+
+    private static final com.fasterxml.jackson.databind.ObjectMapper STRIPE_JSON = new com.fasterxml.jackson.databind.ObjectMapper();
+
     @Override public void messageArrived(String topic, MqttMessage message) {
         // Publishing from the MQTT callback thread is not allowed; dispatch off-thread. The stripe
-        // key is the command's node id, so two setpoints for one node keep their arrival order.
+        // key is the command's node id, or the device of a signed command, so two commands for one
+        // of them keep their arrival order.
         byte[] payload = message.getPayload();
         final SparkplugBPayload req;
         try {
@@ -1087,8 +1118,7 @@ public final class NcmdOpcUaBridge implements MqttCallbackExtended {
             System.out.println("[BRIDGE] IGNORE node control " + metricNames(req));
             return;
         }
-        String stripeKey = (req.getMetrics() == null || req.getMetrics().isEmpty())
-                ? "" : String.valueOf(req.getMetrics().get(0).getName());
+        String stripeKey = stripeKey(req);
         boolean accepted = executor.submit(stripeKey, () -> {
             try {
                 NcmdResponse resp = handle(topic, req);
@@ -1099,10 +1129,16 @@ public final class NcmdOpcUaBridge implements MqttCallbackExtended {
         });
         if (!accepted) {
             System.out.println("[BRIDGE] OVERLOAD cmd=" + stripeKey + " - queue full, command refused");
-            try {
-                outbound.publish(resultTopic, encodeResponse(overloaded(req.getUuid())), 1, false);
-            } catch (Exception e) {
-                System.out.println("[BRIDGE] overload response publish failed: " + e);
+            // Never on this callback thread: a QoS 1 publish waits for the broker's acknowledgement, which only
+            // this thread can deliver, so the client stalls until the connection is lost with every command on it.
+            if (!refusals.submit("", () -> {
+                try {
+                    outbound.publish(resultTopic, encodeResponse(overloaded(req.getUuid())), 1, false);
+                } catch (Exception e) {
+                    System.out.println("[BRIDGE] overload response publish failed: " + e);
+                }
+            })) {
+                System.out.println("[BRIDGE] overload response dropped cmdId=" + req.getUuid());
             }
         }
     }
