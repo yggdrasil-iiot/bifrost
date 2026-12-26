@@ -6,11 +6,14 @@
 # the private keys are deleted on exit unless KEEP_KEYS=1.
 #
 #   OUT/base/registry         release 1.0.0 of the bundle core/src/test/resources/mapping-fixtures/
-#                             attribution-plc-stamped, unchanged; head version 1
+#                             attribution-plc-stamped plus the approved prim table of scene
+#                             line2-cell (scene-binding 2.30.0); head version 1
 #   OUT/revised/registry      base plus release 1.1.0: tool-model 1.1.0 (torque range high 100 -> 80)
 #                             and the nutrunner2 target and mapping that pin it; head version 2
 #   OUT/republished/registry  base plus release 1.0.1: only the label of the impact rule changes, no
 #                             definition does; head version 2 (control: a new head is not a mismatch)
+#   OUT/rebound/registry      base plus release 1.2.0: the prims of station2 and station3 change places
+#                             in the approved table, no definition does; head version 2
 #   OUT/SHA256SUMS            hashes of every file above
 #   OUT/summary.json          bifrost commit, releases with their release.json hashes, and the
 #                             equipment whose definitions differ from base, as computed here
@@ -46,7 +49,7 @@ gates() { java -jar "$GATES_WIN" "$@"; }
 
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
-rm -rf "$OUT/base" "$OUT/revised" "$OUT/republished" "$OUT/.keys" "$OUT/.scratch" "$OUT/SHA256SUMS" "$OUT/summary.json"
+rm -rf "$OUT/base" "$OUT/revised" "$OUT/republished" "$OUT/rebound" "$OUT/.keys" "$OUT/.scratch" "$OUT/SHA256SUMS" "$OUT/summary.json"
 KEYS="$OUT/.keys"; SCRATCH="$OUT/.scratch"
 mkdir -p "$KEYS" "$SCRATCH"
 cleanup() { rm -rf "$SCRATCH"; [ "${KEEP_KEYS:-0}" = 1 ] || rm -rf "$KEYS"; }
@@ -79,7 +82,7 @@ release() {  # registry dir, bundle dir, version
 # derive <case> <head file> <version>: copies the source bundle and applies one case's change on top
 # of the published base release, re-pinning every hash the change moves.
 derive() {
-  cp -R "$SRC" "$SCRATCH/$1"
+  cp -R "$SCRATCH/source" "$SCRATCH/$1"
   "$PY" - "$(cygpath -m "$SCRATCH/$1")" "$1" "$(cygpath -m "$2")" "$3" <<'PY'
 import hashlib, json, os, sys
 root, case, head, version = sys.argv[1:]
@@ -105,6 +108,12 @@ if case == 'revised':
     edit('mappings/nutrunner2.json', '1.1.0', lambda d: d['targetInstanceRef'].update(version='1.1.0'))
 elif case == 'republished':
     edit('rules/impact-line2.json', '1.0.1', lambda d: d.update(label=d['label'] + ' (relabelled)'))
+elif case == 'rebound':
+    def swap(d):
+        rows = {r['equipmentInstanceId']: r for r in d['prims']}
+        a, b = rows['station2'], rows['station3']
+        a['primPath'], b['primPath'] = b['primPath'], a['primPath']
+    edit('scene-bindings/line2-cell.json', '1.1.0', swap)
 else:
     sys.exit('unknown case ' + case)
 
@@ -120,8 +129,34 @@ save('submission.json', submission)
 PY
 }
 
+# The bundle every release starts from: the fixture plus the prim table of one scene.
+cp -R "$SRC" "$SCRATCH/source"
+"$PY" - "$(cygpath -m "$SCRATCH/source")" <<'PY'
+import hashlib, json, os, sys
+root = sys.argv[1]
+path = lambda p: os.path.join(root, *p.split('/'))
+sha = lambda p: hashlib.sha256(open(path(p), 'rb').read()).hexdigest()
+def save(p, doc):
+    os.makedirs(os.path.dirname(path(p)), exist_ok=True)
+    with open(path(p), 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(doc, f, indent=2, ensure_ascii=False); f.write('\n')
+load = lambda p: json.load(open(path(p), encoding='utf-8'))
+prims = {'nutrunner1': '/World/Line2/Tools/Nutrunner1', 'nutrunner2': '/World/Line2/Tools/Nutrunner2',
+         'station1': '/World/Line2/Station1', 'station2': '/World/Line2/Station2', 'station3': '/World/Line2/Station3'}
+table = 'scene-bindings/line2-cell.json'
+save(table, {'kind': 'scene-binding', 'schemaVersion': '2.30.0', 'id': 'line2-cell', 'version': '1.0.0',
+             'equipmentRef': {'id': 'line2-plant', 'version': '1.0.0'}, 'scopeRoot': 'line2',
+             'prims': [{'primPath': p, 'equipmentInstanceId': e} for e, p in prims.items()],
+             'evidenceRefs': [{'artifactId': 'hierarchy-plant-register', 'locator': {'kind': 'text-line', 'line': n}} for n in range(4, 9)]})
+proposal = load('proposal.json'); proposal['schemaVersion'] = '2.30.0'
+proposal['files'].append({'path': table, 'kind': 'scene-binding', 'id': 'line2-cell', 'version': '1.0.0', 'sha256': sha(table)})
+save('proposal.json', proposal)
+submission = load('submission.json'); submission.update(proposalSha256=sha('proposal.json'), workspaceSha256=sha('proposal.json'))
+save('submission.json', submission)
+PY
+
 HEAD="mappings/heads/$STREAM.json"
-release "$BASE" "$(pwd)/$SRC" 1.0.0
+release "$BASE" "$SCRATCH/source" 1.0.0
 next_release() {  # case, version
   mkdir -p "$OUT/$1"; cp -R "$BASE" "$OUT/$1/registry"
   derive "$1" "$BASE/$HEAD" "$2"
@@ -131,7 +166,8 @@ next_release() {  # case, version
 }
 next_release revised 1.1.0 & revised_pid=$!
 next_release republished 1.0.1 & republished_pid=$!
-rc=0; wait "$revised_pid" || rc=1; wait "$republished_pid" || rc=1
+next_release rebound 1.2.0 & rebound_pid=$!
+rc=0; wait "$revised_pid" || rc=1; wait "$republished_pid" || rc=1; wait "$rebound_pid" || rc=1
 [ "$rc" = 0 ] || fail "a follow-up release failed (see above)"
 
 # A bundle that names a base release is refused where that release is not the head.
@@ -141,7 +177,7 @@ gates mapping approve "$(cygpath -m "$OUT/republished/registry")" "$(cygpath -m 
 { [ "$rc" = 1 ] && grep -q 'mapping.base-conflict' "$SCRATCH/stale.log"; } \
   || { cat "$SCRATCH/stale.log"; fail "a stale base release was not refused with mapping.base-conflict (exit $rc)"; }
 
-for spec in "base 1" "revised 2" "republished 2"; do
+for spec in "base 1" "revised 2" "republished 2" "rebound 2"; do
   set -- $spec
   gates mapping verify-head "$(cygpath -m "$OUT/$1/registry")" "$STREAM" >"$SCRATCH/head-$1.log" 2>&1 \
     || { cat "$SCRATCH/head-$1.log"; fail "case $1: verify-head refused"; }
@@ -176,7 +212,7 @@ def definitions(case):
 cases = {}
 _, base = definitions('base')
 assert sorted(base) == ['nutrunner1', 'nutrunner2', 'station1', 'station2', 'station3'], sorted(base)
-for case, expected in (('base', []), ('revised', ['nutrunner2']), ('republished', [])):
+for case, expected in (('base', []), ('revised', ['nutrunner2']), ('republished', []), ('rebound', [])):
     head, now = definitions(case)
     differs = sorted(e for e in base.keys() | now.keys() if base.get(e) != now.get(e))
     assert differs == expected, '%s: %s differ, expected %s' % (case, differs, expected)
@@ -187,6 +223,6 @@ with open(os.path.join(out, 'summary.json'), 'w', encoding='utf-8', newline='\n'
     f.write('\n')
 PY
 
-( cd "$OUT" && find base revised republished -type f ! -name .lock | LC_ALL=C sort \
+( cd "$OUT" && find base revised republished rebound -type f ! -name .lock | LC_ALL=C sort \
     | while IFS= read -r f; do sha256sum "$f"; done ) >"$OUT/SHA256SUMS"
 echo "[DEFREV] PASS make-definition-revision-fixtures.sh -> $OUT ($(wc -l <"$OUT/SHA256SUMS" | tr -d ' ') files hashed)"

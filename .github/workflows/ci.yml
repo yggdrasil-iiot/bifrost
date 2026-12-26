@@ -81,7 +81,7 @@ jobs:
 
       # Broker-free: two consecutive signed releases under build/definition-revision, and a check from
       # the published files alone that exactly one equipment's definition changed.
-      - name: 'Definition revision test material (one changed definition, republished control)'
+      - name: 'Definition revision test material (one changed definition, republished control, changed prim table)'
         run: bash scripts/make-definition-revision-fixtures.sh
 
       - name: Upload SBOM
