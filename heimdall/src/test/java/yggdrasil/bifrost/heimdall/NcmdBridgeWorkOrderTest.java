@@ -219,6 +219,44 @@ class NcmdBridgeWorkOrderTest {
     }
     List<CommandLedgerEntry> entries() throws Exception { return new CommandLedger(ledgerDir, clock).readCurrent(GROUP, EDGE); }
 
+    /** The callback thread must return: the publish it would wait for is acknowledged on that same thread. */
+    @Test void anOverloadIsAnsweredWithoutHoldingTheCallbackThread() throws Exception {
+        NcmdOpcUaBridge b = bridge();   // one stripe, eight places
+        var answers = new java.util.concurrent.atomic.AtomicInteger();
+        var free = new java.util.concurrent.CountDownLatch(1);
+        var publishers = java.util.concurrent.ConcurrentHashMap.<String>newKeySet();
+        b.outbound((topic, payload, qos, retained) -> {
+            publishers.add(Thread.currentThread().getName());
+            free.await();
+            answers.incrementAndGet();
+        });
+        try {
+            byte[] raw = new org.eclipse.tahu.message.SparkplugBPayloadEncoder().getBytes(NcmdBridgeMethodTest.ncmd(ordered()), false);
+            assertTimeoutPreemptively(Duration.ofSeconds(10), () -> {
+                Thread.currentThread().setName("callback");
+                for (int i = 0; i < 20; i++) b.messageArrived(NCMD, new org.eclipse.paho.client.mqttv3.MqttMessage(raw));
+            });
+            free.countDown();
+            long end = System.nanoTime() + Duration.ofSeconds(20).toNanos();
+            while (answers.get() < 20 && System.nanoTime() < end) Thread.sleep(20);
+            assertEquals(20, answers.get(), "applied, refused or overloaded, every command is answered");
+            assertFalse(publishers.contains("callback"), publishers.toString());
+        } finally {
+            free.countDown();
+            b.close();
+        }
+    }
+
+    /** Signed commands share one metric name; the queue they wait in is their device's. */
+    @Test void aSignedCommandQueuesWithItsOwnDevice() throws Exception {
+        String one = NcmdOpcUaBridge.stripeKey(NcmdBridgeMethodTest.ncmd(ordered()));
+        assertEquals(one, NcmdOpcUaBridge.stripeKey(NcmdBridgeMethodTest.ncmd(ordered())), "two commands for one device keep their order");
+        assertTrue(one.endsWith("|" + DEVICE), one);
+        String other = NcmdOpcUaBridge.stripeKey(NcmdBridgeMethodTest.ncmd(ordered(p -> p.withObject("/target").put("device", DEVICE + "2"))));
+        assertNotEquals(one, other);
+        assertEquals(NcmdOpcUaBridge.METHOD_METRIC, NcmdOpcUaBridge.stripeKey(NcmdBridgeMethodTest.ncmd(object().put("payload", Base64.getEncoder().encodeToString("{}".getBytes())))));
+    }
+
     @Test void anOrderedProcessIsSelectedOnceForTheUnitThatStandsThere() throws Exception {
         JsonNode env = ordered();
         NcmdResponse r = send(env);

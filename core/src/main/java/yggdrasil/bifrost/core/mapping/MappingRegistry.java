@@ -45,7 +45,13 @@ public final class MappingRegistry {
         if(!current.isNull())require(text(verifyRelease(text(current,"id"),text(current,"version"),text(current,"sha256")),"streamId").equals(ref),"mapping.base-stream");
     }
     private interface Task {JsonNode run() throws Exception;}
+    /** The file lock keeps other processes out and throws when two threads of this one overlap, so the threads queue first. */
+    private static final Map<Path,java.util.concurrent.locks.ReentrantLock> THREADS=new java.util.concurrent.ConcurrentHashMap<>();
     private JsonNode locked(Task task) throws Exception {
+        var threads=THREADS.computeIfAbsent(registry.toAbsolutePath().normalize(),k->new java.util.concurrent.locks.ReentrantLock(true));
+        threads.lock();try{return lockedFile(task);}finally{threads.unlock();}
+    }
+    private JsonNode lockedFile(Task task) throws Exception {
         Files.createDirectories(mappings());
         require(!Files.isSymbolicLink(registry),"mapping.registry-symlink");
         require(!Files.isSymbolicLink(mappings()),"mapping.registry-symlink");

@@ -74,6 +74,27 @@ class WorkOrderProposeTest {
         assertEquals("command.workorder.required", e.getMessage());
     }
 
+    /** Commands judged at the same time in one process: each gets its own answer, not a lock error. */
+    @Test void commandsAdmittedAtTheSameTimeAreAllJudged() throws Exception {
+        var good = cosigned(propose(WorkOrderLinkBundle.METHOD, PERMIT, "line-controller"));
+        var bare = propose(WorkOrderLinkBundle.METHOD, null, "line-controller").envelope();
+        var pool = java.util.concurrent.Executors.newFixedThreadPool(8);
+        try {
+            List<java.util.concurrent.Callable<String>> calls = new ArrayList<>();
+            for (int i = 0; i < 24; i++) {
+                var envelope = i % 2 == 0 ? good : bare;
+                calls.add(() -> {
+                    try {return WorkOrderCommand.admit(registry, envelope, CLOCK).permit().orderId();}
+                    catch (Exception e) {return e.getClass().getSimpleName() + " " + e.getMessage();}
+                });
+            }
+            var answers = pool.invokeAll(calls);
+            for (int i = 0; i < answers.size(); i++) assertEquals(i % 2 == 0 ? "WO-1" : "Refusal command.workorder.required", answers.get(i).get());
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
     /** Resolving one command reads the signals of its own equipment and no other's, so its cost does not grow with the
      *  equipment in the release. The unrelated definitions are gone from disk and the link still resolves; a changed byte in
      *  one it does read refuses it. Admission as a whole still refuses the gap: the head check covers every release file. */

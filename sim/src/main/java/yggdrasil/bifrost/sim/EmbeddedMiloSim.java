@@ -477,7 +477,7 @@ final class EmbeddedMiloSim implements AutoCloseable {
         record Line2Slot(UaVariableNode member, UaVariableNode value, UaVariableNode status) {}
 
         /**
-         * The 22 Line2 slots in the scan's fixed order: the three stations' four members, then each
+         * The Line2 slots (22 with the default two tools) in the scan's fixed order: the three stations' four members, then each
          * tool's five members contiguously, so a tool's snapshot is set in one run.
          */
         private final List<Line2Slot> line2Slots = new ArrayList<>();
@@ -500,6 +500,7 @@ final class EmbeddedMiloSim implements AutoCloseable {
          * timestamp, the one later scans advance from.
          */
         private void createLine2() {
+            int line2Tools = line2Tools(System.getProperty(LINE2_TOOLS_PROPERTY));
             createLine2Type("StationType", STATION_MEMBERS);
             createLine2Type("ToolType", TOOL_MEMBERS);
 
@@ -520,16 +521,34 @@ final class EmbeddedMiloSim implements AutoCloseable {
                     station1 = station;
                 }
             }
-            for (int i = 1; i <= 2; i++) {
+            for (int i = 1; i <= line2Tools; i++) {
                 UaObjectNode tool = createLine2Instance("Line2/Station1/Nutrunner" + i, "Nutrunner" + i,
                         "ToolType", TOOL_MEMBERS, initial);
                 station1.addReference(new Reference(station1.getNodeId(), NodeIds.Organizes,
                         tool.getNodeId().expanded(), true));
-                createJoiningProcessManagement(tool, JOINING_PROCESSES.get(i - 1));
+                createJoiningProcessManagement(tool, JOINING_PROCESSES.get((i - 1) % JOINING_PROCESSES.size()));
             }
         }
 
-        /** The joining processes configured on Nutrunner1 and Nutrunner2; the first is selected at start. */
+        /** {@code -Dbifrost.sim.line2Tools=<n>}: how many nutrunners Station1 has, 2 (the default) to 1000, for scale runs. */
+        static final String LINE2_TOOLS_PROPERTY = "bifrost.sim.line2Tools";
+
+        static int line2Tools(String raw) {
+            int n = 2;
+            if (raw != null) {
+                try {
+                    n = Integer.parseInt(raw.trim());
+                } catch (NumberFormatException e) {
+                    throw new IllegalArgumentException(LINE2_TOOLS_PROPERTY + "='" + raw + "' is not an integer", e);
+                }
+            }
+            if (n < 2 || n > 1000) {
+                throw new IllegalArgumentException(LINE2_TOOLS_PROPERTY + "=" + n + " is outside 2..1000");
+            }
+            return n;
+        }
+
+        /** The joining processes of Nutrunner1 and Nutrunner2; further tools repeat them. The first is selected at start. */
         static final List<List<String>> JOINING_PROCESSES = List.of(List.of("TP-10", "TP-17"), List.of("TP-20", "TP-27"));
 
         /**

@@ -197,7 +197,7 @@ public final class CommandProposal {
 
     /** The head this registry serves now for a stream, which must be the head and release the first two subjects pin. */
     static JsonNode head(Path registry, String stream, JsonNode subject, Clock clock) throws Exception {
-        JsonNode head = new MappingRegistry(registry, clock, () -> {}).verifyHead(stream).path("head");
+        JsonNode head = HeadChecks.verify(registry, stream, clock).path("head");
         byte[] headBytes = Files.readAllBytes(registry.resolve("mappings/heads/" + stream + ".json"));
         String release = "releases/" + text(head, "id") + "/" + text(head, "version") + "/release.json";
         String pinned = text(subject.path(1).path("digest"), "sha256");
