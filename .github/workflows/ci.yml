@@ -79,6 +79,11 @@ jobs:
       - name: 'B2 signed test material (positive, three tampers, revoked grant, Muninn UDT and hierarchy)'
         run: bash scripts/make-b2-fixtures.sh
 
+      # Broker-free: two consecutive signed releases under build/definition-revision, and a check from
+      # the published files alone that exactly one equipment's definition changed.
+      - name: 'Definition revision test material (one changed definition, republished control)'
+        run: bash scripts/make-definition-revision-fixtures.sh
+
       - name: Upload SBOM
         uses: actions/upload-artifact@v4
         with:
