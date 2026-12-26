@@ -26,17 +26,15 @@ public final class CommandProposal {
     /** The activation-policy resource a command grant names; its ref is the stream. */
     public static final String GRANT_TARGET = "command", GRANT_KIND = "method";
     private static final Set<String> FIELDS = Set.of("cmdId", "streamId", "target", "method", "validity", "proposedBy", "approvedBy", "evidence");
-    private static final String UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
-    private static final String INSTANT = "[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z";
-    private static final String NODE_ID = "nsu=[^;]+;s=.+";
+    static final String UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+    static final String INSTANT = "[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z";
+    static final String NODE_ID = "nsu=[^;]+;s=.+";
     private CommandProposal() {}
 
     /** The checked predicate and the exact payload bytes the signatures cover. */
     public record Proposal(byte[] payload, JsonNode statement, String cmdId, String streamId, Target target, String objectNodeId,
                            String methodNodeId, String input, double value, Instant notBefore, Instant notAfter,
-                           String proposedBy, String approvedBy, byte[] evidence) {
-        String subject(int i) {return text(statement.path("subject").get(i).path("digest"), "sha256");}
-    }
+                           String proposedBy, String approvedBy, byte[] evidence) {}
 
     /** The statement's shape, with no registry and no clock: field sets, the window span, the evidence digest. */
     public static Proposal parse(byte[] payload) {
@@ -151,23 +149,8 @@ public final class CommandProposal {
         CommandLink.Release release = CommandLink.Release.of(registry, head);
         CommandLink.Link link = link(release, p);
         // The precondition is the member the link's read binding names, read from the release, not from the proposal.
-        JsonNode mappings = release.json(link.mappingSetPath(), "command.precondition", "mapping-set");
-        JsonNode mapping = null;
-        for (JsonNode m : mappings.path("mappings")) if (text(m, "mappingId").equals(link.binding().mappingId())) mapping = m;
-        require(mapping != null && text(mapping.path("valueRef"), "kind").equals("source") && mapping.path("temporalPolicy").path("maxAgeMs").canConvertToLong()
-            && mapping.path("temporalPolicy").path("maxAgeMs").asLong() > 0, "command.precondition");
-        JsonNode ref = mapping.path("valueRef").path("sourceRef");
-        String node = null;
-        for (String path : new TreeSet<>(release.files().keySet())) {
-            if (!path.startsWith("payload/sources/")) continue;
-            JsonNode src = release.json(path, "command.precondition", "source");
-            if (!text(src, "kind").equals("source-definition") || !text(src, "id").equals(text(ref, "id")) || !text(src, "version").equals(text(ref, "version"))) continue;
-            JsonNode a = src.path("access");
-            require(node == null && text(a, "kind").equals("opcua-node") && text(a, "identifierType").equals("string") && nonEmpty(a, "namespaceUri") && nonEmpty(a, "identifier"), "command.precondition");
-            node = "nsu=" + text(a, "namespaceUri") + ";s=" + text(a, "identifier");
-        }
-        require(node != null, "command.precondition");
-        return new Admitted(p, head, link, node, mapping.path("temporalPolicy").path("maxAgeMs").asLong());
+        CommandLink.Source source = release.source(link.mappingSetPath(), link.binding().mappingId(), "command.precondition");
+        return new Admitted(p, head, link, source.nodeId(), source.maxAgeMs());
     }
 
     /** The proposer's signature verifies and another signature verifies under a registered principal other than
@@ -201,12 +184,7 @@ public final class CommandProposal {
     /** The head this registry serves now must be the head and release the proposal pins, and the evidence must be a usable
      *  Vor answer read from that same release of that stream. */
     private static JsonNode bind(Path registry, Proposal p, Clock clock) throws Exception {
-        JsonNode head = new MappingRegistry(registry, clock, () -> {}).verifyHead(p.streamId()).path("head");
-        byte[] headBytes = Files.readAllBytes(registry.resolve("mappings/heads/" + p.streamId() + ".json"));
-        String release = "releases/" + text(head, "id") + "/" + text(head, "version") + "/release.json";
-        require(JSON.readTree(headBytes).equals(head) && sha(headBytes).equals(p.subject(0))
-            && text(p.statement().path("subject").get(1), "name").equals(release) && text(head, "sha256").equals(p.subject(1))
-            && sha(registry.resolve("mappings/" + release)).equals(p.subject(1)), "command.head.mismatch");
+        JsonNode head = head(registry, p.streamId(), p.statement().path("subject"), clock);
         JsonNode answer;
         try {answer = JSON.readTree(p.evidence());} catch (Exception e) {throw new IllegalArgumentException("command.malformed");}
         require(answer != null && answer.isObject() && answer.path("verdict").isObject(), "command.malformed");
@@ -214,6 +192,18 @@ public final class CommandProposal {
         JsonNode pin = answer.path("answer").path("pin");
         require(text(pin, "stream_id").equals(p.streamId()) && text(pin, "release_id").equals(text(head, "id"))
             && text(pin, "version").equals(text(head, "version")) && text(pin, "release_sha256").equals(text(head, "sha256")), "command.head.mismatch");
+        return head;
+    }
+
+    /** The head this registry serves now for a stream, which must be the head and release the first two subjects pin. */
+    static JsonNode head(Path registry, String stream, JsonNode subject, Clock clock) throws Exception {
+        JsonNode head = new MappingRegistry(registry, clock, () -> {}).verifyHead(stream).path("head");
+        byte[] headBytes = Files.readAllBytes(registry.resolve("mappings/heads/" + stream + ".json"));
+        String release = "releases/" + text(head, "id") + "/" + text(head, "version") + "/release.json";
+        String pinned = text(subject.path(1).path("digest"), "sha256");
+        require(JSON.readTree(headBytes).equals(head) && sha(headBytes).equals(text(subject.path(0).path("digest"), "sha256"))
+            && text(subject.path(1), "name").equals(release) && text(head, "sha256").equals(pinned)
+            && sha(registry.resolve("mappings/" + release)).equals(pinned), "command.head.mismatch");
         return head;
     }
 
@@ -240,8 +230,8 @@ public final class CommandProposal {
         return r.put("execution", "excluded");
     }
 
-    private static boolean nonEmpty(JsonNode n, String k) {return n.path(k).isTextual() && !n.path(k).asText().isEmpty();}
-    private static Instant instant(JsonNode n, String k) {
+    static boolean nonEmpty(JsonNode n, String k) {return n.path(k).isTextual() && !n.path(k).asText().isEmpty();}
+    static Instant instant(JsonNode n, String k) {
         try {return Instant.parse(text(n, k));} catch (RuntimeException e) {throw new IllegalArgumentException("command.malformed");}
     }
 }

@@ -40,6 +40,7 @@ import yggdrasil.bifrost.core.command.CommandEvent;
 import yggdrasil.bifrost.core.command.CommandLedger;
 import yggdrasil.bifrost.core.command.CommandLink;
 import yggdrasil.bifrost.core.command.CommandProposal;
+import yggdrasil.bifrost.core.command.WorkOrderCommand;
 import yggdrasil.bifrost.core.conformance.ConformanceEvaluator;
 import yggdrasil.bifrost.core.conformance.ConformancePolicy;
 import yggdrasil.bifrost.core.conformance.ConformanceVerdict;
@@ -500,6 +501,20 @@ public final class NcmdOpcUaBridge implements MqttCallbackExtended {
         }
     }
 
+    /** The name of the one input a joining-process selection has, in both policies. */
+    private static final String JOINING_PROCESS_INPUT = "joiningProcessId";
+
+    /** What every Method command has in common, whichever statement carried it: what the ledger records and the replay check reads. */
+    private record Call(String cmdId, Target target, String methodNodeId, Object value, String type, java.time.Instant notBefore) {
+        static Call of(CommandProposal.Proposal p) {
+            return new Call(p.cmdId(), p.target(), p.methodNodeId(), p.value(), "Double", p.notBefore());
+        }
+
+        static Call of(WorkOrderCommand.Command c) {
+            return new Call(c.cmdId(), c.target(), c.methodNodeId(), c.joiningProcessId(), "String", c.notBefore());
+        }
+    }
+
     /**
      * The governed Method path: an approved two-signature proposal, checked in the spec's order and
      * executed at most once. Every refusal here returns directly and is never shadowed by log-only:
@@ -533,10 +548,17 @@ public final class NcmdOpcUaBridge implements MqttCallbackExtended {
             return refuseMethod(cmdId, null, null, null, "command.malformed");
         }
         com.fasterxml.jackson.databind.JsonNode envelope;
-        CommandProposal.Proposal claimed;
+        Call claimed;
+        WorkOrderCommand.Command ordered = null;
         try {
             envelope = new com.fasterxml.jackson.databind.ObjectMapper().readTree(body);
-            claimed = CommandProposal.parse(java.util.Base64.getDecoder().decode(envelope.path("payload").asText()));
+            byte[] payload = java.util.Base64.getDecoder().decode(envelope.path("payload").asText());
+            if (WorkOrderCommand.is(payload)) {
+                ordered = WorkOrderCommand.parse(payload);
+                claimed = Call.of(ordered);
+            } else {
+                claimed = Call.of(CommandProposal.parse(payload));
+            }
         } catch (IllegalArgumentException refusal) {
             String code = refusal.getMessage();
             return refuseMethod(cmdId, null, null, null,
@@ -564,6 +586,12 @@ public final class NcmdOpcUaBridge implements MqttCallbackExtended {
             return refuseMethod(cmdId, null, claimed, null, "command.identity.required");
         }
 
+        return ordered != null ? workOrderCommand(envelope, claimed) : setpointCommand(envelope, claimed);
+    }
+
+    /** Steps 2 to 9 for a v2 proposal: one Double input, approved by a person, with a Vor answer as evidence. */
+    private NcmdResponse setpointCommand(com.fasterxml.jackson.databind.JsonNode envelope, Call claimed) {
+        String cmdId = claimed.cmdId();
         // (2)-(4): signatures, window, head and release, evidence, and the precondition the release binds.
         java.time.Clock clock = methodPath.clock();
         CommandProposal.Admitted admitted;
@@ -577,26 +605,24 @@ public final class NcmdOpcUaBridge implements MqttCallbackExtended {
             return refuseMethod(cmdId, null, claimed, e.getMessage(), "command.malformed");
         }
         CommandProposal.Proposal p = admitted.proposal();
+        Call call = claimed;
         String subject = p.proposedBy();
         // The published link names the command node that may call its Method; that node is this edge or nothing.
         CommandLink.Link link = admitted.link();
         if (!group.equals(link.group()) || !edge.equals(link.edge())) {
-            return refuseMethod(cmdId, subject, p, "command.node " + link.group() + "/" + link.edge(), "command.link.mismatch");
+            return refuseMethod(cmdId, subject, call, "command.node " + link.group() + "/" + link.edge(), "command.link.mismatch");
         }
 
         // (5) replay. The reservation at (8) checks again under the ledger's lock.
-        try {
-            if (commandLedger.reserved(group, edge, cmdId, p.notBefore())) {
-                return refuseMethod(cmdId, subject, p, null, "command.replay");
-            }
-        } catch (Exception e) {
-            return refuseMethod(cmdId, subject, p, e.getMessage(), "command.ledger.required");
+        NcmdResponse replayed = replayed(call, subject);
+        if (replayed != null) {
+            return replayed;
         }
 
         // (6) both policies; either one denies.
         Decision d = authorizer.authorize(policy, new CommandRequest(p.target(), p.methodNodeId(), p.value(), "Double", subject));
         if (!d.allowed()) {
-            return refuseMethod(cmdId, subject, p, d.reason(), "command.policy.denied");
+            return refuseMethod(cmdId, subject, call, d.reason(), "command.policy.denied");
         }
         Decision opa;
         try {
@@ -610,7 +636,7 @@ public final class NcmdOpcUaBridge implements MqttCallbackExtended {
             opa = Decision.deny("opa-input-error: " + e.getMessage());
         }
         if (!opa.allowed()) {
-            return refuseMethod(cmdId, subject, p, opa.reason(), "command.opa.denied");
+            return refuseMethod(cmdId, subject, call, opa.reason(), "command.opa.denied");
         }
 
         // (7) the live precondition, over this edge's own session.
@@ -618,32 +644,121 @@ public final class NcmdOpcUaBridge implements MqttCallbackExtended {
             Applier.Sample s = applier.sample(admitted.preconditionNodeId());
             long age = s.sourceTime() == null ? -1 : java.time.Duration.between(s.sourceTime(), clock.instant()).toMillis();
             if (!s.good() || s.sourceTime() == null || age < 0 || age > admitted.maxAgeMs()) {
-                return refuseMethod(cmdId, subject, p, admitted.preconditionNodeId() + " good=" + s.good() + " ageMs=" + age
+                return refuseMethod(cmdId, subject, call, admitted.preconditionNodeId() + " good=" + s.good() + " ageMs=" + age
                         + " maxAgeMs=" + admitted.maxAgeMs(), "command.precondition");
             }
         } catch (Exception e) {
-            return refuseMethod(cmdId, subject, p, admitted.preconditionNodeId() + ": " + e.getMessage(), "command.precondition");
+            return refuseMethod(cmdId, subject, call, admitted.preconditionNodeId() + ": " + e.getMessage(), "command.precondition");
         }
 
+        return execute(call, subject, link.requireEndpoint(),
+                endpoint -> applier.method(p.objectNodeId(), p.methodNodeId(), p.value(), endpoint));
+    }
+
+    /**
+     * Steps 2 to 9 for a command that needs a work order (v3). Admission checks the permit and who co-signed it; the
+     * policies then bound the joining process; the live check is not one node's freshness but the visit: the controller must
+     * say, in one Read, that the permit's unit stands there, in the visit the proposer read, and still does.
+     */
+    private NcmdResponse workOrderCommand(com.fasterxml.jackson.databind.JsonNode envelope, Call call) {
+        String cmdId = call.cmdId();
+        java.time.Clock clock = methodPath.clock();
+        WorkOrderCommand.Admitted admitted;
+        try {
+            admitted = WorkOrderCommand.admit(methodPath.registry(), envelope, clock);
+        } catch (CommandLink.Refusal refusal) {
+            return refuseMethod(cmdId, null, call, refusal.detail(), refusal.getMessage());
+        } catch (IllegalArgumentException refusal) {
+            return refuseMethod(cmdId, null, call, null, refusal.getMessage());
+        } catch (Exception e) {
+            return refuseMethod(cmdId, null, call, e.getMessage(), "command.malformed");
+        }
+        WorkOrderCommand.Command c = admitted.command();
+        WorkOrderCommand.Link link = admitted.link();
+        String subject = c.proposedBy();
+        NcmdResponse replayed = replayed(call, subject);
+        if (replayed != null) {
+            return replayed;
+        }
+
+        Decision d = authorizer.authorize(policy, new CommandRequest(c.target(), c.methodNodeId(), c.joiningProcessId(), "String", subject));
+        if (!d.allowed()) {
+            return refuseMethod(cmdId, subject, call, d.reason(), "command.policy.denied");
+        }
+        Decision opa;
+        try {
+            ActivationPolicy grants = ActivationPolicyStore.load(methodPath.registry());
+            List<String> attests = WorkOrderCommand.mayAttest(grants, c.approvedBy(), link.issuer(), c.streamId())
+                    ? List.of(ActivationAction.ATTEST_WORK_ORDER.json()) : List.of();
+            opa = methodPath.opa().authorize(new OpaMethodAuthorizer.MethodFacts(
+                    subject, grants(grants, subject, c.streamId()), c.approvedBy(), attests,
+                    true, c.notBefore(), c.notAfter(), clock.instant(), true, true,
+                    c.target(), c.methodNodeId(), JOINING_PROCESS_INPUT, "String", c.joiningProcessId(), processes(link, d.ruleId())));
+        } catch (Exception e) {
+            opa = Decision.deny("opa-input-error: " + e.getMessage());
+        }
+        if (!opa.allowed()) {
+            return refuseMethod(cmdId, subject, call, opa.reason(), "command.opa.denied");
+        }
+
+        try {
+            WorkOrderCommand.Visit v = link.visit();
+            List<CommandLink.Source> nodes = List.of(v.present(), v.unit(), v.visit());
+            List<Object> expected = List.of(true, admitted.permit().unitId(), c.visitId());
+            List<Applier.Sample> live = applier.samples(nodes.stream().map(CommandLink.Source::nodeId).toList());
+            for (int i = 0; i < nodes.size(); i++) {
+                Applier.Sample s = live.get(i);
+                long age = s.sourceTime() == null ? -1 : java.time.Duration.between(s.sourceTime(), clock.instant()).toMillis();
+                if (!s.good() || age < 0 || age > nodes.get(i).maxAgeMs() || !expected.get(i).equals(s.value())) {
+                    return refuseMethod(cmdId, subject, call, nodes.get(i).nodeId() + " is " + s.value() + ", expected "
+                            + expected.get(i) + ", good=" + s.good() + " ageMs=" + age + " maxAgeMs=" + nodes.get(i).maxAgeMs(),
+                            "command.workorder.visit");
+                }
+            }
+        } catch (Exception e) {
+            return refuseMethod(cmdId, subject, call, e.getMessage(), "command.workorder.visit");
+        }
+        return execute(call, subject, link.endpoint(),
+                endpoint -> applier.selectJoiningProcess(c.objectNodeId(), c.methodNodeId(), c.joiningProcessId(), endpoint));
+    }
+
+    /** The answer to a cmdId that was reserved before, or null when this one is free. */
+    private NcmdResponse replayed(Call call, String subject) {
+        try {
+            return commandLedger.reserved(group, edge, call.cmdId(), call.notBefore())
+                    ? refuseMethod(call.cmdId(), subject, call, null, "command.replay") : null;
+        } catch (Exception e) {
+            return refuseMethod(call.cmdId(), subject, call, e.getMessage(), "command.ledger.required");
+        }
+    }
+
+    /** The Method call itself, made only on the client whose server the given check accepted. */
+    private interface Invocation {
+        Applier.MethodResult on(java.util.function.Function<Applier.Peer, String> endpoint) throws Exception;
+    }
+
+    /** Steps 7b to 9, the same for every Method: the server, the reservation, the call and its outcome. */
+    private NcmdResponse execute(Call call, String subject, CommandLink.Endpoint endpoint, Invocation invocation) {
+        String cmdId = call.cmdId();
+        java.time.Clock clock = methodPath.clock();
         // (7b) the endpoint. The precondition read opened the session; it must be on the server the link names, not on any
         // server the trust list accepts. Admission already refused a link that names none.
-        CommandLink.Endpoint endpoint = link.requireEndpoint();
         try {
             Applier.Peer peer = applier.peer();
             String why = endpoint.refusal(peer.certificate(), peer.applicationUri());
             if (why != null) {
-                return refuseMethod(cmdId, subject, p, why, "command.link.endpoint");
+                return refuseMethod(cmdId, subject, call, why, "command.link.endpoint");
             }
         } catch (Exception e) {
-            return refuseMethod(cmdId, subject, p, e.getMessage(), "command.link.endpoint");
+            return refuseMethod(cmdId, subject, call, e.getMessage(), "command.link.endpoint");
         }
 
         // (8) the reservation. From here on the cmdId is consumed whatever happens.
         try {
-            if (!commandLedger.reserve(new CommandEvent(group, edge, cmdId, subject, p.methodNodeId(),
-                    String.valueOf(p.value()), "Double", CommandEvent.INTENT, CommandLedger.RESERVED, null,
-                    clock.instant().toString()), p.notBefore())) {
-                return refuseMethod(cmdId, subject, p, null, "command.replay");
+            if (!commandLedger.reserve(new CommandEvent(group, edge, cmdId, subject, call.methodNodeId(),
+                    String.valueOf(call.value()), call.type(), CommandEvent.INTENT, CommandLedger.RESERVED, null,
+                    clock.instant().toString()), call.notBefore())) {
+                return refuseMethod(cmdId, subject, call, null, "command.replay");
             }
         } catch (Exception e) {
             // Not recorded: the ledger is what just failed.
@@ -657,14 +772,13 @@ public final class NcmdOpcUaBridge implements MqttCallbackExtended {
         String detail;
         Applier.MethodResult r = null;
         try {
-            r = applier.method(p.objectNodeId(), p.methodNodeId(), p.value(),
-                    peer -> endpoint.refusal(peer.certificate(), peer.applicationUri()));
+            r = invocation.on(peer -> endpoint.refusal(peer.certificate(), peer.applicationUri()));
             outcome = r.ok() ? "applied" : "method-failed";
             detail = r.detail();
         } catch (Applier.EndpointRefused e) {
             // Not called. The cmdId stays consumed: the reservation stands and the outcome says why nothing happened.
             String full = "command.link.endpoint: " + e.getMessage();
-            record(cmdId, subject, p.methodNodeId(), String.valueOf(p.value()), "Double", CommandEvent.OUTCOME, "denied", full);
+            record(cmdId, subject, call.methodNodeId(), String.valueOf(call.value()), call.type(), CommandEvent.OUTCOME, "denied", full);
             health.denied();
             System.out.println("[BRIDGE] DENY cmd=" + METHOD_METRIC + " cmdId=" + cmdId + " reason=command.link.endpoint ("
                     + e.getMessage() + ") after reservation");
@@ -675,11 +789,11 @@ public final class NcmdOpcUaBridge implements MqttCallbackExtended {
             detail = e.getMessage();
         }
         boolean ok = r != null && r.ok();
-        record(cmdId, subject, p.methodNodeId(), String.valueOf(p.value()), "Double", CommandEvent.OUTCOME, outcome, ok ? null : detail);
+        record(cmdId, subject, call.methodNodeId(), String.valueOf(call.value()), call.type(), CommandEvent.OUTCOME, outcome, ok ? null : detail);
         if (ok) {
             health.applied();
         }
-        System.out.println("[BRIDGE] METHOD cmdId=" + cmdId + " " + p.methodNodeId() + "(" + p.value() + ") ok=" + ok
+        System.out.println("[BRIDGE] METHOD cmdId=" + cmdId + " " + call.methodNodeId() + "(" + call.value() + ") ok=" + ok
                 + (ok ? "" : " reason=command.method.failed outcome=" + outcome));
         return new NcmdResponse(cmdId, ok, ok ? r.output() : null, null,
                 ok ? detail : "failed: command.method.failed (" + outcome + "): " + detail);
@@ -697,6 +811,16 @@ public final class NcmdOpcUaBridge implements MqttCallbackExtended {
         return Map.of();
     }
 
+    /** The same table for a Method that needs a work order: the joining processes the admitting rule lists. */
+    private Map<String, OpaMethodAuthorizer.MethodEntry> processes(WorkOrderCommand.Link link, String ruleId) {
+        for (Rule r : policy.rules()) {
+            if (r.id().equals(ruleId) && r.constraint() != null && r.constraint().allowed() != null) {
+                return Map.of(link.methodNodeId(), OpaMethodAuthorizer.MethodEntry.workOrder(JOINING_PROCESS_INPUT, r.constraint().allowed()));
+            }
+        }
+        return Map.of();
+    }
+
     /** The command grants a principal holds on this stream, by their JSON names, for the OPA input. */
     private static List<String> grants(ActivationPolicy policy, String principal, String stream) {
         List<String> held = new ArrayList<>();
@@ -709,7 +833,6 @@ public final class NcmdOpcUaBridge implements MqttCallbackExtended {
         return held;
     }
 
-    /** A Method refusal before the reservation: one audit entry, outcome denied, and the cmdId stays unreserved. */
     /**
      * A payload that is not one command: refused before any verdict, never shadowed by log-only
      * (there is no command to let through), and worded like the Method path's refusals.
@@ -720,10 +843,11 @@ public final class NcmdOpcUaBridge implements MqttCallbackExtended {
         return NcmdResponse.apply(cmdId, false, "denied: command.malformed: " + why);
     }
 
-    private NcmdResponse refuseMethod(String cmdId, String subject, CommandProposal.Proposal p, String why, String reason) {
+    /** A Method refusal before the reservation: one audit entry, outcome denied, and the cmdId stays unreserved. */
+    private NcmdResponse refuseMethod(String cmdId, String subject, Call p, String why, String reason) {
         String full = why == null ? reason : reason + ": " + why;
         record(cmdId, subject, p == null ? METHOD_METRIC : p.methodNodeId(), p == null ? null : String.valueOf(p.value()),
-                p == null ? null : "Double", CommandEvent.INTENT, "denied", full);
+                p == null ? null : p.type(), CommandEvent.INTENT, "denied", full);
         health.denied();
         System.out.println("[BRIDGE] DENY cmd=" + METHOD_METRIC + " cmdId=" + cmdId + " reason=" + reason
                 + (why == null ? "" : " (" + why + ")"));

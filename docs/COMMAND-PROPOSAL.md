@@ -134,6 +134,82 @@ The RESULT answer: on success `ok` is true, `value` is the Method's first output
 
 Gate `scripts/run-endpoint-binding-gate.sh` (G5) executes HiveMQ CE, two simulators requiring the edge's identity (sim A on 48400 and sim B on 48401, each minting its certificate at start, both certificates present in the edge's trust list), and Heimdall restarted against one or the other. Test releases are published from the `vor-read` fixture re-pinned to live certificates with `scripts/pin-server-certificate.py`. Individual legs verify publication refusals on invalid thumbprints or `applicationUri` values, successful execution on matching simulators (G5a, G5d), pre-reservation refusals with `command.link.endpoint` when targeted at unlisted simulators (G5b, G5e) or contract 2.25.0 releases (G5c), and trust-list rejection into `rejected/` (G5f). Reconnect behavior between the two comparisons is covered by unit test `NcmdBridgeMethodTest`. A negative control with both comparisons disabled causes G5b to fail because sim B's Method is called.
 
+## Work-order commands (v3)
+
+`command-proposal/v3` is the statement for a command that may be made only for a work order. Its predicate type is `https://github.com/yggdrasil-iiot/bifrost/attestation/command-proposal/v3`. It uses the same DSSE envelope and in-toto Statement v1 format as v2. `command-proposal/v2` is unchanged and remains in use for setpoints. A v2 proposal targeting a Method that requires a work order is refused with `command.workorder.required`.
+
+### Statement
+
+The predicate has exactly nine fields:
+
+- `cmdId`
+- `streamId`
+- `target`: `{group, edge, device}`
+- `method`: `{objectNodeId, methodNodeId, joiningProcessId}`
+- `visitId`: the visit identifier the proposer read from the controller
+- `validity`: `{notBefore, notAfter}`
+- `proposedBy`
+- `approvedBy`: the co-signer
+- `evidence`: `{mediaType, base64}` or `null`
+
+The statement carries three subjects: `head`, `release`, and `evidence`. When `evidence` is `null`, there are two subjects (`head` and `release`).
+
+The released command binding (mapping contract 2.31.0) declares that a work order is required, who issues it, how long a command may stay valid (`maxValiditySeconds`), and which three nodes hold the unit, the visit, and presence. None of these values come from the statement.
+
+### Work permit
+
+The `evidence` field contains the work permit: one CloudEvents 1.0 event, byte for byte as the execution system wrote it.
+
+- `mediaType` is `application/cloudevents+json`.
+- `dataschema` is `urn:bifrost:schema:work-permit:1.0.0`.
+- `data` contains exactly five fields: `orderId`, `unitId`, `equipment`, `joiningProcessId`, and `arrivalEventId`. All five must be non-empty strings.
+
+The permit carries `arrivalEventId`; it is not compared with the controller's `visitId`, because the two identifiers have different owners.
+
+### Grants
+
+A v3 proposal requires two signatures: the proposer (for example, a line controller) and the execution system (`approvedBy`).
+
+The co-signer must hold the `attest_work_order` grant in `identity/activation-policy.json`:
+
+- `target`: `work-order`
+- `kind`: the issuer it speaks for (the CloudEvents `source`)
+- `ref`: the stream
+
+`approve_command` does not stand in for `attest_work_order`.
+
+### Checks
+
+Heimdall does not call the execution system. A command stays valid for at most `maxValiditySeconds`, and the visit check covers a unit that has left.
+
+Heimdall checks a v3 proposal in the following order:
+
+1. Transport and shape checks as for v2.
+2. Proposer signature check (`command.signature`).
+3. Head and release check (`command.head.mismatch`), and resolution of the single 2.31.0 link for the Method (`command.link.missing`, `command.link.ambiguous`, `command.link.mismatch`, `command.link.endpoint`).
+4. Work permit presence and form check (`command.workorder.required`).
+5. Exactly two signatures, with the second signature from `approvedBy` (`command.signature`).
+6. Permit `source` matches the link's issuer and `approvedBy` holds `attest_work_order` for that issuer (`command.workorder.issuer`).
+7. Permit `equipment` and `joiningProcessId` equal those in the command (`command.workorder.mismatch`).
+8. Validity window is no longer than the link's `maxValiditySeconds` and the current time is inside the window (`command.window`).
+9. Replay, command policy, and OPA checks.
+10. One `Read` of the three nodes: presence is `true`, the unit equals the permit's `unitId`, and the visit equals the statement's `visitId`, with each value `Good` and no older than its `maxAgeMs` (`command.workorder.visit`).
+11. Endpoint, reservation, and call as for v2.
+
+The permit is checked before the co-signature on purpose: a command signed by two parties without a work order is refused for the missing work order.
+
+### Method
+
+The Method is OPC 40450-1 `SelectJoiningProcess`. It is called with an empty `productInstanceUri` and a structure in which only `JoiningProcessId` is set. The structure is encoded from the definition served by the called server.
+
+The call counts as applied only when the call status is `Good` and its status output is `0`. Any other status output produces outcome `method-failed`.
+
+### Policies
+
+In the command policy, a rule's constraint may be `{"type": "String", "allowed": [...]}`, defining a closed list of permitted values. A `String` constraint without an `allowed` list admits nothing. The policy lint refuses an `allowed` list used with another type, an empty list, or a list combined with `min` or `max` (`lint-6`).
+
+In the OPA policy `command_method`, the entry Heimdall builds for a work-order Method sets `workOrder` to `true` and includes the `allowed` list. When `workOrder` is `true`, the co-signer must hold `attest_work_order` instead of `approve_command`, and the single input must be a string from the `allowed` list.
+
 ## Reason codes
 
 - `command.malformed` - not a statement of this shape, a bad base64 field, or evidence that does not parse.
@@ -152,6 +228,10 @@ Gate `scripts/run-endpoint-binding-gate.sh` (G5) executes HiveMQ CE, two simulat
 - `command.opa.denied` - the OPA policy denies or fails to evaluate.
 - `command.precondition` - the precondition cannot be resolved from the pinned release, the live sample is not Good, or it is older than `maxAgeMs`.
 - `command.method.failed` - the call returned a non-Good status or a non-Good input argument result, or its outcome is unknown; the `cmdId` stays consumed.
+- `command.workorder.required` - the Method needs a work order and the statement carries no work permit of the published form, or is a v2 proposal.
+- `command.workorder.issuer` - the permit's source is not the issuer the link names, or the co-signer holds no `attest_work_order` grant for it.
+- `command.workorder.mismatch` - the permit is for other equipment or another joining process; the detail names the field.
+- `command.workorder.visit` - the controller does not say that the permit's unit stands there in the statement's visit, or its values are not Good or not fresh.
 - `command.link.missing` - the release has no command binding for (`target.device`, `methodNodeId`).
 - `command.link.ambiguous` - more than one command binding for that key.
 - `command.link.mismatch` - the proposal or its evidence differs from the link; the detail names the field.

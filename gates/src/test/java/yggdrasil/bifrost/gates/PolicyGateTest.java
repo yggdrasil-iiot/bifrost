@@ -44,6 +44,15 @@ class PolicyGateTest {
         assertEquals(1, PolicyGate.run(new String[]{ write(d,"p.json",bad).toString() }));
     }
 
+    @Test void allowedIsAListOfStringsAlone(@TempDir Path d) throws Exception {  // lint-6
+        String number = "\"type\":\"Double\",\"min\":0,\"max\":3000";
+        assertEquals(0, PolicyGate.run(new String[]{ write(d,"p.json",GOOD.replace(number, "\"type\":\"String\",\"allowed\":[\"TP-10\"]")).toString() }));
+        for (String bad : new String[]{"\"type\":\"String\",\"allowed\":[]", "\"allowed\":[\"TP-10\"]", "\"type\":\"Double\",\"allowed\":[\"TP-10\"]",
+                "\"type\":\"String\",\"allowed\":[\"TP-10\"],\"max\":1"}) {
+            assertEquals(1, PolicyGate.run(new String[]{ write(d,"p.json",GOOD.replace(number, bad)).toString() }), bad);
+        }
+    }
+
     @Test void typeOnlyConstraint_returnsZero(@TempDir Path d) throws Exception {  // ranges migrated to the conformance model (a98e3cf): a type-only constraint is valid
         String ok = """
             {"version":"1.0.0","rules":[

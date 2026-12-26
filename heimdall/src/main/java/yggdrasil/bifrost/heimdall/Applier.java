@@ -54,6 +54,21 @@ public interface Applier {
         throw new UnsupportedOperationException("method");
     }
 
+    /** Read several nodes in one Read, in order: what the visit check compares belongs to one moment. */
+    default java.util.List<Sample> samples(java.util.List<String> nodeIds) throws Exception {
+        throw new UnsupportedOperationException("samples");
+    }
+
+    /**
+     * Call OPC 40450-1 {@code SelectJoiningProcess} with an empty productInstanceUri and a JoiningProcessId alone, under the
+     * same {@code endpoint} rule as {@link #method}. {@code ok} only when the call and its arguments are Good and the
+     * Method's own {@code status} output is 0: a tool that refuses a selection answers Good with another status.
+     */
+    default MethodResult selectJoiningProcess(String objectNodeId, String methodNodeId, String joiningProcessId,
+            Function<Peer, String> endpoint) throws Exception {
+        throw new UnsupportedOperationException("selectJoiningProcess");
+    }
+
     /**
      * The server the current session authenticated: the server certificate it presented (DER) and the ApplicationUri of
      * the endpoint description the session was created on. Opens the session if there is none.

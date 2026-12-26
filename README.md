@@ -168,7 +168,7 @@ sim은 `Line1/Mixer1`, `Line1/Mixer2`, `BodyShop/Weld1` 외에도 forseti의 시
 ## 빌드 및 테스트
 
 ```bash
-mvn install     # Java 17 · 1,387 tests (core 970 · heimdall 188 · gates 158 · sim 71)
+mvn install     # Java 17 · 1,399 tests (core 972 · heimdall 197 · gates 159 · sim 71)
                 # also writes target/bifrost-sbom.{json,xml} — one CycloneDX 1.6 SBOM
                 # for the whole reactor (45 components, licences resolved)
 ```
