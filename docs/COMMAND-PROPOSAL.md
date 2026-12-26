@@ -188,9 +188,9 @@ Heimdall checks a v3 proposal in the following order:
 2. Proposer signature check (`command.signature`).
 3. Head and release check (`command.head.mismatch`), and resolution of the single 2.31.0 link for the Method (`command.link.missing`, `command.link.ambiguous`, `command.link.mismatch`, `command.link.endpoint`).
 4. Work permit presence and form check (`command.workorder.required`).
-5. Exactly two signatures, with the second signature from `approvedBy` (`command.signature`).
-6. Permit `source` matches the link's issuer and `approvedBy` holds `attest_work_order` for that issuer (`command.workorder.issuer`).
-7. Permit `equipment` and `joiningProcessId` equal those in the command (`command.workorder.mismatch`).
+5. Permit `equipment` and `joiningProcessId` equal those in the command (`command.workorder.mismatch`).
+6. Exactly two signatures, with the second signature from `approvedBy` (`command.signature`).
+7. Permit `source` matches the link's issuer and `approvedBy` holds `attest_work_order` for that issuer (`command.workorder.issuer`).
 8. Validity window is no longer than the link's `maxValiditySeconds` and the current time is inside the window (`command.window`).
 9. Replay, command policy, and OPA checks.
 10. One `Read` of the three nodes: presence is `true`, the unit equals the permit's `unitId`, and the visit equals the statement's `visitId`, with each value `Good` and no older than its `maxAgeMs` (`command.workorder.visit`).

@@ -129,10 +129,10 @@ public final class WorkOrderCommand {
     }
 
     /** The edge's admission, in order: the proposer's signature; the head and release this registry serves; the released
-     *  link; a work permit; the co-signature; the co-signer's right to speak for the issuer the link names; the permit
-     *  against the command; the validity window. A missing permit is named before a missing co-signature, so a command two
-     *  people signed without a work order is refused for the work order. What stands at the equipment now is the edge's to
-     *  read. */
+     *  link; a work permit; the permit against the command; the co-signature; the co-signer's right to speak for the issuer
+     *  the link names; the validity window. A missing or different permit is named before a missing co-signature: the
+     *  execution system does not co-sign a command its own work order contradicts, so the work order is the reason to
+     *  give. What stands at the equipment now is the edge's to read. */
     public static Admitted admit(Path registry, JsonNode envelope, Clock clock) throws Exception {
         require(envelope != null && envelope.isObject() && envelope.path("signatures").isArray(), "command.signature");
         byte[] payload;
@@ -143,14 +143,14 @@ public final class WorkOrderCommand {
         JsonNode head = CommandProposal.head(registry, c.streamId(), c.statement().path("subject"), clock);
         Link link = resolve(CommandLink.Release.of(registry, head), c);
         Permit permit = permit(c);
+        if (!permit.equipment().equals(c.target().device())) throw new CommandLink.Refusal("command.workorder.mismatch", "equipment " + permit.equipment());
+        if (!permit.joiningProcessId().equals(c.joiningProcessId()))
+            throw new CommandLink.Refusal("command.workorder.mismatch", "joiningProcessId " + permit.joiningProcessId());
         require(envelope.path("signatures").size() == 2, "command.signature");
         verify(envelope, keys, List.of(c.proposedBy(), c.approvedBy()));
         if (!permit.source().equals(link.issuer())) throw new CommandLink.Refusal("command.workorder.issuer", "source " + permit.source());
         if (!mayAttest(ActivationPolicyStore.load(registry), c.approvedBy(), link.issuer(), c.streamId()))
             throw new CommandLink.Refusal("command.workorder.issuer", "approvedBy " + c.approvedBy());
-        if (!permit.equipment().equals(c.target().device())) throw new CommandLink.Refusal("command.workorder.mismatch", "equipment " + permit.equipment());
-        if (!permit.joiningProcessId().equals(c.joiningProcessId()))
-            throw new CommandLink.Refusal("command.workorder.mismatch", "joiningProcessId " + permit.joiningProcessId());
         Instant now = clock.instant();
         if (Duration.between(c.notBefore(), c.notAfter()).compareTo(Duration.ofSeconds(link.maxValiditySeconds())) > 0)
             throw new CommandLink.Refusal("command.window", "longer than " + link.maxValiditySeconds() + "s");

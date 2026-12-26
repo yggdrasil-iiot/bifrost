@@ -303,6 +303,8 @@ class NcmdBridgeWorkOrderTest {
             ObjectNode e = permit();
             ((ObjectNode) e.get("data")).put(change[0], change[1]);
             refused(command(e, "sindri", "sindri", p -> {}), "command.workorder.mismatch: " + change[0]);
+            // The execution system does not co-sign such a command; the reason is still the work order.
+            refused(command(e, null, "sindri", p -> {}), "command.workorder.mismatch: " + change[0]);
         }
         refused(ordered(p -> ((ObjectNode) p.get("target")).put("device", "synthetic-site:line2:station1:nutrunner2")), "command.link.mismatch: device");
         refused(ordered(p -> ((ObjectNode) p.get("method")).put("methodNodeId", METHOD.replace("Nutrunner1", "Nutrunner2"))), "command.link.missing");
