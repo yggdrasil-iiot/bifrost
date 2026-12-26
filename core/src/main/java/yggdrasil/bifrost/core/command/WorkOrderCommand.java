@@ -188,7 +188,8 @@ public final class WorkOrderCommand {
         Map<String, JsonNode> evidence = new HashMap<>(), hierarchies = new HashMap<>();
         Map<String, String> sets = new HashMap<>();
         List<JsonNode> hits = new ArrayList<>();
-        for (JsonNode e : r.json("payload/proposal.json", "command.link.missing", "release").path("files")) {
+        JsonNode listing = r.json("payload/proposal.json", "command.link.missing", "release");
+        for (JsonNode e : listing.path("files")) {
             String key = text(e, "id") + "@" + text(e, "version"), path = "payload/" + text(e, "path");
             switch (text(e, "kind")) {
                 case "evidence-artifact" -> evidence.put(key, r.json(path, "command.link.mismatch", "release-file"));
@@ -209,7 +210,7 @@ public final class WorkOrderCommand {
         mismatch(mappings != null, "visit.mappingSetRef");
         CommandLink.Source[] nodes = new CommandLink.Source[3];
         String[] ids = {"unitMappingId", "visitMappingId", "presentMappingId"};
-        for (int i = 0; i < 3; i++) nodes[i] = r.source(mappings, text(v, ids[i]), "command.link.mismatch");
+        for (int i = 0; i < 3; i++) nodes[i] = r.source(listing, mappings, text(v, ids[i]), "command.link.mismatch");
         return new Link(text(l, "id"), text(l, "version"), text(l.path("command"), "group"), text(l.path("command"), "edge"), device,
             text(l.path("method"), "objectNodeId"), methodNodeId,
             text(l.path("workOrder"), "issuer"), l.path("maxValiditySeconds").asLong(), new Visit(nodes[0], nodes[1], nodes[2]),

@@ -76,16 +76,21 @@ public final class CommandLink {
 
         /** The OPC UA node behind one mapping of a mapping set and that mapping's freshness bound, or a refusal with code. */
         Source source(String mappingSetPath, String mappingId, String code) throws Exception {
+            return source(json("payload/proposal.json", code, "release"), mappingSetPath, mappingId, code);
+        }
+        /** The same, from the release's own listing: only the source definition the mapping names is read, so the cost of
+         *  one command does not grow with the signals of the other equipment in the release. */
+        Source source(JsonNode listing, String mappingSetPath, String mappingId, String code) throws Exception {
             JsonNode mapping = null;
             for (JsonNode m : json(mappingSetPath, code, "mapping-set").path("mappings")) if (text(m, "mappingId").equals(mappingId)) mapping = m;
             require(mapping != null && text(mapping.path("valueRef"), "kind").equals("source") && mapping.path("temporalPolicy").path("maxAgeMs").canConvertToLong()
                 && mapping.path("temporalPolicy").path("maxAgeMs").asLong() > 0, code);
             JsonNode ref = mapping.path("valueRef").path("sourceRef");
             String node = null;
-            for (String path : new TreeSet<>(files.keySet())) {
-                if (!path.startsWith("payload/sources/")) continue;
-                JsonNode src = json(path, code, "source");
-                if (!text(src, "kind").equals("source-definition") || !text(src, "id").equals(text(ref, "id")) || !text(src, "version").equals(text(ref, "version"))) continue;
+            for (JsonNode e : listing.path("files")) {
+                if (!text(e, "kind").equals("source-definition") || !text(e, "id").equals(text(ref, "id")) || !text(e, "version").equals(text(ref, "version"))) continue;
+                JsonNode src = json("payload/" + text(e, "path"), code, "source");
+                require(text(src, "kind").equals("source-definition") && text(src, "id").equals(text(ref, "id")) && text(src, "version").equals(text(ref, "version")), code);
                 JsonNode a = src.path("access");
                 require(node == null && text(a, "kind").equals("opcua-node") && text(a, "identifierType").equals("string")
                     && !text(a, "namespaceUri").isEmpty() && !text(a, "identifier").isEmpty(), code);
