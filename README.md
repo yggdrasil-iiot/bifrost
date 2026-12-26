@@ -128,6 +128,7 @@ scripts/run-write-exclusivity-gate.sh      # the edge presents an X.509 identity
 scripts/run-command-identity-gate.sh       # a command carries a verified requester; the rule's principal is enforced
 scripts/run-command-ledger-gate.sh         # commands leave a chained record: intent before the plant is touched, outcome after
 scripts/run-command-method-gate.sh         # an approved two-signature command proposal reaches the plant through Heimdall's method path once, and only once
+scripts/run-command-work-order-gate.sh     # a tool selects a joining process only for the unit it was ordered for, while that unit stands there
 scripts/run-command-node-gate.sh           # Heimdall is its own Sparkplug edge node (the command edge) and leaves the data edge to Muninn
 scripts/run-endpoint-binding-gate.sh       # a command link names the OPC UA server it may call; Heimdall calls no other, not even one its trust list accepts
 scripts/run-activation-gate.sh             # T3 — four-eyes SoD, content seal, rollback, edge bind
@@ -168,7 +169,7 @@ sim은 `Line1/Mixer1`, `Line1/Mixer2`, `BodyShop/Weld1` 외에도 forseti의 시
 ## 빌드 및 테스트
 
 ```bash
-mvn install     # Java 17 · 1,399 tests (core 972 · heimdall 197 · gates 159 · sim 71)
+mvn install     # Java 17 · 1,402 tests (core 975 · heimdall 197 · gates 159 · sim 71)
                 # also writes target/bifrost-sbom.{json,xml} — one CycloneDX 1.6 SBOM
                 # for the whole reactor (45 components, licences resolved)
 ```

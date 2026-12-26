@@ -1,9 +1,11 @@
 package yggdrasil.bifrost.core.command;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.*;
 import yggdrasil.bifrost.core.acl.Target;
 import yggdrasil.bifrost.core.activation.*;
 import yggdrasil.bifrost.core.identity.*;
+import yggdrasil.bifrost.core.mapping.MappingRegistry;
 import java.nio.file.Path;
 import java.time.*;
 import java.util.*;
@@ -50,6 +52,41 @@ public final class WorkOrderCommand {
     /** Whether a payload claims to be this statement; anything else is left to CommandProposal. */
     public static boolean is(byte[] payload) {
         try {return text(JSON.readTree(payload), "predicateType").equals(PREDICATE);} catch (Exception e) {return false;}
+    }
+
+    /** The signed proposal and what it names. */
+    public record Proposed(ObjectNode envelope, Command command) {}
+
+    /** A proposal by the line's controller for one released Method. The target and the Object come from the release's own
+     *  link, so the proposer names only the Method, the joining process and the visit it read. {@code permit} is the work
+     *  permit byte for byte, or null for a command without a work order; that one is refused at the edge, not here. */
+    public static Proposed propose(Path registry, String stream, String methodNodeId, String joiningProcessId, String visitId, byte[] permit,
+                                   String proposer, Path proposerKey, String approvedBy, Duration validity, Clock clock) throws Exception {
+        JsonNode head = new MappingRegistry(registry, clock, () -> {}).verifyHead(stream).path("head");
+        Link link = find(CommandLink.Release.of(registry, head), methodNodeId);
+        ObjectNode s = object().put("_type", STATEMENT);
+        ArrayNode subject = s.putArray("subject");
+        subject(subject, "heads/" + stream + ".json", sha(registry.resolve("mappings/heads/" + stream + ".json")));
+        subject(subject, "releases/" + text(head, "id") + "/" + text(head, "version") + "/release.json", text(head, "sha256"));
+        if (permit != null) subject(subject, "evidence", sha(permit));
+        ObjectNode p = s.put("predicateType", PREDICATE).putObject("predicate");
+        p.put("cmdId", java.util.UUID.randomUUID().toString()).put("streamId", stream);
+        p.putObject("target").put("group", link.group()).put("edge", link.edge()).put("device", link.device());
+        p.putObject("method").put("objectNodeId", link.objectNodeId()).put("methodNodeId", link.methodNodeId()).put("joiningProcessId", joiningProcessId);
+        Instant from = clock.instant().truncatedTo(java.time.temporal.ChronoUnit.SECONDS);
+        p.put("visitId", visitId).putObject("validity").put("notBefore", from.toString()).put("notAfter", from.plus(validity).toString());
+        p.put("proposedBy", proposer).put("approvedBy", approvedBy);
+        if (permit == null) p.putNull("evidence");
+        else p.putObject("evidence").put("mediaType", PERMIT_MEDIA_TYPE).put("base64", Base64.getEncoder().encodeToString(permit));
+        byte[] payload = JSON.writeValueAsBytes(s);
+        Command command = parse(payload);
+        KeyFileSigner signer = KeyFileSigner.create(proposer, proposerKey, AuthorizedKeys.load(registry), clock);
+        require(signer.preflight().isEmpty(), "command.signature");
+        return new Proposed(Dsse.envelope(Dsse.IN_TOTO, payload, List.of(new Dsse.Signature(proposer, signer.signRaw(Dsse.pae(Dsse.IN_TOTO, payload))))), command);
+    }
+
+    private static void subject(ArrayNode to, String name, String sha256) {
+        to.addObject().put("name", name).putObject("digest").put("sha256", sha256);
     }
 
     /** The statement's shape, with no registry and no clock. */
@@ -140,6 +177,14 @@ public final class WorkOrderCommand {
 
     /** The release's one 2.31.0 link for the Method, and the command naming what that link names. */
     static Link resolve(CommandLink.Release r, Command c) throws Exception {
+        Link l = find(r, c.methodNodeId());
+        mismatch(c.target().device().equals(l.device()), "device");
+        mismatch(c.target().group().equals(l.group()) && c.target().edge().equals(l.edge()), "command");
+        mismatch(c.objectNodeId().equals(l.objectNodeId()), "method.objectNodeId");
+        return l;
+    }
+
+    private static Link find(CommandLink.Release r, String methodNodeId) throws Exception {
         Map<String, JsonNode> evidence = new HashMap<>(), hierarchies = new HashMap<>();
         Map<String, String> sets = new HashMap<>();
         List<JsonNode> hits = new ArrayList<>();
@@ -151,7 +196,7 @@ public final class WorkOrderCommand {
                 case "mapping-set" -> sets.put(key, path);
                 case CommandLink.KIND -> {
                     JsonNode l = r.json(path, "command.link.mismatch", "release-file");
-                    if (text(l, "schemaVersion").equals(LINK_VERSION) && text(l.path("method"), "methodNodeId").equals(c.methodNodeId())) hits.add(l);
+                    if (text(l, "schemaVersion").equals(LINK_VERSION) && text(l.path("method"), "methodNodeId").equals(methodNodeId)) hits.add(l);
                 }
                 default -> {}
             }
@@ -162,13 +207,11 @@ public final class WorkOrderCommand {
         String device = device(hierarchies.get(text(eq, "id") + "@" + text(eq, "version")), text(eq, "equipmentInstanceId"));
         String mappings = sets.get(text(set, "id") + "@" + text(set, "version"));
         mismatch(mappings != null, "visit.mappingSetRef");
-        mismatch(c.target().device().equals(device), "device");
-        mismatch(c.target().group().equals(text(l.path("command"), "group")) && c.target().edge().equals(text(l.path("command"), "edge")), "command");
-        mismatch(c.objectNodeId().equals(text(l.path("method"), "objectNodeId")), "method.objectNodeId");
         CommandLink.Source[] nodes = new CommandLink.Source[3];
         String[] ids = {"unitMappingId", "visitMappingId", "presentMappingId"};
         for (int i = 0; i < 3; i++) nodes[i] = r.source(mappings, text(v, ids[i]), "command.link.mismatch");
-        return new Link(text(l, "id"), text(l, "version"), c.target().group(), c.target().edge(), device, c.objectNodeId(), c.methodNodeId(),
+        return new Link(text(l, "id"), text(l, "version"), text(l.path("command"), "group"), text(l.path("command"), "edge"), device,
+            text(l.path("method"), "objectNodeId"), methodNodeId,
             text(l.path("workOrder"), "issuer"), l.path("maxValiditySeconds").asLong(), new Visit(nodes[0], nodes[1], nodes[2]),
             CommandLink.endpoint(r, l.path("endpointRef"), evidence));
     }
