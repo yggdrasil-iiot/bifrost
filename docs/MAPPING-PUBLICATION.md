@@ -235,3 +235,9 @@ It writes four complete registries:
 - `rebound/registry`: `base` plus release `1.2.0`, head version `2`. The table moves to `1.1.0` and approves the prims of `station2` and `station3` the other way round; no semantic definition changes.
 
 The script verifies each head with `mapping verify-head`, checks that release `1.0.0` is byte-identical across registries and that a non-head base fails with `mapping.base-conflict`, and recomputes per-equipment definition hashes (`nutrunner2` only in `revised`, none in `base`, `republished` or `rebound`). It also writes `SHA256SUMS` and `summary.json`. Private keys are deleted on exit unless `KEEP_KEYS=1`. Keys, signatures, and hashes vary per run, and head attestations expire after 90 days.
+
+### Next release on an existing registry
+
+`scripts/publish-next-release.sh <registry> <bundle> <version> <out>` publishes one exported bundle as the next release on a copy of a test registry whose private keys are gone, leaving the input registry and the bundle unchanged. A consumer keeps the earlier releases byte for byte so a scene authored against one of them can still be judged against the new head, and the script checks that they are byte-identical. Both principals receive a successor key with `gates identity rotate-key`, while the retired keys stay registered and keep verifying the earlier releases; the new private keys are deleted on exit unless `KEEP_KEYS=1`.
+
+In the bundle, the script sets only the base release, the submission version, and the two hashes that follow from them. It writes `registry/`, `SHA256SUMS`, and `summary.json` to `<out>`, which must not exist, with the new head valid for 90 days. A version whose approval id is already used is refused with `mapping.approval-id-conflict`, and a bundle for another stream is refused before anything is signed.
