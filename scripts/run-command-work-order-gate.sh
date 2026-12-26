@@ -26,7 +26,6 @@
 #   # expect: [GATE] PASS run-command-work-order-gate.sh ... exit 0
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export REQUIRE_SIGNED_ACTIVATION=off REQUIRE_SIGNED_COMMAND=off
 NC=false
 [ "${1:-}" = "--negative-control" ] && NC=true
 command -v cygpath >/dev/null 2>&1 || cygpath() { printf '%s\n' "${@: -1}"; }
@@ -63,10 +62,10 @@ fi
 H="$ROOT/heimdall/target/bifrost-heimdall.jar"; S="$ROOT/sim/target/bifrost-sim.jar"; G="$ROOT/gates/target/bifrost-gates.jar"
 gates() { java -jar "$G" "$@" >>"$CLI_LOG" 2>&1; }
 
-rm -rf "$WORK"; mkdir -p "$WORK/reg/identity" "$WORK/pki" "$WORK/trust/trusted/certs"
+rm -rf "$WORK"; mkdir -p "$WORK/reg/identity" "$WORK/pki"
 : > "$CLI_LOG"; : > "$EDGE_LOG"
 
-echo "[GATE] step 1: keys, grants and the edge's list of joining processes"
+echo "[GATE] step 1: keys and grants"
 for who in proposer approver line-controller operator sindri; do
   java -cp "$G" yggdrasil.bifrost.gates.IdentityGate keygen "$who" --out "$WORK/pki" 2>/dev/null | head -1 > "$WORK/pki/$who.line" &
 done
@@ -82,20 +81,11 @@ cat > "$WORK/reg/identity/activation-policy.json" <<'JSON'
  {"id":"operator-approves","principal":"operator","action":"approve_command","target":"command","kind":"method","ref":"line2"},
  {"id":"sindri-attests","principal":"sindri","action":"attest_work_order","target":"work-order","kind":"urn:sindri:line2","ref":"line2"}]}
 JSON
-cat > "$WORK/reg/policy.json" <<JSON
-{"version":"1.0.0","default":"deny","rules":[
- {"id":"select-joining-process","principal":"line-controller","target":{"group":"$GROUP","edge":"$EDGE","device":"$DEVICE"},
-  "command":"$METHOD","constraint":{"type":"String","allowed":["TP-10","TP-17"]}}]}
-JSON
-
-export MQTT_URL="tcp://localhost:1883" OPCUA_URL="opc.tcp://localhost:48400" SPB_GROUP="$GROUP" SPB_EDGE="$EDGE" HEALTH_PORT=0
-export REGISTRY_PATH="$WORK/reg" POLICY_PATH="$WORK/reg/policy.json" COMMAND_LEDGER_PATH="$WORK/ledger"
-export HEIMDALL_IDENTITY_DIR="$WORK/edge-pki" HEIMDALL_SERVER_TRUST_DIR="$WORK/trust"
-
 wait_line() { for _ in $(seq 1 "$3"); do grep -qE "$2" "$1" 2>/dev/null && return 0; sleep 1; done; return 1; }
 
 echo "[GATE] step 2: broker, the sim, and a release that names the sim's certificate"
-THUMB="$(java -cp "$H" yggdrasil.bifrost.heimdall.EdgeIdentity --print-thumbprint "$HEIMDALL_IDENTITY_DIR" \
+MQTT_URL="tcp://localhost:1883"
+THUMB="$(java -cp "$H" yggdrasil.bifrost.heimdall.EdgeIdentity --print-thumbprint "$WORK/identity" \
     "urn:bifrost:heimdall:Bifrost-Line2:$EDGE" 2>/dev/null | tr -d '\r')"
 [ -n "$THUMB" ] || fail "could not mint the edge identity"
 broker_boots() { docker compose -f "$COMPOSE" logs hivemq-ce 2>/dev/null | grep -c "Started HiveMQ in" || true; }
@@ -105,14 +95,28 @@ SIM_REQUIRE_IDENTITY=on SIM_GOVERNED_THUMBPRINT="$THUMB" SIM_SERVER_CERT_OUT="$W
 SIM_PID=$!; PIDS+=("$SIM_PID")
 wait_line "$SIM_LOG" "OPC-UA sim listening" 60 || fail "the sim did not start"
 [ -s "$WORK/sim-server.der" ] || fail "the sim did not export its server certificate"
-cp "$WORK/sim-server.der" "$WORK/trust/trusted/certs/sim-server.der"
 python scripts/line2-joining-bundle.py "$WORK/bundle" "$WORK/sim-server.der" || fail "could not write the bundle"
 SIGNERS=(--by proposer --by-key "$WORK/pki/proposer.key" --approved-by approver --approved-by-key "$WORK/pki/approver.key")
 gates mapping approve "$WORK/reg" "$WORK/bundle" approval-line2-joining "${SIGNERS[@]}" || fail "mapping approve failed"
 gates mapping publish "$WORK/reg" "$WORK/bundle" line2-joining 1.0.0 --approval approval-line2-joining "${SIGNERS[@]}" || fail "mapping publish failed"
 for _ in $(seq 1 90); do [ "$(broker_boots)" -gt "$B0" ] && break; sleep 1; done
 [ "$(broker_boots)" -gt "$B0" ] || fail "HiveMQ CE never reported 'Started HiveMQ'"
-java -jar "$H" >>"$EDGE_LOG" 2>&1 &
+
+echo "[GATE] step 3: the edge is installed from the kit its release yields"
+KIT="$WORK/kit"
+gates edge-kit build "$WORK/reg" --stream line2 --group "$GROUP" --edge "$EDGE" --out "$KIT" --broker "$MQTT_URL" --server "opc.tcp://localhost:48400" \
+  || fail "could not build the kit"
+gates edge-kit check "$KIT" && fail "a kit nobody filled in passed its check"
+mv "$WORK/identity" "$KIT/identity"
+CAND=("$KIT"/trust/candidates/*.der)
+[ "${#CAND[@]}" = 1 ] && cmp -s "${CAND[0]}" "$WORK/sim-server.der" || fail "the candidate is not the certificate the sim shows"
+mv "${CAND[0]}" "$KIT/trust/trusted/certs/"
+# The person's part: who may command the tool, and which joining processes.
+sed -i 's/,,$/,line-controller,TP-10;TP-17/' "$KIT/policy/grants.csv"
+gates edge-kit policy "$KIT" || fail "could not write the policy"
+gates policy "$KIT/policy/policy.json" || fail "the policy does not pass the policy gate"
+gates edge-kit check "$KIT" || fail "the filled kit does not pass its check"
+(cd "$KIT" && set -a && . ./edge.env && set +a && HEALTH_PORT=0 exec java -jar "$H") >>"$EDGE_LOG" 2>&1 &
 PIDS+=("$!")
 wait_line "$EDGE_LOG" "\[BRIDGE\] ready" 60 || fail "Heimdall did not start"
 
@@ -154,7 +158,7 @@ send w1 TP-17 "$WORK/ordered.permit" sindri 30
 wait_line "$EDGE_LOG" "METHOD cmdId=$CMD .*\(TP-17\) ok=true" 20 || fail "W1 the Method was not applied"
 echo "[GATE] W1 propose to applied: at most $(( $(date +%s) - T0 + 1 )) s, of the 30 s the release allows"
 [ "$(selections)" = "1" ] && grep -qF "[SIM] select $MEMBER/JoiningProcessManagement = TP-17" "$SIM_LOG" || fail "W1 the tool did not select TP-17 once"
-SEG="$(ls "$WORK/ledger/commands/Bifrost-Line2/$EDGE"/*.jsonl | head -1)"
+SEG="$(ls "$KIT/ledger/commands/Bifrost-Line2/$EDGE"/*.jsonl | head -1)"
 grep "\"cmdId\":\"$CMD\"" "$SEG" | grep -q '"outcome":"reserved"' || fail "W1 no reservation in the ledger"
 grep "\"cmdId\":\"$CMD\"" "$SEG" | grep -q '"outcome":"applied"' || fail "W1 no applied outcome in the ledger"
 java -cp "$G" yggdrasil.bifrost.gates.CommandLogGate verify "$SEG" >/dev/null || fail "W1 the ledger chain is broken"

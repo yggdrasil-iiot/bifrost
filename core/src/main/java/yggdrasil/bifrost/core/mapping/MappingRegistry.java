@@ -68,6 +68,14 @@ public final class MappingRegistry {
         require(a.authorize(policy,proposer,ActivationAction.PUBLISH,"mapping-publication","mapping-release",ref).allowed(),"mapping.publish-denied");
         require(a.authorize(policy,approver,ActivationAction.APPROVE,"mapping-publication","mapping-release",ref).allowed(),"mapping.approve-denied");
     }
+    static final int RELEASE_LIMIT=4*1024*1024;
+    /** The least a stream's first release.json can weigh: the whole bundle as its reviewed change, and the file list. A
+     *  bundle above the limit can be neither approved nor published, so validate says so before anybody reviews it. */
+    static long firstReleaseSize(Map<String,JsonNode> docs,Map<String,String> files) throws Exception {
+        long size=bytes(diffDocuments(Map.of(),docs)).length;
+        for(var f:files.entrySet())size+=bytes(object().put("path","payload/"+f.getKey()).put("sha256",f.getValue())).length+1;
+        return size;
+    }
     private JsonNode changes(MappingBundle.Checked current) throws Exception {
         Map<String,JsonNode> prior=Map.of();JsonNode b=current.submission().path("baseRelease");
         if(!b.isNull()){
@@ -180,7 +188,7 @@ public final class MappingRegistry {
             Signatures sig=signer.sign(signingMessage(payload));
             ObjectNode receipt=object();receipt.put("kind","mapping-approval");receipt.put("schemaVersion","2.9.0");receipt.set("payload",payload);receipt.set("changeAssessment",changes);receipt.put("payloadSha256",sha(bytes(payload)));
             receipt.put("proposerSignature",sig.activatorSig());receipt.put("approverSignature",sig.approverSig());schema(receipt,"mapping-approval");
-            require(bytes(receipt).length<=4*1024*1024,"mapping.approval-limit");
+            require(bytes(receipt).length<=RELEASE_LIMIT,"mapping.approval-limit");
             Path dest=mappings().resolve("approvals").resolve(approvalId+".json");require(!Files.exists(dest),"mapping.approval-id-conflict");
             // The in-toto attestation goes first: a crash between the two leaves an envelope no receipt refers to,
             // which a retry with the same approval id replaces; never a receipt without its attestation.
@@ -301,7 +309,7 @@ public final class MappingRegistry {
             ObjectNode release=object();release.put("streamId",text(c.submission(),"streamId"));release.put("kind","mapping-release");release.put("schemaVersion","2.9.0");release.put("id",releaseId);release.put("version",ver);release.put("proposalId",text(c.proposal(),"id"));release.put("submissionId",text(c.submission(),"id"));
             release.put("proposalSha256",text(c.report(),"proposalSha256"));release.put("bundleSha256",text(c.report(),"bundleSha256"));release.set("baseRelease",c.submission().get("baseRelease"));release.set("approval",receipt);
             ArrayNode files=JSON.createArrayNode();new TreeMap<>(c.files()).forEach((path,hash)->files.add(object().put("path","payload/"+path).put("sha256",hash)));release.set("files",files);
-            release.put("publishedBy","bifrost");release.put("at",clock.instant().toString());release.put("activation","not-performed");release.put("execution","excluded");schema(release,"mapping-release");require(bytes(release).length<=4*1024*1024,"mapping.release-limit");save(staging.resolve("release.json"),release);
+            release.put("publishedBy","bifrost");release.put("at",clock.instant().toString());release.put("activation","not-performed");release.put("execution","excluded");schema(release,"mapping-release");require(bytes(release).length<=RELEASE_LIMIT,"mapping.release-limit");save(staging.resolve("release.json"),release);
             beforeCommit.run();
             String tx=UUID.randomUUID().toString();
             ObjectNode head=object().put("id",releaseId).put("version",ver).put("sha256",sha(staging.resolve("release.json")));

@@ -57,7 +57,8 @@ public final class MappingBundle {
                 if(files.containsKey(path))require(files.get(path).equals(hash),"evidence.digest");else pin(path,hash);
             }
             long total=0;for(String path:files.keySet())total+=Files.size(safe(root,path));
-            require(total<=32L*1024*1024&&files.size()<=4096,"bundle.limit");
+            // The proposal schema lists at most 8192 documents; each may bring one data file, beside proposal and submission.
+            require(total<=32L*1024*1024&&files.size()<=2*8192+2,"bundle.limit");
             try(var walk=Files.walk(root)){
                 for(Path f:walk.filter(Files::isRegularFile).toList()){
                     String rel=root.relativize(f).toString().replace('\\','/');
@@ -128,6 +129,7 @@ public final class MappingBundle {
                 if(text(p,"schemaVersion").equals(InterpretationEvidence229.PROPOSAL_VERSION))InterpretationEvidence229.validate(p,s,docs.values(),path->Files.readAllBytes(safe(root,path)));
                 else InterpretationEvidence.validate(p,s,docs.values(),path->Files.readAllBytes(safe(root,path)));
             }
+            if(findings.isEmpty()&&s.path("baseRelease").isNull())check(MappingRegistry.firstReleaseSize(docs,files)<=MappingRegistry.RELEASE_LIMIT,"mapping.release-limit","bundle");
         }catch(Exception ex){add(ex.getMessage()==null?"bundle.invalid":ex.getMessage(),"bundle");}
         ObjectNode report=object();report.put("kind","mapping-validation");report.put("schemaVersion","2.9.0");
         if(files.containsKey("proposal.json"))report.put("proposalSha256",files.get("proposal.json"));else report.putNull("proposalSha256");

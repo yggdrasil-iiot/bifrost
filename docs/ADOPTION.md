@@ -411,6 +411,9 @@ template with nothing to specialize. This is also the phase the cited "4–8 wee
 plant" applies to, and the phase where this document's claim narrows to what it can actually
 support: **this shortens the governance part of a site rollout, not the rollout.**
 
+An edge for work-order commands is installed from a folder that `gates edge-kit` derives from the
+published release: see [`EDGE-KIT.md`](EDGE-KIT.md).
+
 ---
 
 ## What the current code cannot do in this plan
