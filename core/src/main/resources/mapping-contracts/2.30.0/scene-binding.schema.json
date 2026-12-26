@@ -1,0 +1,67 @@
+{
+  "type": "object",
+  "properties": {
+    "kind": {
+      "const": "scene-binding"
+    },
+    "schemaVersion": {
+      "const": "2.30.0"
+    },
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "version": {
+      "$ref": "common.schema.json#/$defs/version"
+    },
+    "equipmentRef": {
+      "$ref": "common.schema.json#/$defs/documentRef"
+    },
+    "scopeRoot": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "prims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "primPath": {
+            "type": "string",
+            "pattern": "^(/[A-Za-z_][A-Za-z0-9_]*)+$(?!\\n)",
+            "maxLength": 1024
+          },
+          "equipmentInstanceId": {
+            "$ref": "common.schema.json#/$defs/id"
+          }
+        },
+        "required": [
+          "primPath",
+          "equipmentInstanceId"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 8192
+    },
+    "evidenceRefs": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/evidenceRef"
+      },
+      "minItems": 1,
+      "maxItems": 256
+    }
+  },
+  "required": [
+    "kind",
+    "schemaVersion",
+    "id",
+    "version",
+    "equipmentRef",
+    "scopeRoot",
+    "prims",
+    "evidenceRefs"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tyr:contract:2.30.0:scene-binding"
+}
