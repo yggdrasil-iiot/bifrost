@@ -120,6 +120,24 @@ class CommandProposalTest {
     static String refusal(org.junit.jupiter.api.function.Executable e){return assertThrows(IllegalArgumentException.class,e).getMessage();}
     String approveRefusal(JsonNode env){return refusal(()->approve(env));}
 
+    /** A link that needs a work order (2.31.0) refuses a v2 proposal for its Method and leaves the release's other links as they were. */
+    @Test void aProposalWithoutAWorkOrderCannotUseALinkThatNeedsOne() throws Exception {
+        var release=CommandLink.Release.of(registry,head);
+        ObjectNode listing=(ObjectNode)read(release.dir().resolve("payload/proposal.json"));
+        String method="nsu=urn:bifrost:opcua:sim;s=Line2/Station1/Nutrunner1/JoiningProcessManagement.SelectJoiningProcess";
+        ObjectNode link=object().put("kind","command-binding").put("schemaVersion","2.31.0").put("id","select").put("version","1.0.0");
+        link.putObject("method").put("methodNodeId",method);
+        ((ArrayNode)listing.path("files")).addObject().put("path","command-bindings/select.json").put("kind","command-binding").put("id","select").put("version","1.0.0").put("sha256",sha(bytes(link)));
+        Files.write(release.dir().resolve("payload/command-bindings/select.json"),bytes(link));Files.write(release.dir().resolve("payload/proposal.json"),bytes(listing));
+        Map<String,String> files=new HashMap<>(release.files());
+        files.put("payload/command-bindings/select.json",sha(bytes(link)));files.put("payload/proposal.json",sha(bytes(listing)));
+        var both=new CommandLink.Release(release.dir(),release.root(),files);
+        byte[] mixer=JSON.writeValueAsBytes(statement(JSON.writeValueAsBytes(answer())));
+        assertEquals("mixer1-set-temperature",CommandLink.resolve(both,CommandProposal.parse(mixer)).id());
+        ObjectNode s=statement(JSON.writeValueAsBytes(answer()));((ObjectNode)predicate(s).get("method")).put("methodNodeId",method);
+        assertEquals("command.workorder.required",refusal(()->CommandLink.resolve(both,CommandProposal.parse(JSON.writeValueAsBytes(s)))));
+    }
+
     @Test void approvalCoSignsTheSameBytes() throws Exception {
         JsonNode env=proposal();
         var a=approve(env);
