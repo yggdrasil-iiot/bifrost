@@ -103,6 +103,18 @@ public final class CommandLink {
 
     private CommandLink() {}
 
+    /** The Methods an edge may be told to call by the links of contract 2.25.0 and 2.26.0. */
+    static List<String> olderMethods(Release r, String group, String edge) throws Exception {
+        List<String> out = new ArrayList<>();
+        for (JsonNode e : r.json("payload/proposal.json", "command.link.missing", "release").path("files")) {
+            if (!text(e, "kind").equals(KIND)) continue;
+            JsonNode l = r.json("payload/" + text(e, "path"), "command.link.mismatch", "release-file");
+            if (!text(l, "schemaVersion").equals(WorkOrderCommand.LINK_VERSION) && text(l.path("command"), "group").equals(group)
+                && text(l.path("command"), "edge").equals(edge)) out.add(text(l.path("method"), "methodNodeId"));
+        }
+        return out;
+    }
+
     /** The one link for (target.device, methodNodeId): none is command.link.missing, more than one command.link.ambiguous. */
     static Link resolve(Release r, CommandProposal.Proposal p) throws Exception {
         JsonNode listing = r.json("payload/proposal.json", "command.link.missing", "release");

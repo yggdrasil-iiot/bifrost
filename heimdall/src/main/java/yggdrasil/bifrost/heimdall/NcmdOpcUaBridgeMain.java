@@ -313,13 +313,7 @@ public final class NcmdOpcUaBridgeMain {
      * rejected at connect time with an error that reads like a server fault.
      */
     static String applicationUri(String group, String edge) {
-        // Fold each segment BEFORE joining: a group such as "Bifrost:Line1" carries the same
-        // separator this URI uses, so folding the joined string would be ambiguous.
-        return "urn:bifrost:heimdall:" + foldSegment(group) + ":" + foldSegment(edge);
-    }
-
-    private static String foldSegment(String s) {
-        return s == null ? "" : s.replaceAll("[:/]", "-");
+        return yggdrasil.bifrost.core.command.EdgeKit.applicationUri(group, edge);
     }
 
     /**

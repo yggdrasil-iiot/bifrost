@@ -4,7 +4,7 @@ import java.util.Arrays;
 
 /**
  * Single dispatcher entrypoint for the Bifrost CI gate CLIs.
- * Usage: gates &lt;schema|spec|template|adapt-template|policy|policy-eval|provenance|activate|active|activation-log|activation|identity|federation|acl-project|command-log|model-reconcile|conduit-project&gt; &lt;args...&gt;
+ * Usage: gates &lt;mapping|command|edge-kit|schema|spec|template|adapt-template|policy|policy-eval|provenance|activate|active|activation-log|activation|identity|federation|acl-project|command-log|model-reconcile|conduit-project&gt; &lt;args...&gt;
  */
 public final class GatesCli {
 
@@ -12,7 +12,7 @@ public final class GatesCli {
 
     public static int run(String[] args) {
         if (args.length == 0) {
-            System.err.println("Usage: gates <mapping|command|schema|spec|template|adapt-template|policy|policy-eval|provenance|activate|active|activation-log|activation|identity|federation|acl-project|command-log|model-reconcile|conduit-project> <args...>");
+            System.err.println("Usage: gates <mapping|command|edge-kit|schema|spec|template|adapt-template|policy|policy-eval|provenance|activate|active|activation-log|activation|identity|federation|acl-project|command-log|model-reconcile|conduit-project> <args...>");
             return 2;
         }
         String sub = args[0];
@@ -52,6 +52,8 @@ public final class GatesCli {
                 return ModelReconcileGate.run(rest);
             case "conduit-project":
                 return ConduitProjectGate.run(rest);
+            case "edge-kit":
+                return EdgeKitGate.run(rest);
             case "federation":
                 return FederationGate.run(rest);
             default:

@@ -185,6 +185,15 @@ public final class WorkOrderCommand {
     }
 
     private static Link find(CommandLink.Release r, String methodNodeId) throws Exception {
+        List<Link> hits = links(r, methodNodeId);
+        if (hits.isEmpty()) throw new CommandLink.Refusal("command.link.missing", "methodNodeId");
+        return hits.get(0);
+    }
+
+    /** Every 2.31.0 link of the release, resolved as a command would resolve it. */
+    static List<Link> links(CommandLink.Release r) throws Exception {return links(r, null);}
+
+    private static List<Link> links(CommandLink.Release r, String only) throws Exception {
         Map<String, JsonNode> evidence = new HashMap<>(), hierarchies = new HashMap<>();
         Map<String, String> sets = new HashMap<>();
         List<JsonNode> hits = new ArrayList<>();
@@ -197,14 +206,20 @@ public final class WorkOrderCommand {
                 case "mapping-set" -> sets.put(key, path);
                 case CommandLink.KIND -> {
                     JsonNode l = r.json(path, "command.link.mismatch", "release-file");
-                    if (text(l, "schemaVersion").equals(LINK_VERSION) && text(l.path("method"), "methodNodeId").equals(methodNodeId)) hits.add(l);
+                    if (text(l, "schemaVersion").equals(LINK_VERSION) && (only == null || text(l.path("method"), "methodNodeId").equals(only))) hits.add(l);
                 }
                 default -> {}
             }
         }
-        if (hits.isEmpty()) throw new CommandLink.Refusal("command.link.missing", "methodNodeId");
-        if (hits.size() > 1) throw new CommandLink.Refusal("command.link.ambiguous", "methodNodeId");
-        JsonNode l = hits.get(0), v = l.path("visit"), eq = l.path("equipmentRef"), set = v.path("mappingSetRef");
+        List<Link> links = new ArrayList<>();
+        if (only != null && hits.size() > 1) throw new CommandLink.Refusal("command.link.ambiguous", "methodNodeId");
+        for (JsonNode l : hits) links.add(link(r, listing, l, evidence, hierarchies, sets));
+        return links;
+    }
+
+    private static Link link(CommandLink.Release r, JsonNode listing, JsonNode l, Map<String, JsonNode> evidence, Map<String, JsonNode> hierarchies,
+                             Map<String, String> sets) throws Exception {
+        JsonNode v = l.path("visit"), eq = l.path("equipmentRef"), set = v.path("mappingSetRef");
         String device = device(hierarchies.get(text(eq, "id") + "@" + text(eq, "version")), text(eq, "equipmentInstanceId"));
         String mappings = sets.get(text(set, "id") + "@" + text(set, "version"));
         mismatch(mappings != null, "visit.mappingSetRef");
@@ -212,7 +227,7 @@ public final class WorkOrderCommand {
         String[] ids = {"unitMappingId", "visitMappingId", "presentMappingId"};
         for (int i = 0; i < 3; i++) nodes[i] = r.source(listing, mappings, text(v, ids[i]), "command.link.mismatch");
         return new Link(text(l, "id"), text(l, "version"), text(l.path("command"), "group"), text(l.path("command"), "edge"), device,
-            text(l.path("method"), "objectNodeId"), methodNodeId,
+            text(l.path("method"), "objectNodeId"), text(l.path("method"), "methodNodeId"),
             text(l.path("workOrder"), "issuer"), l.path("maxValiditySeconds").asLong(), new Visit(nodes[0], nodes[1], nodes[2]),
             CommandLink.endpoint(r, l.path("endpointRef"), evidence));
     }
