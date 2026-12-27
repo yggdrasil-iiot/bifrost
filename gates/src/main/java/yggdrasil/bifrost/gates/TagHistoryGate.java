@@ -34,7 +34,7 @@ import static yggdrasil.bifrost.core.mapping.MappingJson.sha;
  *
  * <p>Exit codes: <b>0</b> every judged change is explained by a command, <b>1</b> at least one is not in the ledger or cannot
  * be decided, <b>2</b> usage, or an input that was refused: a broken ledger chain, a release that does not verify, a sample
- * number used twice with different values.
+ * number used twice with different values, or more samples than the memory holds.
  */
 public final class TagHistoryGate {
     private static final String USAGE =
@@ -93,6 +93,10 @@ public final class TagHistoryGate {
             Files.write(out.resolve("history.jsonl"), lines.toByteArray());
             Files.write(out.resolve("manifest.json"), bytes(manifest));
             return clean ? 0 : 1;
+        } catch (OutOfMemoryError e) {
+            // Left alone it would end the JVM with 1, which here means that a change is not in the ledger.
+            System.err.println("[TAG-HISTORY] tag-history.out-of-memory: give java a larger -Xmx, fewer samples, or one --tag");
+            return 2;
         } catch (Exception e) {
             System.err.println("[TAG-HISTORY] " + e.getMessage());
             return 2;
