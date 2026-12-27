@@ -15,13 +15,13 @@ import static yggdrasil.bifrost.core.mapping.MappingJson.*;
 /** A command that may be made only for a work order: command-proposal/v3, an in-toto Statement in a DSSE envelope signed
  *  by the proposer and co-signed by the execution system that issued the work permit it carries. The permit is that
  *  system's own CloudEvent, byte for byte; whether one is needed, who may issue it, how long the command may stay valid
- *  and which nodes say what stands at the equipment come from the released command binding (mapping contract 2.31.0),
+ *  and which nodes say what stands at the equipment come from the released command binding (mapping contract 2.31.0 or 2.32.0),
  *  never from the statement. The one Method form is OPC 40450-1 SelectJoiningProcess, named by a JoiningProcessId.
  *  Refusals are IllegalArgumentExceptions whose message is the reason code. */
 public final class WorkOrderCommand {
     public static final String PREDICATE = "https://github.com/yggdrasil-iiot/bifrost/attestation/command-proposal/v3";
     /** The command-binding version whose Method needs a work order. */
-    static final String LINK_VERSION = "2.31.0";
+    static final Set<String> LINK_VERSIONS = Set.of("2.31.0", "2.32.0");
     /** The activation-policy target of an ATTEST_WORK_ORDER grant; its kind is the issuer, its ref the stream. */
     public static final String GRANT_TARGET = "work-order";
     public static final String PERMIT_MEDIA_TYPE = "application/cloudevents+json", PERMIT_SCHEMA = "urn:bifrost:schema:work-permit:1.0.0";
@@ -43,9 +43,11 @@ public final class WorkOrderCommand {
     /** The three live values that say which unit stands at the equipment, in which visit, and whether it still does. */
     public record Visit(CommandLink.Source unit, CommandLink.Source visit, CommandLink.Source present) {}
 
-    /** The released link that needs the work order. */
+    /** The released link that needs the work order. {@code effects} are the nodes its Method changes, empty for a 2.31.0 link,
+     *  which does not say. */
     public record Link(String id, String version, String group, String edge, String device, String objectNodeId, String methodNodeId,
-                       String issuer, long maxValiditySeconds, Visit visit, CommandLink.Endpoint endpoint) {}
+                       String issuer, long maxValiditySeconds, Visit visit, List<CommandLink.Source> effects,
+                       CommandLink.Endpoint endpoint) {}
 
     public record Admitted(Command command, JsonNode head, Link link, Permit permit) {}
 
@@ -175,7 +177,7 @@ public final class WorkOrderCommand {
         return new Permit(text(e, "id"), text(e, "source"), text(d, "orderId"), text(d, "unitId"), text(d, "equipment"), text(d, "joiningProcessId"), text(d, "arrivalEventId"));
     }
 
-    /** The release's one 2.31.0 link for the Method, and the command naming what that link names. */
+    /** The release's one work-order link for the Method, and the command naming what that link names. */
     static Link resolve(CommandLink.Release r, Command c) throws Exception {
         Link l = find(r, c.methodNodeId());
         mismatch(c.target().device().equals(l.device()), "device");
@@ -190,7 +192,7 @@ public final class WorkOrderCommand {
         return hits.get(0);
     }
 
-    /** Every 2.31.0 link of the release, resolved as a command would resolve it. */
+    /** Every work-order link of the release, resolved as a command would resolve it. */
     static List<Link> links(CommandLink.Release r) throws Exception {return links(r, null);}
 
     private static List<Link> links(CommandLink.Release r, String only) throws Exception {
@@ -206,7 +208,7 @@ public final class WorkOrderCommand {
                 case "mapping-set" -> sets.put(key, path);
                 case CommandLink.KIND -> {
                     JsonNode l = r.json(path, "command.link.mismatch", "release-file");
-                    if (text(l, "schemaVersion").equals(LINK_VERSION) && (only == null || text(l.path("method"), "methodNodeId").equals(only))) hits.add(l);
+                    if (LINK_VERSIONS.contains(text(l, "schemaVersion")) && (only == null || text(l.path("method"), "methodNodeId").equals(only))) hits.add(l);
                 }
                 default -> {}
             }
@@ -226,9 +228,16 @@ public final class WorkOrderCommand {
         CommandLink.Source[] nodes = new CommandLink.Source[3];
         String[] ids = {"unitMappingId", "visitMappingId", "presentMappingId"};
         for (int i = 0; i < 3; i++) nodes[i] = r.source(listing, mappings, text(v, ids[i]), "command.link.mismatch");
+        List<CommandLink.Source> effects = new ArrayList<>();
+        if (l.has("effects")) {
+            JsonNode ref = l.path("effects").path("mappingSetRef");
+            String changed = sets.get(text(ref, "id") + "@" + text(ref, "version"));
+            mismatch(changed != null, "effects.mappingSetRef");
+            for (JsonNode id : l.path("effects").path("mappingIds")) effects.add(r.source(listing, changed, id.asText(), "command.link.mismatch"));
+        }
         return new Link(text(l, "id"), text(l, "version"), text(l.path("command"), "group"), text(l.path("command"), "edge"), device,
             text(l.path("method"), "objectNodeId"), text(l.path("method"), "methodNodeId"),
-            text(l.path("workOrder"), "issuer"), l.path("maxValiditySeconds").asLong(), new Visit(nodes[0], nodes[1], nodes[2]),
+            text(l.path("workOrder"), "issuer"), l.path("maxValiditySeconds").asLong(), new Visit(nodes[0], nodes[1], nodes[2]), List.copyOf(effects),
             CommandLink.endpoint(r, l.path("endpointRef"), evidence));
     }
 

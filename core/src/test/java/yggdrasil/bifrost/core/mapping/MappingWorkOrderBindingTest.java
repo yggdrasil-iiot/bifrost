@@ -82,6 +82,36 @@ class MappingWorkOrderBindingTest {
         assertEquals("command-binding.duplicate",assertThrows(IllegalArgumentException.class,()->CommandBindings.validate(docs,reader)).getMessage());
     }
 
+    // 2.32: what the Method changes.
+    void declare(String... mappingIds) throws Exception {
+        change("proposal.json",p->p.put("schemaVersion","2.32.0"));
+        change(LINK,d->{
+            ObjectNode effects=d.put("schemaVersion","2.32.0").putObject("effects");
+            effects.putObject("mappingSetRef").put("id","nutrunner1-mapping").put("version","1.0.0");
+            ArrayNode ids=effects.putArray("mappingIds");for(String id:mappingIds)ids.add(id);
+        });
+    }
+    @Test void aLinkMaySayWhatItsMethodChanges() throws Exception {declare("nutrunner1-running");assertEquals(List.of(),codes());}
+    @Test void anEffectResolves() throws Exception {declare("nutrunner1-absent");assertEquals(List.of("command-binding.unresolved"),codes());}
+    /** The torque is cast for its consumers; the edge records the node, so the cast does not matter. */
+    @Test void anEffectMayHaveATransform() throws Exception {declare("nutrunner1-torque");assertEquals(List.of(),codes());}
+    /** The visit decides whether the command may run; a Method that changed it would decide for itself. */
+    @Test void theVisitIsNotAnEffect() throws Exception {declare("nutrunner1-visit");assertEquals(List.of("command-binding.effects"),codes());}
+    @Test void anEffectBelongsToTheSameEquipment() throws Exception {
+        declare("station1-running");change(LINK,d->at(at(d,"effects"),"mappingSetRef").put("id","station1-mapping"));
+        assertEquals(List.of("command-binding.effects"),codes());
+    }
+    @Test void a232LinkNamesAtLeastOneEffect() throws Exception {
+        declare();assertEquals(List.of("mapping.schema:2.32.0/command-binding"),codes());
+        change(LINK,d->d.remove("effects"));assertEquals(List.of("mapping.schema:2.32.0/command-binding"),codes());
+    }
+    @Test void a231ProposalCannotCarryA232Link() throws Exception {
+        declare("nutrunner1-running");change("proposal.json",p->p.put("schemaVersion","2.31.0"));assertEquals(List.of("command-binding.envelope"),codes());
+    }
+    @Test void a231LinkRidesInA232Proposal() throws Exception {
+        change("proposal.json",p->p.put("schemaVersion","2.32.0"));assertEquals(List.of(),codes());
+    }
+
     // Envelopes.
     @Test void anOlderProposalCannotCarryTheLink() throws Exception {
         change("proposal.json",p->p.put("schemaVersion","2.30.0"));assertEquals(List.of("command-binding.envelope"),codes());

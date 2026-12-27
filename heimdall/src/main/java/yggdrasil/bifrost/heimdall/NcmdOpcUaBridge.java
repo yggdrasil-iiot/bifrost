@@ -482,8 +482,7 @@ public final class NcmdOpcUaBridge implements MqttCallbackExtended {
                 return NcmdResponse.apply(cmdId, false,
                         detail(shadowed, "plant-unreachable: " + unreachable.getMessage()));
             } catch (Exception unreadable) {
-                String at = java.time.Instant.now().toString();
-                before = nodes.stream().map(n -> new ObservedValue(n, null, null, null, null, null, at)).toList();
+                before = unread(nodes);
             }
         }
 
@@ -675,7 +674,7 @@ public final class NcmdOpcUaBridge implements MqttCallbackExtended {
             return refuseMethod(cmdId, subject, call, admitted.preconditionNodeId() + ": " + e.getMessage(), "command.precondition");
         }
 
-        return execute(call, subject, link.requireEndpoint(),
+        return execute(call, subject, link.requireEndpoint(), List.of(),
                 endpoint -> applier.method(p.objectNodeId(), p.methodNodeId(), p.value(), endpoint));
     }
 
@@ -742,7 +741,7 @@ public final class NcmdOpcUaBridge implements MqttCallbackExtended {
         } catch (Exception e) {
             return refuseMethod(cmdId, subject, call, e.getMessage(), "command.workorder.visit");
         }
-        return execute(call, subject, link.endpoint(),
+        return execute(call, subject, link.endpoint(), link.effects().stream().map(CommandLink.Source::nodeId).toList(),
                 endpoint -> applier.selectJoiningProcess(c.objectNodeId(), c.methodNodeId(), c.joiningProcessId(), endpoint));
     }
 
@@ -762,7 +761,7 @@ public final class NcmdOpcUaBridge implements MqttCallbackExtended {
     }
 
     /** Steps 7b to 9, the same for every Method: the server, the reservation, the call and its outcome. */
-    private NcmdResponse execute(Call call, String subject, CommandLink.Endpoint endpoint, Invocation invocation) {
+    private NcmdResponse execute(Call call, String subject, CommandLink.Endpoint endpoint, List<String> effects, Invocation invocation) {
         String cmdId = call.cmdId();
         java.time.Clock clock = methodPath.clock();
         // (7b) the endpoint. The precondition read opened the session; it must be on the server the link names, not on any
@@ -781,7 +780,7 @@ public final class NcmdOpcUaBridge implements MqttCallbackExtended {
         try {
             if (!commandLedger.reserve(new CommandEvent(group, edge, cmdId, subject, call.methodNodeId(),
                     String.valueOf(call.value()), call.type(), CommandEvent.INTENT, CommandLedger.RESERVED, null,
-                    clock.instant().toString()), call.notBefore())) {
+                    clock.instant().toString(), observed(effects)), call.notBefore())) {
                 return refuseMethod(cmdId, subject, call, null, "command.replay");
             }
         } catch (Exception e) {
@@ -813,7 +812,8 @@ public final class NcmdOpcUaBridge implements MqttCallbackExtended {
             detail = e.getMessage();
         }
         boolean ok = r != null && r.ok();
-        record(cmdId, subject, call.methodNodeId(), String.valueOf(call.value()), call.type(), CommandEvent.OUTCOME, outcome, ok ? null : detail);
+        record(cmdId, subject, call.methodNodeId(), String.valueOf(call.value()), call.type(), CommandEvent.OUTCOME, outcome, ok ? null : detail,
+                observed(effects));
         if (ok) {
             health.applied();
         }
@@ -923,6 +923,24 @@ public final class NcmdOpcUaBridge implements MqttCallbackExtended {
             System.out.println("[BRIDGE] LEDGER-WRITE-FAILED phase=" + phase + " cmd=" + name + ": " + e);
             return false;
         }
+    }
+
+    /**
+     * The nodes a Method changes, as they are now. Evidence only: the Method has its own preconditions and its own answer,
+     * so a node that cannot be read is recorded as unread and decides nothing.
+     */
+    private List<ObservedValue> observed(List<String> nodes) {
+        try {
+            return nodes.isEmpty() ? List.of() : applier.observe(nodes);
+        } catch (Exception unreadable) {
+            return unread(nodes);
+        }
+    }
+
+    /** One entry per node the edge asked for and got no answer about. */
+    private static List<ObservedValue> unread(List<String> nodes) {
+        String at = java.time.Instant.now().toString();
+        return nodes.stream().map(n -> new ObservedValue(n, null, null, null, null, null, at)).toList();
     }
 
     private NcmdResponse refuseUnverified(String cmdId, String name, Object value, String reason) {

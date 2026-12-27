@@ -12,9 +12,12 @@ import static yggdrasil.bifrost.core.mapping.MappingJson.*;
  *  productInstanceUri and a JoiningProcessId alone. It names who issues the work order, how long a proposal may stay valid,
  *  and the three governed members of the same equipment that say which unit stands there, in which visit, and whether it
  *  still does. No other link of the release may name its Method, under any device: a second link would be a way to call it
- *  without the work order. */
+ *  without the work order.
+ *  A 2.32.0 link is a 2.31.0 link that also names what its Method changes: governed members of the same equipment, each one
+ *  OPC UA node. The Method's own node says nothing about them, and the edge records them around the call. */
 final class CommandBindings {
- static final String KIND="command-binding",WORK_ORDER_VERSION="2.31.0";
+ static final String KIND="command-binding",EFFECTS_VERSION="2.32.0";
+ static final Set<String> WORK_ORDER_VERSIONS=Set.of("2.31.0",EFFECTS_VERSION);
  interface Reader {byte[] read(String path) throws Exception;}
  static void validate(Collection<JsonNode> docs,Reader files) throws Exception {
   Set<String> keys=new HashSet<>(),ordered=new HashSet<>();List<String> methods=new ArrayList<>();Map<String,Set<String>> ucum=new HashMap<>();
@@ -22,7 +25,7 @@ final class CommandBindings {
   for(JsonNode c:docs){
    if(!text(c,"kind").equals(KIND))continue;
    methods.add(text(c.path("method"),"methodNodeId"));
-   if(text(c,"schemaVersion").equals(WORK_ORDER_VERSION)){
+   if(WORK_ORDER_VERSIONS.contains(text(c,"schemaVersion"))){
     workOrder(by,c);endpoint(by,c.path("endpointRef"),files);
     ordered.add(text(c.path("method"),"methodNodeId"));continue;
    }
@@ -62,6 +65,22 @@ final class CommandBindings {
     &&text(source.path("access"),"kind").equals("opcua-node")&&text(source.path("access"),"identifierType").equals("string")
     &&text(source.path("rawRepresentation"),"mode").equals("typed")&&text(source.path("rawRepresentation"),"valueType").equals(f[1])
     &&nodes.add(text(source.path("access"),"namespaceUri")+"\n"+text(source.path("access"),"identifier")),"command-binding.visit");
+  }
+  if(text(c,"schemaVersion").equals(EFFECTS_VERSION))effects(docs,c.path("effects"),text(eq,"equipmentInstanceId"),nodes);
+ }
+ /** Every effect is a mapping of the equipment's own set: one OPC UA node, no node twice and none of the visit's nodes,
+  *  which say whether the command may run and are not its to change. A transform is allowed: the edge records the node's own value. */
+ private static void effects(Map<String,JsonNode> docs,JsonNode effects,String equipment,Set<String> taken){
+  JsonNode set=find(docs,"mapping-set",effects.path("mappingSetRef"));
+  require(set!=null,"command-binding.unresolved");
+  require(text(set,"equipmentInstanceId").equals(equipment),"command-binding.effects");
+  for(JsonNode id:effects.path("mappingIds")){
+   JsonNode mapping=null;for(JsonNode m:set.path("mappings"))if(text(m,"mappingId").equals(id.asText()))mapping=m;
+   require(mapping!=null,"command-binding.unresolved");
+   JsonNode source=text(mapping.path("valueRef"),"kind").equals("source")?find(docs,"source-definition",mapping.path("valueRef").path("sourceRef")):null;
+   require(source!=null&&mapping.path("temporalPolicy").path("maxAgeMs").asLong()>0
+    &&text(source.path("access"),"kind").equals("opcua-node")&&text(source.path("access"),"identifierType").equals("string")
+    &&taken.add(text(source.path("access"),"namespaceUri")+"\n"+text(source.path("access"),"identifier")),"command-binding.effects");
   }
  }
  /** Every listed certificate resolves to a server-certificate artifact whose DER yields the listed thumbprint and the
