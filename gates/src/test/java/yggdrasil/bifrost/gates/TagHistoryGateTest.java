@@ -102,6 +102,32 @@ class TagHistoryGateTest {
         return JSON.writeValueAsString(object().put("offset", seq).put("key", DEVICE).set("value", value));
     }
 
+    /** The other reader of the same release: which equipment a communication policy may name. */
+    @Test void aConduitNamesEquipmentOfTheCurrentRelease() throws Exception {
+        Path registry = publish(), out = dir.resolve("conduits.yaml");
+        assertEquals(0, project(registry, "nutrunner1", "line2", out));
+        String policy = Files.readString(out);
+        String digest = sha(registry.resolve("mappings/releases/line2-joining/1.0.0/release.json"));
+        assertTrue(policy.contains("stream line2, release line2-joining 1.0.0, sha256 " + digest), policy);
+        assertTrue(policy.contains("nutrunner1") && policy.contains("10.10.20.11") && policy.contains("MODBUS_TCP"), policy);
+
+        Path refused = dir.resolve("refused.yaml");
+        assertEquals(2, project(registry, "line2", "line2", refused), "the release places the line, and defines no tag of it");
+        assertEquals(2, project(registry, "nutrunner9", "line2", refused));
+        assertEquals(2, project(registry, "nutrunner1", "line3", refused), "no such stream");
+        assertEquals(2, GatesCli.run(new String[]{"conduit-project", registry.toString(), "--edge", "10.10.20.5", "--bind", "nutrunner1=10.10.20.11", "--out", refused.toString()}),
+                "without a stream a ref is a type definition");
+        assertEquals(2, GatesCli.run(new String[]{"conduit-project", registry.toString(), "--edge", "10.10.20.5", "--bind", "nutrunner1=10.10.20.11", "--out", refused.toString(), "--stream"}));
+        Path source = registry.resolve("mappings/releases/line2-joining/1.0.0/payload/proposal.json");
+        Files.writeString(source, Files.readString(source) + "\n");
+        assertEquals(2, project(registry, "nutrunner1", "line2", refused), "a changed release names nothing");
+        assertFalse(Files.exists(refused), "a refusal writes nothing");
+    }
+
+    static int project(Path registry, String equipment, String stream, Path out) {
+        return GatesCli.run(new String[]{"conduit-project", registry.toString(), "--stream", stream, "--edge", "10.10.20.5", "--bind", equipment + "=10.10.20.11", "--out", out.toString()});
+    }
+
     /** The line 2 fixture with nutrunner 1's 2.32.0 link, whose Method is said to change the running flag; approved and published. */
     Path publish() throws Exception {
         Path bundle = dir.resolve("bundle"), registry = dir.resolve("registry"), keys = dir.resolve("keys"), line2 = FIXTURES.resolve("attribution-plc-stamped");
