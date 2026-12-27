@@ -154,7 +154,7 @@ The predicate has exactly nine fields:
 
 The statement carries three subjects: `head`, `release`, and `evidence`. When `evidence` is `null`, there are two subjects (`head` and `release`).
 
-The released command binding (mapping contract 2.31.0) declares that a work order is required, who issues it, how long a command may stay valid (`maxValiditySeconds`), and which three nodes hold the unit, the visit, and presence. None of these values come from the statement.
+The released command binding (mapping contract 2.31.0 or 2.32.0) declares that a work order is required, who issues it, how long a command may stay valid (`maxValiditySeconds`), and which three nodes hold the unit, the visit, and presence. None of these values come from the statement.
 
 ### Work permit
 
@@ -186,7 +186,7 @@ Heimdall checks a v3 proposal in the following order:
 
 1. Transport and shape checks as for v2.
 2. Proposer signature check (`command.signature`).
-3. Head and release check (`command.head.mismatch`), and resolution of the single 2.31.0 link for the Method (`command.link.missing`, `command.link.ambiguous`, `command.link.mismatch`, `command.link.endpoint`).
+3. Head and release check (`command.head.mismatch`), and resolution of the single work-order link for the Method (`command.link.missing`, `command.link.ambiguous`, `command.link.mismatch`, `command.link.endpoint`).
 4. Work permit presence and form check (`command.workorder.required`).
 5. Permit `equipment` and `joiningProcessId` equal those in the command (`command.workorder.mismatch`).
 6. Exactly two signatures, with the second signature from `approvedBy` (`command.signature`).
@@ -216,7 +216,7 @@ In the OPA policy `command_method`, the entry Heimdall builds for a work-order M
 gates command propose-work-order <registry> --stream <id> --method <nodeId> --process <joiningProcessId> --visit <id> --permit <file>|none --by <id> --by-key <path> --approved-by <id> --valid-for <seconds> --out <path>
 ```
 
-All options are required. The verb verifies the stream head in `<registry>`, finds the release's one 2.31.0 command binding for `--method`, and takes the target group, edge, device, and Object from that binding. The proposer supplies only the Method, the joining process, and the visit it read from the controller.
+All options are required. The verb verifies the stream head in `<registry>`, finds the release's one work-order command binding for `--method`, and takes the target group, edge, device, and Object from that binding. The proposer supplies only the Method, the joining process, and the visit it read from the controller.
 
 The verb writes a `command-proposal/v3` envelope to `--out` with the proposer's one signature. The window starts at the current second and lasts `--valid-for` seconds. A permit file goes into the statement byte for byte; `--permit none` writes `evidence` as `null`, which represents a command without a work order and is refused by the edge with `command.workorder.required`. The report kind is `work-order-command-proposal`. The co-signature is the execution system's own (Sindri's `attest`).
 
@@ -224,11 +224,11 @@ The verb refuses if the proposer's key does not match a registered key (`command
 
 ### Gate for work-order commands
 
-`scripts/run-command-work-order-gate.sh` starts HiveMQ CE, the OPC UA sim requiring the edge's certificate, and a running Heimdall, using `scripts/line2-joining-bundle.py <out> <server-cert.der>` to write the line 2 bundle (the `attribution-plc-stamped` fixture raised to proposal 2.31.0 with one command binding naming the certificate the sim minted at start) and `SimVisitWriter` in Heimdall to put a unit on a line 2 tool or take it off in one Write request. After every refusal, the gate asserts that the sim has logged exactly one selection; with `--negative-control`, it expects W2 to be applied and exits non-zero.
+`scripts/run-command-work-order-gate.sh` starts HiveMQ CE, the OPC UA sim requiring the edge's certificate, and a running Heimdall, using `scripts/line2-joining-bundle.py <out> <server-cert.der>` to write the line 2 bundle (the `attribution-plc-stamped` fixture raised to proposal 2.32.0 with one command binding naming the certificate the sim minted at start) and `SimVisitWriter` in Heimdall to put a unit on a line 2 tool or take it off in one Write request. After every refusal, the gate asserts that the sim has logged exactly one selection; with `--negative-control`, it expects W2 to be applied and exits non-zero.
 
 | Leg | Command | Result |
 | --- | --- | --- |
-| W1 | Permit co-signed by its issuer | Nutrunner1 selects TP-17 once, reserved and applied in the ledger |
+| W1 | Permit co-signed by its issuer | Nutrunner1 selects TP-17 once, reserved and applied in the ledger with the selected process and the selection count before and after |
 | W2 | Line controller and a person both sign, no work order | `command.workorder.required` |
 | W3 | W1's envelope again | `command.replay` |
 | W4 | Command names TP-10, permit names TP-17 | `command.workorder.mismatch` |

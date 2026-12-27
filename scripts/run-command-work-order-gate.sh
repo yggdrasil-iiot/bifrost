@@ -4,11 +4,12 @@
 #
 # Live: HiveMQ CE, the OPC-UA sim (Line2/Station1/Nutrunner1 with the OPC 40450-1 SelectJoiningProcess Method,
 # callable by the edge's certificate only), a running Heimdall with a command ledger, and a line 2 release whose
-# command binding (contract 2.31.0) says the Method needs a work order. The line controller signs a
+# command binding (contract 2.32.0) says the Method needs a work order and which two nodes it changes. The line controller signs a
 # command-proposal/v3 with `gates command propose-work-order`; the execution system co-signs. The permit is written
 # here in the published form, so the gate needs no other repository.
 #
-#   W1 ordered         : a permit, co-signed by its issuer -> the tool selects TP-17, once, and the ledger says so
+#   W1 ordered         : a permit, co-signed by its issuer -> the tool selects TP-17, once, the ledger says so, with
+#                        the selected process and the selection count before and after
 #   W2 no work order   : the controller and a person both sign, with valid keys -> command.workorder.required
 #   W3 replay          : W1's envelope again -> command.replay
 #   W4 other process   : the command names TP-10, the permit TP-17 -> command.workorder.mismatch
@@ -162,6 +163,20 @@ SEG="$(ls "$KIT/ledger/commands/Bifrost-Line2/$EDGE"/*.jsonl | head -1)"
 grep "\"cmdId\":\"$CMD\"" "$SEG" | grep -q '"outcome":"reserved"' || fail "W1 no reservation in the ledger"
 grep "\"cmdId\":\"$CMD\"" "$SEG" | grep -q '"outcome":"applied"' || fail "W1 no applied outcome in the ledger"
 java -cp "$G" yggdrasil.bifrost.gates.CommandLogGate verify "$SEG" >/dev/null || fail "W1 the ledger chain is broken"
+python - "$SEG" "$CMD" <<'PY' || fail "W1 the ledger does not hold what the Method changed"
+import json, sys
+def find(node, key):
+    if isinstance(node, dict):
+        if key in node and node[key] is not None: yield node
+        for v in node.values(): yield from find(v, key)
+events = [e for line in open(sys.argv[1], encoding="utf-8") for e in find(json.loads(line), "cmdId") if e["cmdId"] == sys.argv[2]]
+seen = [{o["node"].rsplit(".", 1)[1]: (o["value"], o["statusCode"]) for o in e.get("observed") or []} for e in events]
+assert len(seen) == 2, seen
+before, after = seen
+assert before["SelectionCount"] == ("0", 0) and after["SelectionCount"] == ("1", 0), seen
+assert before["SelectedJoiningProcessId"][0] != "TP-17" and after["SelectedJoiningProcessId"] == ("TP-17", 0), seen
+print("[GATE] W1 recorded:", before, "->", after)
+PY
 echo "[GATE] W1 OK: the tool selected TP-17 once, reserved and recorded"
 W1="$CMD"
 

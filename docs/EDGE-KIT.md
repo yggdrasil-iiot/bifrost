@@ -9,7 +9,7 @@ gates edge-kit build <registry> --stream <id> --group <id> --edge <id> --out <di
   [--broker <url>] [--server <opc.tcp url>] [--grants <earlier grants.csv>]
 ```
 
-The command verifies the stream head and takes every 2.31.0 command binding that names the group and edge.
+The command verifies the stream head and takes every work-order command binding (2.31.0 or 2.32.0) that names the group and edge.
 
 | File | Contents |
 | --- | --- |

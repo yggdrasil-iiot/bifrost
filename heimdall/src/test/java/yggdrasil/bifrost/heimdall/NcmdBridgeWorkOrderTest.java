@@ -23,6 +23,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -55,6 +56,7 @@ class NcmdBridgeWorkOrderTest {
         long status = 0;
         int reads;
         final List<String> selected = new ArrayList<>();
+        boolean observable = true;
 
         FakeTool(NcmdBridgeMethodTest.MovableClock clock) { this.clock = clock; }
         @Override public Peer peer() {
@@ -68,6 +70,10 @@ class NcmdBridgeWorkOrderTest {
         @Override public List<Sample> samples(List<String> nodeIds) {
             reads++;
             return nodeIds.stream().map(n -> new Sample(values.get(n), good, clock.now.minusMillis(ageMs))).toList();
+        }
+        @Override public List<yggdrasil.bifrost.core.command.ObservedValue> observe(List<String> nodeIds) throws Exception {
+            if (!observable) throw new java.io.IOException("no answer");
+            return nodeIds.stream().map(n -> new yggdrasil.bifrost.core.command.ObservedValue(n, "after " + selected.size(), "String", 0L, null, null, "now")).toList();
         }
         @Override public MethodResult selectJoiningProcess(String object, String method, String process, Function<Peer, String> endpoint) throws Exception {
             assertEquals(List.of(OBJECT, METHOD), List.of(object, method));
@@ -268,6 +274,50 @@ class NcmdBridgeWorkOrderTest {
         assertEquals("line-controller", entries().get(0).event().subject());
         NcmdBridgeMethodTest.refused(send(env), "command.replay");
         assertEquals(1, tool.selected.size());
+    }
+
+    /** A 2.32.0 link names what the Method changes, and the ledger holds it from before and after the call. */
+    @Test void whatTheMethodChangesIsRecordedAroundTheCall() throws Exception {
+        assertTrue(send(ordered()).ok());
+        assertTrue(entries().stream().allMatch(e -> e.event().observed() == null), "a 2.31.0 link does not say, so nothing is claimed");
+        declareEffects();
+        assertTrue(send(ordered()).ok());
+        List<CommandLedgerEntry> e = entries();
+        assertEquals(List.of(TOOL + ".Running", "after 1"), observed(e.get(2)));
+        assertEquals(List.of(TOOL + ".Running", "after 2"), observed(e.get(3)));
+        tool.observable = false;
+        assertTrue(send(ordered()).ok(), "evidence that cannot be read refuses nothing");
+        assertEquals(Arrays.asList(TOOL + ".Running", null), observed(entries().get(4)));
+        assertEquals(Arrays.asList(TOOL + ".Running", null), observed(entries().get(5)));
+    }
+    static List<String> observed(CommandLedgerEntry e) {
+        assertEquals(1, e.event().observed().size());
+        return Arrays.asList(e.event().observed().get(0).node(), e.event().observed().get(0).value());
+    }
+    /** The same stream in a registry of its own, whose link is 2.32.0 and names the tool's running flag. */
+    void declareEffects() throws Exception {
+        Path bundle = tmp.resolve("bundle232"), identity = registry.resolve("identity");
+        bundle(bundle);
+        Path at = bundle.resolve("command-bindings/nutrunner1-select.json");
+        ObjectNode link = (ObjectNode) read(at);
+        ObjectNode effects = link.put("schemaVersion", "2.32.0").putObject("effects");
+        effects.putObject("mappingSetRef").put("id", "nutrunner1-mapping").put("version", "1.0.0");
+        effects.putArray("mappingIds").add("nutrunner1-running");
+        Files.write(at, bytes(link));
+        ObjectNode p = (ObjectNode) read(bundle.resolve("proposal.json"));
+        p.put("schemaVersion", "2.32.0");
+        for (JsonNode f : p.path("files")) ((ObjectNode) f).put("sha256", sha(bundle.resolve(text(f, "path"))));
+        Files.write(bundle.resolve("proposal.json"), bytes(p));
+        ObjectNode sub = (ObjectNode) read(bundle.resolve("submission.json"));
+        String digest = sha(bundle.resolve("proposal.json"));
+        Files.write(bundle.resolve("submission.json"), bytes(sub.put("proposalSha256", digest).put("workspaceSha256", digest)));
+        registry = tmp.resolve("registry232");
+        Files.createDirectories(registry.resolve("identity"));
+        for (String f : List.of("authorized-keys.jsonl", "activation-policy.json")) Files.copy(identity.resolve(f), registry.resolve("identity").resolve(f));
+        var service = new MappingRegistry(registry, clock, () -> {});
+        service.approve(bundle, "approval-1", "proposer", tmp.resolve("proposer.key"), "approver", tmp.resolve("approver.key"));
+        service.publish(bundle, "line2-joining", "1.0.0", "approval-1", new MappingRegistry.HeadSigners("proposer",
+                tmp.resolve("proposer.key"), "approver", tmp.resolve("approver.key"), Duration.ofDays(90)));
     }
 
     @Test void twoValidSignaturesWithoutAWorkOrderAreNotEnough() throws Exception {

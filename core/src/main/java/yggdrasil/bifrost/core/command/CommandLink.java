@@ -109,7 +109,7 @@ public final class CommandLink {
         for (JsonNode e : r.json("payload/proposal.json", "command.link.missing", "release").path("files")) {
             if (!text(e, "kind").equals(KIND)) continue;
             JsonNode l = r.json("payload/" + text(e, "path"), "command.link.mismatch", "release-file");
-            if (!text(l, "schemaVersion").equals(WorkOrderCommand.LINK_VERSION) && text(l.path("command"), "group").equals(group)
+            if (!WorkOrderCommand.LINK_VERSIONS.contains(text(l, "schemaVersion")) && text(l.path("command"), "group").equals(group)
                 && text(l.path("command"), "edge").equals(edge)) out.add(text(l.path("method"), "methodNodeId"));
         }
         return out;
@@ -134,7 +134,7 @@ public final class CommandLink {
         List<JsonNode> hitDocs = new ArrayList<>();
         for (JsonNode l : links) {
             // A link that needs a work order never authorizes this proposal: no field of a v2 proposal carries one.
-            if (text(l, "schemaVersion").equals(WorkOrderCommand.LINK_VERSION)) {
+            if (WorkOrderCommand.LINK_VERSIONS.contains(text(l, "schemaVersion"))) {
                 if (text(l.path("method"), "methodNodeId").equals(p.methodNodeId())) throw new Refusal("command.workorder.required", "methodNodeId");
                 continue;
             }
