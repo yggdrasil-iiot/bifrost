@@ -57,6 +57,7 @@ Bifrost는 **공식 레지스트리(registry-of-record)**다. 모델과 사양�
 | `identity rotate-key` | **이력을 깨뜨리지 않고** 서명 키를 교체 — 이전 키로 이미 서명한 기록은 계속 검증되지만, 새 서명에는 사용할 수 없다 |
 | `activation duty-key-mint` | **비상 대응(break-glass)** 당직 키(duty key) 발급: 비상 상황 이전에 등록된 인원 두 명이 함께 발급 |
 | `acl-project` · `command-log` | 명령 정책에서 도출되는 브로커 ACL 생성 · 엣지의 체인 연결 명령 기록 |
+| `tag-history` | 한 태그의 읽은 값, 쓰기 명령(거절 포함), 당시 정의를 한 시간축으로 묶고 원장에 없는 변경을 표시 ([docs/TAG-HISTORY.md](docs/TAG-HISTORY.md)) |
 | `model-reconcile` | 거버넌스 모델의 **벤더 사본**을 레지스트리와 대조 — 멤버별로 불일치 항목을 특정 |
 | `conduit-project` | 거버넌스 대상 콘듀잇(conduit)에서 **Huginn**이 읽는 `CommunicationPolicy` 생성 |
 | `federation audit` | 멀티 사이트 — 사이트별 활성화 원장을 하나로 모아 어느 사이트에 무엇이 활성화되어 있는지 통합 조회 |
