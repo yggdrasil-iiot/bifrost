@@ -134,7 +134,9 @@ spreadsheet does.
 --edge <address> --bind <ref>=<address>` emits the `CommunicationPolicy` fragment saying the
 governed edge is the only permitted writer of that equipment. Run Huginn with it and a write to
 governed equipment from anything else is reported — including over a protocol the edge does not
-speak, which is exactly the bypass phase 4 is worried about.
+speak, which is exactly the bypass phase 4 is worried about. A `<ref>` is a type definition; with
+`--stream <id>` it is an equipment instance that the stream's current mapping release defines a tag
+or a command of, and the emitted file names that release by its hash.
 
 **The binding is the human input, and it is the whole seam.** Nothing on the wire says which IP is
 `Line1-Mixer`; somebody has to say so, and the emitted file records that they did. Get it wrong and
