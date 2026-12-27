@@ -49,6 +49,9 @@ import yggdrasil.bifrost.core.schema.UdtDefinition;
  *
  *   COMMAND_LEDGER_PATH    (unset)   (root of the chained command record; unset = no record)
  *   REQUIRE_COMMAND_LEDGER false     (an unwritable INTENT entry refuses the command)
+ *   REQUIRE_COMMAND_LEDGER_HEAD false (the ledger is sealed: its signed head says where it ends, and a ledger that does
+ *                                    not match refuses every command; implies REQUIRE_COMMAND_LEDGER)
+ *   HEIMDALL_LEDGER_KEY_DIR (HEIMDALL_IDENTITY_DIR) (where EdgeLedger put the key that signs the head)
  *
  *   REQUIRE_PUBLISHED_ACTIVATION false (an active entry that names no publication refuses to bind)
  * </pre>
@@ -654,10 +657,25 @@ public final class NcmdOpcUaBridgeMain {
                     + " sub/sig (trust anchor: " + config.registryPath() + "/identity/authorized-keys.jsonl)");
         }
 
+        yggdrasil.bifrost.core.command.LedgerKey sealed = ledgerKey(System::getenv, config);
+        boolean requireLedger = config.requireCommandLedger() || sealed != null;
         yggdrasil.bifrost.core.command.CommandLedger commandLedger =
-                new yggdrasil.bifrost.core.command.CommandLedger(commandLedgerDir, java.time.Clock.systemUTC());
+                new yggdrasil.bifrost.core.command.CommandLedger(commandLedgerDir, java.time.Clock.systemUTC(), sealed);
+        if (sealed != null) {
+            health.ledger(commandLedger::fault);
+            // An untrusted ledger refuses commands, not the start: a supervisor would only restart the edge, and nobody who
+            // sends a command would learn why. A second writer is another matter.
+            try {
+                commandLedger.open(config.group(), config.edge());
+                System.out.println("[BRIDGE] command ledger head verified, tail " + commandLedger.tailHash(config.group(), config.edge()));
+            } catch (yggdrasil.bifrost.core.command.LedgerUntrusted e) {
+                System.out.println("[BRIDGE] command ledger UNTRUSTED: " + e.getMessage() + " - every command is refused");
+            }
+        } else {
+            System.out.println("[BRIDGE] command ledger has no required head: entries lost at its end go unnoticed");
+        }
         System.out.println("[BRIDGE] command ledger at " + commandLedgerDir
-                + (config.requireCommandLedger() ? " (REQUIRED: an unwritable entry refuses)" : ""));
+                + (requireLedger ? " (REQUIRED: an unwritable entry refuses)" : ""));
         CommandNode node = new CommandNode(config.group(), config.edge(), commandLedgerDir);
         System.out.println("[BRIDGE] command node " + node.birthTopic() + " (bdSeq in " + node.file() + ")");
 
@@ -674,7 +692,7 @@ public final class NcmdOpcUaBridgeMain {
                 conformance.def(), conformance.policy(), conformance.recipe(), config.enforcementLogOnly(),
                 health, config.applyThreads(), 64,
                 config.requireSignedCommand(), config.replayWindow(), trustAnchor,
-                commandLedger, config.requireCommandLedger(),
+                commandLedger, requireLedger,
                 // The governed Method path admits against the same registry, on the system clock. It
                 // refuses every Method command while no command ledger or no OPC-UA identity is configured.
                 new NcmdOpcUaBridge.MethodPath(Path.of(config.registryPath()),
@@ -707,6 +725,16 @@ public final class NcmdOpcUaBridgeMain {
         // loss ended the process before the first reconnect attempt. The shutdown hook above still runs
         // on SIGTERM/SIGINT, and the JVM exits after it.
         new java.util.concurrent.CountDownLatch(1).await();
+    }
+
+    /** The key of a sealed command ledger, or null while REQUIRE_COMMAND_LEDGER_HEAD is off. On without its key does not start. */
+    static yggdrasil.bifrost.core.command.LedgerKey ledgerKey(Function<String, String> getenv, Config config) throws java.io.IOException {
+        if (!flag(getenv, "REQUIRE_COMMAND_LEDGER_HEAD", false, "")) return null;
+        String dir = env(getenv, "HEIMDALL_LEDGER_KEY_DIR", config.identityDir());
+        if (dir == null || dir.isBlank()) {
+            throw new IllegalStateException("command.ledger.key-missing: REQUIRE_COMMAND_LEDGER_HEAD needs HEIMDALL_LEDGER_KEY_DIR or HEIMDALL_IDENTITY_DIR");
+        }
+        return yggdrasil.bifrost.core.command.LedgerKey.load(Path.of(dir), config.group(), config.edge());
     }
 
     private static String env(Function<String, String> getenv, String key, String dflt) {

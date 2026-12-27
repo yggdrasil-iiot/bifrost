@@ -192,20 +192,21 @@ public final class TagHistory {
             undecided(d, c.declared() ? UNCONFIRMED : UNDECLARED);
             return;
         }
-        if (!covered(t, from.at())) { undecided(d, LEDGER_INCOMPLETE); return; }
+        if (!covered(t, from.at(), to.at())) { undecided(d, LEDGER_INCOMPLETE); return; }
         if (untimed) { undecided(d, CLOCK); return; }
         d.put("verdict", NOT_IN_LEDGER);
     }
 
     private static void undecided(ObjectNode d, String reason) { d.put("verdict", UNDECIDED).put("reason", reason); }
 
-    /** Whether the ledgers given here reach back to {@code since} for every edge the release lets change the tag. */
-    private boolean covered(Tag t, Instant since) {
+    /** Whether the ledgers given here hold everything from {@code since} to {@code until} of every edge the release lets change the tag. */
+    private boolean covered(Tag t, Instant since, Instant until) {
         for (Target target : t.targets()) {
             boolean found = false;
             for (LedgerRecord.Chain c : ledger.chains()) {
                 if (target.edge() != null && !(target.edge().equals(c.edge()) && target.group().equals(c.group()))) continue;
                 if (c.since() != null && since.isBefore(c.since())) return false;
+                if (c.missing(since, until)) return false;
                 found = true;
             }
             if (!found) return false;

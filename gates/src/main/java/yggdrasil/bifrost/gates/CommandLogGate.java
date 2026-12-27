@@ -8,9 +8,12 @@ import java.util.List;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import yggdrasil.bifrost.core.activation.FileAnchorStore;
 import yggdrasil.bifrost.core.command.CommandChain;
 import yggdrasil.bifrost.core.command.CommandChainVerdict;
 import yggdrasil.bifrost.core.command.CommandLedgerEntry;
+import yggdrasil.bifrost.core.command.LedgerAudit;
+import yggdrasil.bifrost.core.command.LedgerUntrusted;
 import yggdrasil.bifrost.core.command.ObservedValue;
 import yggdrasil.bifrost.core.schema.JsonMapperFactory;
 
@@ -21,7 +24,13 @@ import yggdrasil.bifrost.core.schema.JsonMapperFactory;
  * <pre>
  *   command-log verify &lt;segment.jsonl&gt; [--expect-prev &lt;hash&gt;]
  *   command-log tail   &lt;segment.jsonl&gt; [n]
+ *   command-log audit  &lt;edge folder&gt; --keys &lt;registry&gt; [--witness &lt;folder outside the edge&gt;]
  * </pre>
+ *
+ * <p>{@code audit} reads every segment of one edge and the head it signed: <b>0</b> nothing is missing, <b>1</b> it is, or
+ * something was changed. With {@code --witness} it also holds the ledger against what the witness saw last time and lets it
+ * see the ledger now, which is what finds files and head that were put back together to an earlier state. Run it where the
+ * ledgers are collected. A ledger without a head is reported as such and is not a pass.
  *
  * <p>{@code --expect-prev} is what lets an archived segment be checked on its own: segments link by
  * their predecessor's tail hash rather than each restarting at genesis, so verifying one in
@@ -35,17 +44,19 @@ import yggdrasil.bifrost.core.schema.JsonMapperFactory;
  *
  * <p><b>What a passing verify does and does not mean.</b> It means no entry was edited, deleted from
  * the middle, or reordered. It does <b>not</b> mean the file is complete: truncation leaves every
- * check satisfied. See {@link CommandChain}.
+ * check satisfied, and only {@code audit} looks for it. See {@link CommandChain}.
  */
 public final class CommandLogGate {
 
     public static int run(String[] args) {
         if (args.length < 2) {
-            System.err.println("Usage: gates command-log <verify|tail> <segment.jsonl> [--expect-prev <hash> | n]");
+            System.err.println("Usage: gates command-log <verify|tail> <segment.jsonl> [--expect-prev <hash> | n]\n"
+                    + "       gates command-log audit <edge folder> --keys <registry> [--witness <folder>]");
             return 2;
         }
         String sub = args[0];
         Path seg = Path.of(args[1]);
+        if ("audit".equals(sub)) return audit(seg, option(args, "--keys"), option(args, "--witness"));
         if (!Files.isRegularFile(seg)) {
             System.err.println("[COMMAND-LOG] no such segment: " + seg);
             return 2;
@@ -74,6 +85,32 @@ public final class CommandLogGate {
         return CommandChain.GENESIS;
     }
 
+    private static String option(String[] args, String name) {
+        for (int i = 2; i < args.length - 1; i++) if (name.equals(args[i])) return args[i + 1];
+        return null;
+    }
+
+    private static int audit(Path dir, String keys, String witness) {
+        if (keys == null || !Files.isDirectory(dir)) {
+            System.err.println(keys == null ? "[COMMAND-LOG] audit needs --keys <registry>" : "[COMMAND-LOG] no such folder: " + dir);
+            return 2;
+        }
+        try {
+            LedgerAudit a = LedgerAudit.of(dir, Path.of(keys));
+            String rule = witness != null ? a.witness(new FileAnchorStore(Path.of(witness))) : a.head() == null ? "command.ledger.head-missing" : a.finding();
+            String counted = a.events().size() + " entries" + (a.head() == null ? "" : ", head at " + a.head().seq())
+                    + (a.missing() > 0 ? ", " + a.missing() + " missing" : "") + (a.later() > 0 ? ", " + a.later() + " later than the head" : "");
+            System.out.println("[COMMAND-LOG] " + (rule == null ? "COMPLETE " : "NOT COMPLETE: " + rule + ": ") + counted);
+            return rule == null ? 0 : 1;
+        } catch (LedgerUntrusted broken) {
+            System.out.println("[COMMAND-LOG] NOT COMPLETE: " + broken.getMessage());
+            return 1;
+        } catch (Exception e) {
+            System.err.println("[COMMAND-LOG] ERROR: " + e.getMessage());
+            return 2;
+        }
+    }
+
     private static int verify(Path seg, String expectedPrev) throws Exception {
         ObjectMapper mapper = JsonMapperFactory.create();
         List<String> lines = Files.readAllLines(seg, StandardCharsets.UTF_8);
@@ -91,7 +128,7 @@ public final class CommandLogGate {
         }
         CommandChainVerdict v = CommandChain.verify(entries, expectedPrev);
         if (v.intact()) {
-            System.out.println("[COMMAND-LOG] INTACT " + entries.size() + " entries in " + seg.getFileName());
+            System.out.println("[COMMAND-LOG] INTACT " + entries.size() + " entries in " + seg.getFileName() + " (chain only: audit says whether the end is there)");
             return 0;
         }
         System.out.println("[COMMAND-LOG] BROKEN at " + v.brokenIndex() + ": " + v.rule());

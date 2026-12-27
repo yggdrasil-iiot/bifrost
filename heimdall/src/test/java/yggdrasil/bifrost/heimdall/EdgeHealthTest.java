@@ -49,4 +49,19 @@ class EdgeHealthTest {
         assertTrue(body.contains("denied 1"), body);
         assertTrue(body.contains("plant_unreachable 1"), body);
     }
+
+    @Test
+    void aLedgerThatIsNotTrustedMakesTheEdgeUnhealthy() {
+        EdgeHealth h = new EdgeHealth();
+        h.brokerConnected();
+        h.plantReachable();
+        assertFalse(h.report().contains("ledger_trusted"), "an edge without a required head says nothing about one");
+        String[] fault = {null};
+        h.ledger(() -> fault[0]);
+        assertTrue(h.healthy());
+        assertTrue(h.report().contains("ledger_trusted 1"), h.report());
+        fault[0] = "command.ledger.behind-head";
+        assertFalse(h.healthy());
+        assertTrue(h.report().contains("ledger_trusted 0"), h.report());
+    }
 }

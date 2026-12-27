@@ -29,6 +29,7 @@ public final class EdgeHealth {
     private volatile boolean broker;
     private volatile boolean plant;
     private volatile Long certDaysRemaining;   // null when no OPC-UA identity is configured
+    private volatile java.util.function.Supplier<String> ledgerFault;   // null when no head is required
     private HttpServer server;
 
     public void brokerConnected()    { broker = true; }
@@ -44,6 +45,10 @@ public final class EdgeHealth {
      */
     public void certDaysRemaining(long days) { certDaysRemaining = days; }
 
+    /** Where a sealed command ledger says why it is not trusted, or null. Until it is trusted again the edge refuses every command. */
+    public void ledger(java.util.function.Supplier<String> fault) { ledgerFault = fault; }
+    private boolean ledgerTrusted() { return ledgerFault == null || ledgerFault.get() == null; }
+
     /**
      * Deliberately NOT affected by certificate expiry. An expired certificate makes writes fail,
      * which already flips plant_reachable through the applier -- reporting the same fault twice in
@@ -51,7 +56,7 @@ public final class EdgeHealth {
      * system could not tell "the plant is down" from "our certificate lapsed". The days metric is
      * where that distinction lives, and it goes negative long before anyone has to guess.
      */
-    public boolean healthy()       { return broker && plant; }
+    public boolean healthy()       { return broker && plant && ledgerTrusted(); }
     public long appliedCount()     { return applied.get(); }
     public long deniedCount()      { return denied.get(); }
     public long unreachableCount() { return unreachable.get(); }
@@ -65,6 +70,7 @@ public final class EdgeHealth {
              + "applied " + applied.get() + "\n"
              + "denied " + denied.get() + "\n"
              + "plant_unreachable " + unreachable.get() + "\n"
+             + (ledgerFault == null ? "" : "ledger_trusted " + (ledgerTrusted() ? 1 : 0) + "\n")
              + (days == null ? "" : "cert_days_remaining " + days + "\n");
     }
 

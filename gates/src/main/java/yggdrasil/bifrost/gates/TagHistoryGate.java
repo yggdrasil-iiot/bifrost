@@ -63,7 +63,8 @@ public final class TagHistoryGate {
             if (wanted.isEmpty()) wanted.addAll(tags.targets());
             if (wanted.isEmpty()) throw new IllegalArgumentException("tag-history.no-target: no release of " + stream + " lets a command change a tag");
             Samples read = Samples.load(samples, tags, wanted);
-            TagHistory history = new TagHistory(tags, LedgerRecord.load(ledger), read);
+            LedgerRecord commands = LedgerRecord.load(ledger, Path.of(a[0]));
+            TagHistory history = new TagHistory(tags, commands, read);
 
             ByteArrayOutputStream lines = new ByteArrayOutputStream();
             ObjectNode manifest = object().put("kind", "tag-history").put("version", "1.0.0").put("stream", stream);
@@ -83,7 +84,9 @@ public final class TagHistoryGate {
                 System.out.println("[TAG-HISTORY] " + tag + " samples=" + r.readings() + " " + (r.notJudged() != null ? "not judged: " + r.notJudged() : r.verdicts()));
             }
             manifest.put("messages", read.messages()).put("repeatedMessages", read.repeated());
-            inputs(manifest.putArray("ledger"), LedgerRecord.segments(ledger));
+            inputs(manifest.putArray("ledger"), LedgerRecord.files(ledger));
+            ArrayNode ends = manifest.putArray("ledgerEnds");
+            for (LedgerRecord.Chain c : commands.chains()) ends.addObject().put("group", c.group()).put("edge", c.edge()).put("end", c.end());
             inputs(manifest.putArray("samples"), samples);
             manifest.put("historySha256", sha(lines.toByteArray()));
             Files.createDirectories(out);

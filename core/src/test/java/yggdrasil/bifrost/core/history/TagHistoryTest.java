@@ -209,8 +209,8 @@ class TagHistoryTest {
         command("c1", 0, "A", "B"); command("c2", 100, "B", "C");
         for (CommandEvent e : events) ledger.append(e);
         Path segment = ledger.segment("g", "e");
-        assertEquals(4, LedgerRecord.load(tmp.resolve("ledger")).chains().get(0).events().size());
-        assertNull(LedgerRecord.load(tmp.resolve("ledger")).chains().get(0).since());
+        assertEquals(4, LedgerRecord.load(tmp.resolve("ledger"), tmp).chains().get(0).events().size());
+        assertNull(LedgerRecord.load(tmp.resolve("ledger"), tmp).chains().get(0).since());
         List<String> lines = Files.readAllLines(segment);
         for (List<String> changed : List.of(
                 List.of(lines.get(0).replace("\"value\":\"A\"", "\"value\":\"Z\""), lines.get(1), lines.get(2), lines.get(3)),
@@ -218,9 +218,48 @@ class TagHistoryTest {
                 List.of(lines.get(0), lines.get(3)))) {
             assertNotEquals(lines, changed);
             Files.write(segment, changed);
-            assertTrue(assertThrows(IllegalArgumentException.class, () -> LedgerRecord.load(tmp.resolve("ledger"))).getMessage().startsWith("tag-history.ledger-broken"));
+            assertTrue(assertThrows(IllegalArgumentException.class, () -> LedgerRecord.load(tmp.resolve("ledger"), tmp)).getMessage().startsWith("tag-history.ledger-broken"));
         }
         Files.write(segment, lines.subList(2, 4));
-        assertEquals(Instant.parse(events.get(2).at()), LedgerRecord.load(tmp.resolve("ledger")).chains().get(0).since(), "a missing start is known");
+        assertEquals(Instant.parse(events.get(2).at()), LedgerRecord.load(tmp.resolve("ledger"), tmp).chains().get(0).since(), "a missing start is known");
+    }
+
+    @Test void aChangeWhereEntriesWereLostIsUndecidedAndOneBeforeIsNot() throws Exception {
+        Path root = tmp.resolve("sealed"), registry = tmp.resolve("registry"), keys = tmp.resolve("keys");
+        var clock = java.time.Clock.fixed(T0, java.time.ZoneOffset.UTC);
+        String line = yggdrasil.bifrost.core.command.LedgerSeal.seal(keys, root, "g", "e", null, clock).registration();
+        Files.createDirectories(registry.resolve("identity"));
+        Files.writeString(registry.resolve("identity/edge-keys.jsonl"), line + "\n");
+        sample(0, "A"); sample(1000, "X"); command("c1", 3000, "X", "X"); command("c2", 5000, "X", "B"); sample(4000, "X"); sample(6000, "B");
+        try (CommandLedger ledger = new CommandLedger(root, clock, yggdrasil.bifrost.core.command.LedgerKey.load(keys, "g", "e"))) {
+            for (CommandEvent e : events) ledger.append(e);
+        }
+        Path segment = new CommandLedger(root, clock).segment("g", "e");
+        List<String> whole = Files.readAllLines(segment);
+        LedgerRecord record = LedgerRecord.load(root, registry);
+        assertEquals(LedgerRecord.SEALED, record.chains().get(0).end());
+        assertEquals(List.of("A>X not-in-ledger", "X>B explained c2"), verdicts(judged(record)));
+        Files.writeString(segment, whole.get(0) + "\n" + whole.get(1) + "\n");
+        record = LedgerRecord.load(root, registry);
+        assertEquals(LedgerRecord.LOST, record.chains().get(0).end());
+        assertEquals(List.of("A>X not-in-ledger", "X>B undecided ledger-incomplete"), verdicts(judged(record)));
+        // Its head taken away as well, the same file says nothing of its end, and the change looks like nobody's.
+        Files.delete(segment.resolveSibling("ledger.head"));
+        record = LedgerRecord.load(root, registry);
+        assertEquals(LedgerRecord.UNATTESTED, record.chains().get(0).end());
+        assertEquals(List.of("A>X not-in-ledger", "X>B not-in-ledger"), verdicts(judged(record)));
+    }
+    /** A loss somebody accepted lies between two entries, and a change seen only from both sides of it may lie in it. */
+    @Test void aChangeSeenAcrossAnAcceptedLossIsUndecided() throws Exception {
+        command("c1", 1000, "A", "A"); command("c2", 8000, "B", "B"); sample(500, "A"); sample(9000, "B"); sample(12000, "C");
+        var gap = new yggdrasil.bifrost.core.command.LedgerAudit.Gap(T0.plusMillis(1040), T0.plusMillis(7000));
+        assertEquals(List.of("A>B undecided ledger-incomplete", "B>C not-in-ledger"),
+                verdicts(judged(new LedgerRecord(List.of(new LedgerRecord.Chain("g", "e", null, events, LedgerRecord.SEALED, List.of(gap)))))));
+    }
+    private TagHistory.Result judged(LedgerRecord record) throws Exception {
+        Path file = tmp.resolve("samples" + System.nanoTime() + ".jsonl");
+        Files.write(file, messages);
+        TagDeclarations tags = new TagDeclarations(releases);
+        return new TagHistory(tags, record, Samples.load(List.of(file), tags, Set.of(NODE))).of(NODE);
     }
 }

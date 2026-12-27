@@ -156,4 +156,22 @@ class NcmdOpcUaBridgeMainConfigTest {
         assertFalse(NcmdOpcUaBridgeMain.resolve(Map.<String, String>of()::get).requirePublishedActivation());
         assertTrue(NcmdOpcUaBridgeMain.resolve(Map.of("REQUIRE_PUBLISHED_ACTIVATION", "on")::get).requirePublishedActivation());
     }
+
+    @Test void aRequiredLedgerHeadNeedsItsKeyAndIsOffByDefault(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
+        java.util.function.Function<Map<String, String>, yggdrasil.bifrost.core.command.LedgerKey> key = e -> {
+            try {
+                return NcmdOpcUaBridgeMain.ledgerKey(e::get, NcmdOpcUaBridgeMain.resolve(e::get));
+            } catch (java.io.IOException x) {
+                throw new java.io.UncheckedIOException(x);
+            }
+        };
+        assertNull(key.apply(Map.of()));
+        assertThrows(IllegalStateException.class, () -> key.apply(Map.of("REQUIRE_COMMAND_LEDGER_HEAD", "on")));
+        Map<String, String> on = Map.of("REQUIRE_COMMAND_LEDGER_HEAD", "on", "HEIMDALL_LEDGER_KEY_DIR", dir.toString(), "SPB_GROUP", "g", "SPB_EDGE", "e");
+        assertThrows(java.io.UncheckedIOException.class, () -> key.apply(on));
+        assertEquals(0, EdgeLedger.run(new String[]{"seal", dir.toString(), dir.resolve("ledger").toString(), "g", "e"}));
+        assertNotNull(key.apply(on));
+        assertEquals(1, EdgeLedger.run(new String[]{"seal", dir.toString(), dir.resolve("ledger").toString(), "g", "e"}), "not over an existing head");
+        assertEquals(2, EdgeLedger.run(new String[]{"seal", dir.toString()}));
+    }
 }

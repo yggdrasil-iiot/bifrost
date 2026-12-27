@@ -149,6 +149,7 @@ public final class EdgeKit {
         for (String issuer : new TreeSet<>(e.links().stream().map(WorkOrderCommand.Link::issuer).toList()))
             if (duties.rules().stream().noneMatch(x -> WorkOrderCommand.mayAttest(duties, x.principal(), issuer, text(k, "streamId")) && !keys.declaredFor(x.principal()).isEmpty()))
                 found.add("work-order.no-attester:" + issuer);
+        ledger(kit, env, k, registry, found, r);
         r.set("notCovered", JSON.valueToTree(e.notCovered()));
         r.put("ready", found.isEmpty()).set("findings", JSON.valueToTree(found));
         return r;
@@ -166,6 +167,19 @@ public final class EdgeKit {
         r.put("identityThumbprint", p.thumbprintSha1()).put("identityNotAfter", x.getNotAfter().toInstant().toString());
         if (!p.applicationUri().equals(env.getOrDefault("HEIMDALL_APPLICATION_URI", text(k, "applicationUri")))) found.add("identity.uri");
         if (!clock.instant().isBefore(x.getNotAfter().toInstant())) found.add("identity.expired");
+    }
+
+    /** The command ledger's head: signed, by a key the registry has, and nothing missing. A kit from before heads existed has none. */
+    private static void ledger(Path kit, Map<String, String> env, JsonNode k, Path registry, List<String> found, ObjectNode r) throws Exception {
+        boolean on = ON.contains(env.getOrDefault("REQUIRE_COMMAND_LEDGER_HEAD", "off").toLowerCase(Locale.ROOT));
+        r.put("ledgerSealed", on);
+        if (!on) return;
+        if (!env.containsKey("COMMAND_LEDGER_PATH")) {found.add("ledger.unset"); return;}
+        try {
+            LedgerAudit a = LedgerAudit.of(CommandLedger.directory(kit.resolve(env.get("COMMAND_LEDGER_PATH")), text(k, "group"), text(k, "edge")), registry);
+            if (a.head() == null) found.add("ledger.not-sealed");
+            else if (a.finding() != null) found.add("ledger.untrusted:" + a.finding());
+        } catch (LedgerUntrusted bad) {found.add("ledger.untrusted:" + bad.getMessage());}
     }
 
     private static void trust(Path kit, Map<String, String> env, Edge e, List<String> found) throws Exception {
@@ -225,7 +239,7 @@ public final class EdgeKit {
         String[][] lines = {
             {"MQTT_URL", broker == null ? UNFILLED : broker}, {"OPCUA_URL", server == null ? UNFILLED : server},
             {"SPB_GROUP", group}, {"SPB_EDGE", edge}, {"REGISTRY_PATH", registry.toAbsolutePath().normalize().toString().replace('\\', '/')},
-            {"POLICY_PATH", "policy/policy.json"}, {"COMMAND_LEDGER_PATH", "ledger"}, {"REQUIRE_COMMAND_LEDGER", "on"},
+            {"POLICY_PATH", "policy/policy.json"}, {"COMMAND_LEDGER_PATH", "ledger"}, {"REQUIRE_COMMAND_LEDGER", "on"}, {"REQUIRE_COMMAND_LEDGER_HEAD", "on"},
             {"HEIMDALL_IDENTITY_DIR", "identity"}, {"HEIMDALL_SERVER_TRUST_DIR", "trust"},
             {"REQUIRE_SIGNED_COMMAND", "on"}, {"REQUIRE_SIGNED_ACTIVATION", "on"}};
         StringBuilder b = new StringBuilder("# Relative paths start at this folder: run Heimdall from here.\n");
@@ -251,14 +265,16 @@ public final class EdgeKit {
             1. Mint the edge's key here; it never leaves this folder.
                `java -cp bifrost-heimdall.jar yggdrasil.bifrost.heimdall.EdgeIdentity --print-thumbprint identity %s`
             2. Give the printed thumbprint to the OPC UA server's administrator, who lets only that certificate call the Methods.
-            3. Compare each file in `trust/candidates` with the certificate the server shows on site, and move the matching ones to `trust/trusted/certs`.
-            4. Set `MQTT_URL` and `OPCUA_URL` in `edge.env`.
-            5. `gates edge-kit policy .` with `policy/grants.csv` still empty: a policy that permits nothing.
-            6. `gates edge-kit check .` until it says `"ready": true`, then start Heimdall and see that a command is refused.
-            7. Fill `principal` and `allowed` (values separated by `;`) for one piece of equipment, run `gates edge-kit policy . --replace` and `check`, restart, and command it once.
-            8. Fill in the rest of the line and repeat.
+            3. Make the key that signs this edge's command ledger, and its first signature. Add the printed line to the registry's `identity/edge-keys.jsonl`.
+               `java -cp bifrost-heimdall.jar yggdrasil.bifrost.heimdall.EdgeLedger seal identity ledger %s %s`
+            4. Compare each file in `trust/candidates` with the certificate the server shows on site, and move the matching ones to `trust/trusted/certs`.
+            5. Set `MQTT_URL` and `OPCUA_URL` in `edge.env`.
+            6. `gates edge-kit policy .` with `policy/grants.csv` still empty: a policy that permits nothing.
+            7. `gates edge-kit check .` until it says `"ready": true`, then start Heimdall and see that a command is refused.
+            8. Fill `principal` and `allowed` (values separated by `;`) for one piece of equipment, run `gates edge-kit policy . --replace` and `check`, restart, and command it once.
+            9. Fill in the rest of the line and repeat.
             """.formatted(text(kit, "group"), text(kit, "edge"), text(kit.path("head"), "id"), text(kit.path("head"), "version"), e.links().size(),
-            e.serverUri(), text(kit, "applicationUri"));
+            e.serverUri(), text(kit, "applicationUri"), text(kit, "group"), text(kit, "edge"));
     }
 
     private static String quoted(String s) {return s.matches("(?s).*[\",\r\n].*") ? '"' + s.replace("\"", "\"\"") + '"' : s;}
