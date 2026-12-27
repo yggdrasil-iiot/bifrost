@@ -25,6 +25,10 @@
 #   D8 segments link       : a second day's segment starts from the first segment's tail hash, and
 #                            the first still verifies with --expect-prev
 #
+#   D9 a lost end refuses  : a sealed ledger whose last entry was cut off refuses the next command, log-only or not,
+#                            and the plant is not touched. command-log verify still says INTACT, audit says what is
+#                            missing; with the entry back the same edge goes on without a restart
+#
 # NOT asserted here: concurrency. Over a broker, MQTT round-trips and an OPC-UA write space the
 # appends so far apart that removing `synchronized` would still pass. That evidence is CommandLedger's
 # unit test, where the race can actually be driven.
@@ -277,6 +281,43 @@ java -cp "$G" yggdrasil.bifrost.gates.CommandLogGate verify "$(cygpath -m "$SEG_
   || fail "D8 the archived segment no longer verifies on its own"
 echo "[GATE] D8 OK: the new segment links to the previous tail, and the old one still verifies"
 stop_edge D8b
+
+# ---------------------------------------------------------------------------
+echo "[GATE] ===== D9: a sealed ledger that lost its end ====="
+rm -rf "$LED"
+LED_WIN="$(cygpath -m "$(pwd)/$LED")"
+java -cp "$H" yggdrasil.bifrost.heimdall.EdgeLedger seal "$PKI_WIN/ledger" "$LED_WIN" "$GROUP" "$EDGE" 2>>"$PUB_LOG" \
+  > "$REG/identity/edge-keys.jsonl" || fail "D9 the ledger was not sealed"
+export REQUIRE_COMMAND_LEDGER_HEAD=on HEIMDALL_LEDGER_KEY_DIR="$PKI_WIN/ledger"
+audit() { java -cp "$G" yggdrasil.bifrost.gates.CommandLogGate audit "$(cygpath -m "$(pwd)/$SEG_DIR")" --keys "$REGISTRY_PATH" 2>&1; }
+L9="$WORK/cl-edge-sealed.log"
+start_edge D9 "$L9" "$LED_WIN" false on false || fail "the sealed edge did not start"
+grep -q "command ledger head verified" "$L9" || fail "D9 the edge did not verify the head"
+pub_signed "$RPM" "$OK_VALUE"
+wait_line "$L9" "\[BRIDGE\] APPLY cmd=$RPM ok=true" 15 || fail "D9 the sealed edge did not apply"
+sleep 2
+stop_edge D9
+A9="$(audit)" || fail "D9 the audit of a whole ledger failed: $A9"
+SEG="$(seg_file)"
+cp "$SEG" "$WORK/cl-seg-whole.jsonl"
+sed -i '$d' "$SEG"
+verify_seg >/dev/null || fail "D9 what is left is no longer a chain, so this is not the loss this leg is about"
+A9="$(audit)" && fail "D9 the audit passed a ledger without its end"
+echo "$A9" | grep -q "command.ledger.behind-head.* 1 missing" || fail "D9 the audit did not say what is missing: $A9"
+start_edge D9b "$L9" "$LED_WIN" false on on || fail "the edge with the cut ledger did not start"
+grep -q "command ledger UNTRUSTED: command.ledger.behind-head" "$L9" || fail "D9 the start did not name the loss"
+SIM_BEFORE="$(count_in "\[SIM\] SET $RPM = 1550.0" "$SIM_LOG")"
+pub_signed "$RPM" 1550.0
+wait_line "$L9" "reason=command.ledger.untrusted: command.ledger.behind-head" 15 || fail "D9 the cut ledger did not refuse"
+sleep 3
+[ "$(count_in "\[SIM\] SET $RPM = 1550.0" "$SIM_LOG")" = "$SIM_BEFORE" ] || fail "D9 the plant was touched"
+cp "$WORK/cl-seg-whole.jsonl" "$SEG"
+pub_signed "$RPM" 1550.0
+wait_line "$L9" "\[BRIDGE\] APPLY cmd=$RPM ok=true" 15 || fail "D9 the restored ledger still refuses"
+sleep 2
+stop_edge D9b
+A9="$(audit)" || fail "D9 the audit after the restore failed: $A9"
+echo "[GATE] D9 OK: the loss is named, refuses every command, and ends when the entry is back"
 
 echo ""
 echo "[GATE] PASS run-command-ledger-gate.sh"

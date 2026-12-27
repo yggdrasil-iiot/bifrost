@@ -109,6 +109,8 @@ gates edge-kit build "$WORK/reg" --stream line2 --group "$GROUP" --edge "$EDGE" 
   || fail "could not build the kit"
 gates edge-kit check "$KIT" && fail "a kit nobody filled in passed its check"
 mv "$WORK/identity" "$KIT/identity"
+java -cp "$H" yggdrasil.bifrost.heimdall.EdgeLedger seal "$KIT/identity" "$KIT/ledger" "$GROUP" "$EDGE" >"$WORK/reg/identity/edge-keys.jsonl" 2>>"$CLI_LOG" \
+  || fail "could not seal the command ledger"
 CAND=("$KIT"/trust/candidates/*.der)
 [ "${#CAND[@]}" = 1 ] && cmp -s "${CAND[0]}" "$WORK/sim-server.der" || fail "the candidate is not the certificate the sim shows"
 mv "${CAND[0]}" "$KIT/trust/trusted/certs/"
@@ -162,7 +164,7 @@ echo "[GATE] W1 propose to applied: at most $(( $(date +%s) - T0 + 1 )) s, of th
 SEG="$(ls "$KIT/ledger/commands/Bifrost-Line2/$EDGE"/*.jsonl | head -1)"
 grep "\"cmdId\":\"$CMD\"" "$SEG" | grep -q '"outcome":"reserved"' || fail "W1 no reservation in the ledger"
 grep "\"cmdId\":\"$CMD\"" "$SEG" | grep -q '"outcome":"applied"' || fail "W1 no applied outcome in the ledger"
-java -cp "$G" yggdrasil.bifrost.gates.CommandLogGate verify "$SEG" >/dev/null || fail "W1 the ledger chain is broken"
+java -cp "$G" yggdrasil.bifrost.gates.CommandLogGate audit "$(dirname "$SEG")" --keys "$WORK/reg" >/dev/null || fail "W1 the ledger is not whole"
 python - "$SEG" "$CMD" <<'PY' || fail "W1 the ledger does not hold what the Method changed"
 import json, sys
 def find(node, key):

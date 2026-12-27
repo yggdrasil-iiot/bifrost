@@ -39,7 +39,7 @@ Tags that no command may change, such as a torque reading, are listed and not ju
 | Reason | Meaning |
 | --- | --- |
 | `no-definition` | The change occurred before the first mapping release. |
-| `ledger-incomplete` | The ledger for an edge named by the release is missing or starts later. |
+| `ledger-incomplete` | The ledger for an edge named by the release is missing, starts later, or lost entries around the time of the change. |
 | `command-unconfirmed` | A command was sent and its result was not read. It accounts for one change. |
 | `effects-undeclared` | A Method link does not declare what it changes. |
 | `clock` | A reading has no server timestamp, or both ends of the change fall in the same millisecond. |
@@ -49,7 +49,7 @@ Tags that no command may change, such as a torque reading, are listed and not ju
 The `--out` directory receives two files:
 
 - `history.jsonl`: CloudEvents 1.0 events of four types: `bifrost.tag-history.definition`, `bifrost.tag-history.reading`, `bifrost.tag-history.command`, and `bifrost.tag-history.change`. Repeated samples of the same value are folded into one reading event with a count, first time, and last time.
-- `manifest.json`: the SHA-256 digest of every input file and of `history.jsonl`.
+- `manifest.json`: the SHA-256 digest of every input file and of `history.jsonl`, and in `ledgerEnds` whether each ledger's end is `sealed`, `entries-missing`, or `unattested`.
 
 Output is deterministic. The same inputs produce the same bytes.
 
@@ -64,4 +64,5 @@ Output is deterministic. The same inputs produce the same bytes.
 ## What it does not see
 
 - A value that changed and changed back between two readings.
-- A ledger whose tail was cut off. Commands lost from the tail leave their corresponding changes as `not-in-ledger`.
+- A ledger without a signed head whose end was cut off: its lost commands leave their changes as `not-in-ledger`, and `ledgerEnds` in `manifest.json` says `unattested`. With a signed head, the same loss is detected (`entries-missing`) and those changes are marked `undecided` with `ledger-incomplete`.
+- A ledger and its signed head restored together to an earlier state; `gates command-log audit --witness` finds that.

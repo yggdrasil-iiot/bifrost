@@ -287,10 +287,7 @@ command: an intent entry before the applier touches the plant, an outcome entry 
 runs — so a phase-4 edge cannot move the plant unrecorded. Like the other bars it is opt-in and
 reversible by a restart, and like the signature bar it is **not** shadowed by log-only.
 
-**What it is worth planning around.** The chain catches an edit, a mid-list deletion or a reorder;
-it does **not** catch truncation, and nothing signs the entries. Two entries per applied command is
-a different volume class from the activation ledger, and neither growth nor retention has been
-measured — decide the archival story before this runs for a year.
+**What it is worth planning around.** The hash chain alone catches an edit, a mid-list deletion, or a reorder. To protect the end of the ledger, seal it with a signed head and set `REQUIRE_COMMAND_LEDGER_HEAD` ([COMMAND-LEDGER.md](COMMAND-LEDGER.md)), and run `command-log audit --witness` from another machine to catch a joint restore of the files and head. Expect two entries per applied command. Retention is the site's decision, but keep at least the previous day's segment at the edge.
 
 **Know which operator issued the command.** `REQUIRE_SIGNED_COMMAND` makes the edge verify an
 Ed25519 envelope on every write command and match it against the principal the rule names, so

@@ -492,7 +492,8 @@ public final class NcmdOpcUaBridge implements MqttCallbackExtended {
         // signature bar does: log-only inverts verdicts, and "I could not record this" is not one.
         if (!record(cmdId, subject, name, value, dataType, "intent", "pending", shadowed, before)
                 && requireCommandLedger) {
-            return refuseUnverified(cmdId, name, value, "command.ledger.unwritable");
+            return refuseUnverified(cmdId, name, value, commandLedger.fault() == null ? "command.ledger.unwritable"
+                    : UNTRUSTED + commandLedger.fault());
         }
 
         try {
@@ -745,11 +746,16 @@ public final class NcmdOpcUaBridge implements MqttCallbackExtended {
                 endpoint -> applier.selectJoiningProcess(c.objectNodeId(), c.methodNodeId(), c.joiningProcessId(), endpoint));
     }
 
+    /** The ledger is not the one this edge wrote; the rule that found it follows. */
+    private static final String UNTRUSTED = "command.ledger.untrusted: ";
+
     /** The answer to a cmdId that was reserved before, or null when this one is free. */
     private NcmdResponse replayed(Call call, String subject) {
         try {
             return commandLedger.reserved(group, edge, call.cmdId(), call.notBefore())
                     ? refuseMethod(call.cmdId(), subject, call, null, "command.replay") : null;
+        } catch (yggdrasil.bifrost.core.command.LedgerUntrusted e) {
+            return refuseMethod(call.cmdId(), subject, call, null, UNTRUSTED + e.getMessage());
         } catch (Exception e) {
             return refuseMethod(call.cmdId(), subject, call, e.getMessage(), "command.ledger.required");
         }
@@ -786,8 +792,9 @@ public final class NcmdOpcUaBridge implements MqttCallbackExtended {
         } catch (Exception e) {
             // Not recorded: the ledger is what just failed.
             health.denied();
-            System.out.println("[BRIDGE] DENY cmd=" + METHOD_METRIC + " cmdId=" + cmdId + " reason=command.ledger.required (" + e + ")");
-            return NcmdResponse.apply(cmdId, false, "denied: command.ledger.required");
+            String reason = e instanceof yggdrasil.bifrost.core.command.LedgerUntrusted ? UNTRUSTED + e.getMessage() : "command.ledger.required";
+            System.out.println("[BRIDGE] DENY cmd=" + METHOD_METRIC + " cmdId=" + cmdId + " reason=" + reason + " (" + e + ")");
+            return NcmdResponse.apply(cmdId, false, "denied: " + reason);
         }
 
         // (9) the call, on a client compared again: a reconnect since (7b) may have reached another server.

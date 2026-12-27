@@ -71,6 +71,10 @@ class EdgeKitTest {
         env("HEIMDALL_APPLICATION_URI", EndpointBundle.URI);
     }
     void trust() throws Exception {Files.copy(kit.resolve("trust/candidates/" + thumb() + ".der"), kit.resolve("trust/trusted/certs/plant.der"));}
+    void seal() throws Exception {
+        String line = LedgerSeal.seal(kit.resolve("identity"), kit.resolve("ledger"), GROUP, EDGE, null, CLOCK).registration();
+        Files.writeString(registry.resolve("identity/edge-keys.jsonl"), line + "\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+    }
     void env(String key, String value) throws Exception {
         List<String> lines = new ArrayList<>(Files.readAllLines(kit.resolve("edge.env")));
         lines.removeIf(l -> l.startsWith(key + "="));
@@ -81,6 +85,7 @@ class EdgeKitTest {
         build();
         identity();
         trust();
+        seal();
         grant(ROW + "line-controller,TP-10;TP-17");
         EdgeKit.policy(kit, false, CLOCK);
         assertEquals(List.of(), findings());
@@ -93,13 +98,14 @@ class EdgeKitTest {
         assertFalse(Files.exists(kit.resolve("identity")), "the edge's key is minted on site");
         try (var trusted = Files.list(kit.resolve("trust/trusted/certs"))) {assertEquals(0, trusted.count(), "a candidate is not trusted by itself");}
         assertArrayEquals(EndpointBundle.der("sim"), Files.readAllBytes(kit.resolve("trust/candidates/" + thumb() + ".der")));
-        assertEquals(List.of("env.unfilled:MQTT_URL", "env.unfilled:OPCUA_URL", "identity.missing", "trust.missing:" + thumb(), "policy.missing"), findings());
+        assertEquals(List.of("env.unfilled:MQTT_URL", "env.unfilled:OPCUA_URL", "identity.missing", "trust.missing:" + thumb(), "policy.missing", "ledger.not-sealed"), findings());
     }
 
     @Test void theUnfilledTableIsAPolicyThatPermitsNothing() throws Exception {
         build();
         identity();
         trust();
+        seal();
         assertEquals(0, EdgeKit.policy(kit, false, CLOCK).path("granted").asInt());
         var c = EdgeKit.check(kit, CLOCK);
         assertTrue(c.path("ready").asBoolean(), c.toString());
@@ -207,5 +213,23 @@ class EdgeKitTest {
         assertFalse(Files.exists(kit), "a refusal leaves no kit");
         build();
         refused("edge-kit.out-exists", this::build);
+    }
+
+    @Test void theLedgerMustBeSealedByAKeyTheRegistryHas() throws Exception {
+        ready();
+        Path keys = registry.resolve("identity/edge-keys.jsonl"), dir = CommandLedger.directory(kit.resolve("ledger"), GROUP, EDGE);
+        String registered = Files.readString(keys);
+        Files.writeString(keys, "");
+        assertEquals(List.of("ledger.untrusted:command.ledger.head-signature"), findings());
+        Files.writeString(keys, registered);
+        try (CommandLedger l = new CommandLedger(kit.resolve("ledger"), CLOCK, LedgerKey.load(kit.resolve("identity"), GROUP, EDGE))) {
+            l.append(new CommandEvent(GROUP, EDGE, "c", null, "m", null, null, CommandEvent.INTENT, "denied", null, CLOCK.instant().toString()));
+        }
+        assertEquals(List.of(), findings());
+        Files.delete(dir.resolve("2026-11-09.jsonl"));
+        assertEquals(List.of("ledger.untrusted:command.ledger.behind-head"), findings());
+        env("REQUIRE_COMMAND_LEDGER_HEAD", "off");
+        assertFalse(EdgeKit.check(kit, CLOCK).path("ledgerSealed").asBoolean(), "a kit from before says so and is not stopped");
+        assertEquals(List.of(), findings());
     }
 }

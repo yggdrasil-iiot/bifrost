@@ -14,6 +14,10 @@
 #   M2 replay          : the same envelope again is refused command.replay; the sim is not touched
 #   M3 replay+restart  : after Heimdall is killed and restarted, still command.replay - the reservation
 #                        was on disk, not in memory
+#   M3b lost end       : the edge is stopped, the last entries - the reservation among them - are cut off its sealed
+#                        ledger, and it is started again: the same envelope is refused command.ledger.untrusted.
+#                        The control is the same cut ledger without its head on an edge that requires none: there
+#                        the Method is called a second time
 #   M4 window          : an envelope whose notAfter has passed is refused command.window
 #   M5 one signature   : the agent's proposal without the co-signature is refused command.signature
 #   M6 precondition    : with the sim's Temp StatusCode set Bad, refused command.precondition
@@ -127,7 +131,7 @@ gates() { java -jar "$G" "$@" >>"$CLI_LOG" 2>&1; }
 fixture() { java -cp "$G" yggdrasil.bifrost.gates.ProposalFixture "$@" 2>>"$CLI_LOG"; }
 
 echo "[GATE] step 1: keys, grants, an edge policy rule for the Method, and a published mapping release"
-rm -rf "$PKI" "$REG" "$LED" "$PROP"; mkdir -p "$PKI" "$REG/identity" "$PROP"
+rm -rf "$PKI" "$REG" "$LED" "$PROP" "$WORK/mg-ledger-whole" "$WORK/mg-ledger-unsealed"; mkdir -p "$PKI" "$REG/identity" "$PROP"
 cp -r heimdall/registry/* "$REG/"
 PKI_WIN="$(cygpath -m "$(pwd)/$PKI")"
 REG_WIN="$(cygpath -m "$(pwd)/$REG")"
@@ -192,6 +196,12 @@ export HEIMDALL_IDENTITY_DIR="$(cygpath -m "$(pwd)/$EDGE_PKI")"
 export HEIMDALL_SERVER_TRUST_DIR="$(cygpath -m "$(pwd)/$TRUST")"
 export HEALTH_PORT=0
 
+# The ledger is sealed first: a command valid from before the seal is refused, and proposals here start 60 s back.
+java -cp "$H" yggdrasil.bifrost.heimdall.EdgeLedger seal "$PKI_WIN/ledger" "$COMMAND_LEDGER_PATH" "$GROUP" "$EDGE" \
+  2>>"$CLI_LOG" > "$REG/identity/edge-keys.jsonl" || fail "could not seal the command ledger"
+SEALED_AT="$(date +%s)"
+export REQUIRE_COMMAND_LEDGER_HEAD=on HEIMDALL_LEDGER_KEY_DIR="$PKI_WIN/ledger"
+
 echo "[GATE] step 2: the edge identity, then HiveMQ CE and the sim trusting only that identity"
 rm -rf "$EDGE_PKI" "$TRUST" "$SIM_CERT" "$ROGUE_CERT"
 THUMB="$(java -cp "$H" yggdrasil.bifrost.heimdall.EdgeIdentity --print-thumbprint "$HEIMDALL_IDENTITY_DIR" \
@@ -224,8 +234,9 @@ gates mapping publish "$REG_WIN" "$BUNDLE" vor-read 1.0.0 --approval approval-vo
 
 # The ledger is NOT wiped between edge starts: M3 is about what survives a restart.
 start_edge() {
+  local ready=$(( $(grep -c "\[BRIDGE\] ready" "$EDGE_LOG" 2>/dev/null || true) + 1 ))
   java "-Dheimdall.gate=$1" -jar "$H" >>"$EDGE_LOG" 2>&1 &
-  for _ in $(seq 1 45); do [ "$(grep -c "\[BRIDGE\] ready" "$EDGE_LOG" 2>/dev/null || true)" -ge "$2" ] && return 0; sleep 2; done
+  for _ in $(seq 1 45); do [ "$(grep -c "\[BRIDGE\] ready" "$EDGE_LOG" 2>/dev/null || true)" -ge "$ready" ] && return 0; sleep 2; done
   return 1
 }
 stop_edge() { kill_by_jvmarg "heimdall.gate=$1"; sleep 3; }
@@ -253,7 +264,7 @@ denied() { wait_line "$EDGE_LOG" "DENY cmd=bifrost/command/v1 cmdId=$1 reason=$2
 transfers() { count_in "[SIM] transfer Line1/Mixer${2:-1}.Temp = $1" "$SIM_LOG"; }
 
 : > "$EDGE_LOG"
-start_edge M 1 || fail "Heimdall did not start"
+start_edge M || fail "Heimdall did not start"
 grep -q "OPC-UA identity $THUMB" "$EDGE_LOG" || fail "Heimdall is not presenting the identity the sim trusts"
 grep -q "OPC-UA server trust list .* (1 trusted certificate" "$EDGE_LOG" || fail "Heimdall did not load the one-entry server trust list"
 
@@ -266,6 +277,7 @@ wait_line "$SPB_LOG" "\[WATCH\] subscribed" 15 || fail "the data-edge watcher di
 
 # ---------------------------------------------------------------------------
 echo "[GATE] ===== M1: an approved proposal is applied ====="
+while [ $(( $(date +%s) - SEALED_AT )) -le 61 ]; do sleep 1; done
 C1="$(propose m1 42.0 -60 600)"
 [ -n "$C1" ] || fail "M1 no proposal"
 approve m1 || fail "M1 approval refused"
@@ -293,7 +305,7 @@ echo "[GATE] M2 OK: refused command.replay, the sim untouched"
 
 echo "[GATE] ===== M3: the same envelope after a restart ====="
 stop_edge M
-start_edge M3 2 || fail "Heimdall did not restart"
+start_edge M3 || fail "Heimdall did not restart"
 publish m1.approved || fail "M3 publish failed"
 # Counted, not matched: M1's apply line and M2's refusal line for this cmdId are already in the log,
 # so waiting for a match would return at once and assert nothing about the restarted edge.
@@ -309,6 +321,27 @@ wait_count "cmdId=$C1 reason=command.replay" 2 10 || fail "M3 after a restart th
 sleep 2
 [ "$(transfers 42.0)" = "1" ] || fail "M3 the sim was touched by the replay after the restart"
 echo "[GATE] M3 OK: the reservation survived the restart"
+
+echo "[GATE] ===== M3b: the ledger lost its end ====="
+stop_edge M3
+cp -r "$LED" "$WORK/mg-ledger-whole"
+: > "$SEG"
+UNSEALED="$WORK/mg-ledger-unsealed"
+cp -r "$LED" "$UNSEALED"
+rm -f "$UNSEALED/commands/Bifrost-Line1/$EDGE"/ledger.*
+start_edge M3b || fail "M3b Heimdall did not start on the cut ledger"
+publish m1.approved || fail "M3b publish failed"
+denied "$C1" "command.ledger.untrusted: command.ledger.behind-head" || fail "M3b the cut ledger did not refuse"
+sleep 2
+[ "$(transfers 42.0)" = "1" ] || fail "M3b the Method was called again"
+stop_edge M3b
+REQUIRE_COMMAND_LEDGER_HEAD=off COMMAND_LEDGER_PATH="$(cygpath -m "$(pwd)/$UNSEALED")" start_edge M3c || fail "M3b the control edge did not start"
+publish m1.approved || fail "M3b publish failed"
+wait_count "METHOD cmdId=$C1 " 2 10 || fail "M3b the control did not call the Method again - the head is not what refused"
+stop_edge M3c
+cp "$WORK/mg-ledger-whole/commands/Bifrost-Line1/$EDGE/$(basename "$SEG")" "$SEG"
+start_edge M3 || fail "M3b Heimdall did not start on the restored ledger"
+echo "[GATE] M3b OK: refused with the head, called twice without it"
 
 echo "[GATE] ===== G3a: Mixer2 through its own link ====="
 CA="$(propose g3a 49.0 -60 600 --mixer 2)"
@@ -405,7 +438,7 @@ wait_line "$ROGUE_LOG" "OPC-UA sim listening" 30 || fail "M8 the rogue sim did n
 # the old server's certificate and the rogue fails that on its own, so the validator would go untested.
 # An edge restarting while the rogue answers discovers the rogue's endpoint and certificate afresh.
 stop_edge M3
-start_edge M8 3 || fail "M8 Heimdall did not restart"
+start_edge M8 || fail "M8 Heimdall did not restart"
 publish m8.approved || fail "M8 publish failed"
 wait_line "$EDGE_LOG" "cmdId=$C8" 30 || fail "M8 Heimdall never answered the proposal"
 sleep 5
@@ -425,9 +458,10 @@ sleep 3
 java -jar "$S" >"$SIM_LOG" 2>&1 &
 wait_line "$SIM_LOG" "OPC-UA sim listening" 30 || fail "M9 the anonymous sim did not start"
 # The same edge, the same registry and ledger, with only the identity (and so the trust list) unset.
+READY=$(( $(grep -c "\[BRIDGE\] ready" "$EDGE_LOG" 2>/dev/null || true) + 1 ))
 ( unset HEIMDALL_IDENTITY_DIR HEIMDALL_SERVER_TRUST_DIR; exec java "-Dheimdall.gate=M9" -jar "$H" >>"$EDGE_LOG" 2>&1 ) &
-for _ in $(seq 1 45); do [ "$(grep -c "\[BRIDGE\] ready" "$EDGE_LOG" 2>/dev/null || true)" -ge 4 ] && break; sleep 2; done
-[ "$(grep -c "\[BRIDGE\] ready" "$EDGE_LOG" 2>/dev/null || true)" -ge 4 ] || fail "M9 Heimdall did not start without an identity"
+for _ in $(seq 1 45); do [ "$(grep -c "\[BRIDGE\] ready" "$EDGE_LOG" 2>/dev/null || true)" -ge "$READY" ] && break; sleep 2; done
+[ "$(grep -c "\[BRIDGE\] ready" "$EDGE_LOG" 2>/dev/null || true)" -ge "$READY" ] || fail "M9 Heimdall did not start without an identity"
 publish m9.approved || fail "M9 publish failed"
 denied "$C9" command.identity.required || fail "M9 the anonymous edge did not refuse command.identity.required"
 sleep 2

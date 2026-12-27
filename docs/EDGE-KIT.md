@@ -13,7 +13,7 @@ The command verifies the stream head and takes every work-order command binding 
 
 | File | Contents |
 | --- | --- |
-| `edge.env` | Heimdall environment: signing bars on, command ledger required; `MQTT_URL` and `OPCUA_URL` are `FILL-IN` unless given; relative paths start at the kit folder. |
+| `edge.env` | Heimdall environment: signing bars on, command ledger and its signed head required; `MQTT_URL` and `OPCUA_URL` are `FILL-IN` unless given; relative paths start at the kit folder. |
 | `policy/grants.csv` | One row per piece of equipment, unfilled. |
 | `trust/candidates/<sha1>.der` | Server certificates named by the release. |
 | `trust/trusted/certs/` | Empty directory for verified server certificates. |
@@ -22,7 +22,7 @@ The command verifies the stream head and takes every work-order command binding 
 
 Build refuses with `edge-kit.edge-unknown`, `edge-kit.no-work-order-commands` (the edge only has commands of an older contract), `edge-kit.servers` (equipment sits on more than one OPC UA server; Heimdall opens one session, so make one edge per server), or `edge-kit.out-exists`. Methods bound under contracts 2.25.0 and 2.26.0 are listed as `notCovered`; their rules are written by hand.
 
-A candidate certificate is not trusted by itself. On site, a person compares it with the certificate the server presents and moves it to `trust/trusted/certs/`. The edge's key is minted on site with `EdgeIdentity` in the folder `identity`.
+A candidate certificate is not trusted by itself. On site, a person compares it with the certificate the server presents and moves it to `trust/trusted/certs/`. The edge's key is minted on site with `EdgeIdentity` in the folder `identity`, and the key that signs its [command ledger](COMMAND-LEDGER.md) with `EdgeLedger seal`.
 
 ## The table of grants
 
@@ -39,6 +39,9 @@ Policy generation refuses a half-filled row (`edge-kit.grant-incomplete`), equip
 | `env.unfilled`, `env.edge`, `env.signing-off` | `edge.env` has `FILL-IN` values, mismatches the edge, or disables signing. |
 | `identity.missing`, `identity.expired`, `identity.unreadable` | The edge identity is absent, expired, or cannot be read. |
 | `identity.uri` | The identity certificate carries another application URI. |
+| `ledger.not-sealed` | The command ledger has no signed head. |
+| `ledger.untrusted` | The ledger does not match its head, or the head is signed by a key not present in `identity/edge-keys.jsonl`; the rule follows. |
+| `ledger.unset` | `COMMAND_LEDGER_PATH` is missing. |
 | `trust.missing` | A certificate named by the release is not trusted. |
 | `trust.unlisted` | A trusted certificate is not named by the release. |
 | `trust.unreadable` | A certificate in the trust store cannot be read. |

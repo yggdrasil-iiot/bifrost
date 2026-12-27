@@ -432,4 +432,30 @@ class NcmdBridgeMethodTest {
         assertTrue(plant.sampled.isEmpty(), "refused at admission");
         assertTrue(entries().stream().allMatch(x -> "denied".equals(x.event().outcome())));
     }
+
+    @Test void aLedgerThatLostItsEndLetsNoCommandThroughUntilItIsBack() throws Exception {
+        Path identity = tmp.resolve("edge-identity");
+        yggdrasil.bifrost.core.command.LedgerSeal.seal(identity, ledgerDir, GROUP, EDGE, null, clock);
+        clock.now = clock.now.plusSeconds(120);
+        var key = yggdrasil.bifrost.core.command.LedgerKey.load(identity, GROUP, EDGE);
+        JsonNode env = approved(42.0);
+        try (CommandLedger ledger = new CommandLedger(ledgerDir, clock, key)) {
+            assertTrue(bridge(false, ledger).handle(NCMD, ncmd(env)).ok());
+        }
+        // The bridge stamps outcomes with the machine's own time, so the two entries are in two segments.
+        Map<Path, byte[]> whole = new LinkedHashMap<>();
+        try (var files = Files.list(CommandLedger.directory(ledgerDir, GROUP, EDGE))) {
+            for (Path p : files.filter(p -> p.toString().endsWith(".jsonl")).toList()) whole.put(p, Files.readAllBytes(p));
+        }
+        for (Path p : whole.keySet()) Files.write(p, new byte[0]);
+        try (CommandLedger ledger = new CommandLedger(ledgerDir, clock, key)) {
+            NcmdOpcUaBridge b = bridge(true, ledger);
+            refused(b.handle(NCMD, ncmd(env)), "command.ledger.untrusted: command.ledger.behind-head");
+            refused(b.handle(NCMD, ncmd(approved(43.0))), "command.ledger.untrusted: command.ledger.behind-head");
+            assertEquals(1, plant.calls, "neither the lost command again nor a new one, log-only or not");
+            for (var p : whole.entrySet()) Files.write(p.getKey(), p.getValue());
+            refused(b.handle(NCMD, ncmd(env)), "command.replay");
+            assertTrue(b.handle(NCMD, ncmd(approved(43.0))).ok());
+        }
+    }
 }
