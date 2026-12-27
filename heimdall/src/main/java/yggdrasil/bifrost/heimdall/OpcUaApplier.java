@@ -6,6 +6,7 @@ import java.util.function.Function;
 
 import org.eclipse.milo.opcua.sdk.client.OpcUaClient;
 import org.eclipse.milo.opcua.sdk.client.identity.X509IdentityProvider;
+import org.eclipse.milo.opcua.stack.core.OpcUaDataType;
 import org.eclipse.milo.opcua.stack.core.StatusCodes;
 import org.eclipse.milo.opcua.stack.core.UaException;
 import org.eclipse.milo.opcua.stack.core.security.SecurityPolicy;
@@ -21,6 +22,8 @@ import org.eclipse.milo.opcua.stack.core.types.enumerated.TimestampsToReturn;
 import org.eclipse.milo.opcua.stack.core.types.structured.CallMethodRequest;
 import org.eclipse.milo.opcua.stack.core.types.structured.CallMethodResult;
 import org.eclipse.milo.opcua.stack.core.types.structured.EndpointDescription;
+
+import yggdrasil.bifrost.core.command.ObservedValue;
 
 /**
  * Milo 1.1.8 OPC-UA client implementation of {@link Applier} — the write leg the lab lacked.
@@ -331,14 +334,15 @@ public final class OpcUaApplier implements Applier {
         if (!sc.isGood()) {
             return new Result(false, "write to " + nodeId + " failed: " + sc);
         }
-        ReadBack rb = read(nodeId);
-        if (!rb.good()) {
-            return new Result(false, "read-back from " + nodeId + " returned bad status");
+        List<ObservedValue> observed = observe(List.of(nodeId));
+        ObservedValue rb = observed.get(0);
+        if (!new StatusCode(rb.statusCode()).isGood()) {
+            return new Result(false, "read-back from " + nodeId + " returned bad status", observed);
         }
         boolean match = numericallyEqual(value, rb.value());
         return new Result(match, match
                 ? "written+confirmed " + value + " to " + nodeId + " (read-back: " + rb.value() + ")"
-                : "read-back mismatch on " + nodeId + ": wrote " + value + ", got " + rb.value());
+                : "read-back mismatch on " + nodeId + ": wrote " + value + ", got " + rb.value(), observed);
     }
 
     @Override
@@ -394,7 +398,8 @@ public final class OpcUaApplier implements Applier {
                         // including on an unchecked throwable or a lost session.
                         note = " (warning: trigger de-assert failed: " + e.getMessage() + ")";
                     }
-                    return new Result(true, "rising-edge confirmed on " + doneNodeId + note);
+                    return new Result(true, "rising-edge confirmed on " + doneNodeId + note,
+                            observeAfter(triggerNodeId, doneNodeId));
                 }
             } catch (UaException transientRead) {
                 // keep polling until deadline
@@ -406,7 +411,63 @@ public final class OpcUaApplier implements Applier {
                 break;
             }
         }
-        return new Result(false, "timeout (" + timeoutMs + "ms) waiting for rising edge on " + doneNodeId);
+        return new Result(false, "timeout (" + timeoutMs + "ms) waiting for rising edge on " + doneNodeId,
+                observeAfter(triggerNodeId, doneNodeId));
+    }
+
+    /** The trigger and the done node after a call. The call is already decided, so a failed read leaves the record empty. */
+    private List<ObservedValue> observeAfter(String triggerNodeId, String doneNodeId) {
+        try {
+            return observe(List.of(triggerNodeId, doneNodeId));
+        } catch (Exception e) {
+            return List.of();
+        }
+    }
+
+    @Override
+    public List<ObservedValue> observe(List<String> nodeIds) throws Exception {
+        List<DataValue> values = readTogether(nodeIds);
+        String readAt = java.time.Instant.now().toString();
+        List<ObservedValue> observed = new java.util.ArrayList<>();
+        for (int i = 0; i < nodeIds.size(); i++) {
+            DataValue dv = values.get(i);
+            Object v = dv.getValue() == null ? null : dv.getValue().getValue();
+            observed.add(new ObservedValue(byNamespaceUri(nodeIds.get(i)), text(v), typeOf(v),
+                    dv.getStatusCode() == null ? StatusCode.GOOD.getValue() : dv.getStatusCode().getValue(),
+                    instant(dv.getSourceTime()), instant(dv.getServerTime()), readAt));
+        }
+        return observed;
+    }
+
+    /** {@code nsu=<uri>;<identifier>}: the form a mapping release names a node in. */
+    private String byNamespaceUri(String id) throws UaException {
+        NodeId node = node(id);
+        String uri = client.getNamespaceTable().get(node.getNamespaceIndex());
+        String text = node.toParseableString();
+        return uri == null ? id : "nsu=" + uri + ";" + (text.startsWith("ns=") ? text.substring(text.indexOf(';') + 1) : text);
+    }
+
+    private static String text(Object v) {
+        if (v == null) {
+            return null;
+        }
+        if (v instanceof LocalizedText l) {
+            return l.getText();
+        }
+        return v instanceof Object[] a ? java.util.Arrays.deepToString(a) : v.toString();
+    }
+
+    private static String typeOf(Object v) {
+        Class<?> c = v == null ? null : v.getClass();
+        while (c != null && c.isArray()) {
+            c = c.getComponentType();
+        }
+        OpcUaDataType type = c == null ? null : OpcUaDataType.fromBackingClass(c);
+        return type == null ? null : type.name();
+    }
+
+    private static String instant(org.eclipse.milo.opcua.stack.core.types.builtin.DateTime t) {
+        return t == null || t.isNull() ? null : t.getJavaInstant().toString();
     }
 
     /**
@@ -452,6 +513,11 @@ public final class OpcUaApplier implements Applier {
 
     @Override
     public List<Sample> samples(List<String> nodeIds) throws Exception {
+        return readTogether(nodeIds).stream().map(OpcUaApplier::sample).toList();
+    }
+
+    /** One Read of several nodes, in order. */
+    private List<DataValue> readTogether(List<String> nodeIds) throws Exception {
         ensureConnected();
         List<DataValue> values;
         try {
@@ -466,14 +532,12 @@ public final class OpcUaApplier implements Applier {
             }
             throw e;
         }
-        List<Sample> samples = new java.util.ArrayList<>();
         for (DataValue dv : values) {
             if (isConnectionFault(dv.getStatusCode())) {
                 throw fault("read " + nodeIds + ": " + dv.getStatusCode(), null);
             }
-            samples.add(sample(dv));
         }
-        return samples;
+        return values;
     }
 
     @Override

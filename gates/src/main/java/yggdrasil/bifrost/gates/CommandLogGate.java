@@ -11,6 +11,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import yggdrasil.bifrost.core.command.CommandChain;
 import yggdrasil.bifrost.core.command.CommandChainVerdict;
 import yggdrasil.bifrost.core.command.CommandLedgerEntry;
+import yggdrasil.bifrost.core.command.ObservedValue;
 import yggdrasil.bifrost.core.schema.JsonMapperFactory;
 
 /**
@@ -106,9 +107,17 @@ public final class CommandLogGate {
             System.out.println(e.event().at() + "  " + e.event().phase() + "/" + e.event().outcome()
                     + "  sub=" + e.event().subject() + "  cmd=" + e.event().command()
                     + "  val=" + e.event().value()
-                    + (e.event().reason() == null ? "" : "  reason=" + e.event().reason()));
+                    + (e.event().reason() == null ? "" : "  reason=" + e.event().reason())
+                    + (e.event().observed() == null ? "" : "  observed=" + observed(e.event().observed())));
         }
         return 0;
+    }
+
+    private static String observed(List<ObservedValue> values) {
+        return values.stream().map(v -> v.node() + "=" + v.value()
+                + (v.statusCode() == null ? " (no answer)"
+                        : v.statusCode() == 0 ? "" : String.format(" (status 0x%08X)", v.statusCode())))
+                .collect(java.util.stream.Collectors.joining(", "));
     }
 
     public static void main(String[] args) {

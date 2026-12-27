@@ -1,6 +1,9 @@
 package yggdrasil.bifrost.heimdall;
 
+import java.util.List;
 import java.util.function.Function;
+
+import yggdrasil.bifrost.core.command.ObservedValue;
 
 /**
  * The physical apply seam the bridge drives after an edge-authorization ALLOW.
@@ -54,6 +57,15 @@ public interface Applier {
         throw new UnsupportedOperationException("method");
     }
 
+    /**
+     * Read what these nodes hold now, in one Read and in order, as evidence for the command ledger. A node the server
+     * answers badly for is still an entry: its StatusCode is the evidence. A default so a fake that records nothing
+     * need not implement it.
+     */
+    default List<ObservedValue> observe(List<String> nodeIds) throws Exception {
+        return List.of();
+    }
+
     /** Read several nodes in one Read, in order: what the visit check compares belongs to one moment. */
     default java.util.List<Sample> samples(java.util.List<String> nodeIds) throws Exception {
         throw new UnsupportedOperationException("samples");
@@ -100,6 +112,13 @@ public interface Applier {
     /** Read outcome: the stringified value + whether the OPC-UA StatusCode was Good. */
     record ReadBack(String value, boolean good) {}
 
-    /** Apply outcome: whether the write/call was confirmed, plus a human-readable detail. */
-    record Result(boolean ok, String detail) {}
+    /**
+     * Apply outcome: whether the write/call was confirmed, a human-readable detail, and what was read back from the
+     * plant. {@code observed} is empty when nothing was read after the write.
+     */
+    record Result(boolean ok, String detail, List<ObservedValue> observed) {
+        public Result(boolean ok, String detail) {
+            this(ok, detail, List.of());
+        }
+    }
 }

@@ -38,6 +38,7 @@ import yggdrasil.bifrost.core.activation.ActivationPolicy;
 import yggdrasil.bifrost.core.activation.ActivationPolicyStore;
 import yggdrasil.bifrost.core.command.CommandEvent;
 import yggdrasil.bifrost.core.command.CommandLedger;
+import yggdrasil.bifrost.core.command.ObservedValue;
 import yggdrasil.bifrost.core.command.CommandLink;
 import yggdrasil.bifrost.core.command.CommandProposal;
 import yggdrasil.bifrost.core.command.WorkOrderCommand;
@@ -466,11 +467,31 @@ public final class NcmdOpcUaBridge implements MqttCallbackExtended {
             }
         }
 
+        // What the plant holds before the command, read only once nothing refuses it any more. It is evidence, not a
+        // precondition: a node that cannot be read is recorded as such and the command goes on. A plant that is not
+        // there is the same refusal as everywhere else, given before anything is written.
+        List<ObservedValue> before = null;
+        if (commandLedger != null) {
+            List<String> nodes = "call".equals(op) && doneNode != null ? List.of(name, doneNode) : List.of(name);
+            try {
+                before = applier.observe(nodes);
+            } catch (PlantUnreachableException unreachable) {
+                System.out.println("[BRIDGE] UNREACHABLE cmd=" + name + " reason=" + unreachable.getMessage());
+                record(cmdId, subject, name, value, dataType, "intent", "unreachable", unreachable.getMessage());
+                health.plantUnreachable();
+                return NcmdResponse.apply(cmdId, false,
+                        detail(shadowed, "plant-unreachable: " + unreachable.getMessage()));
+            } catch (Exception unreadable) {
+                String at = java.time.Instant.now().toString();
+                before = nodes.stream().map(n -> new ObservedValue(n, null, null, null, null, null, at)).toList();
+            }
+        }
+
         // THE intent entry. Written before the applier so that "no command reaches the plant
         // without a record" is a claim this code can keep. With REQUIRE_COMMAND_LEDGER on, a failed
         // append refuses here - and refuses DIRECTLY, not through refuse(), for the same reason R1's
         // signature bar does: log-only inverts verdicts, and "I could not record this" is not one.
-        if (!record(cmdId, subject, name, value, dataType, "intent", "pending", shadowed)
+        if (!record(cmdId, subject, name, value, dataType, "intent", "pending", shadowed, before)
                 && requireCommandLedger) {
             return refuseUnverified(cmdId, name, value, "command.ledger.unwritable");
         }
@@ -487,7 +508,7 @@ public final class NcmdOpcUaBridge implements MqttCallbackExtended {
             }
             // The outcome cannot refuse anything: the plant has already moved.
             record(cmdId, subject, name, value, dataType, "outcome",
-                    r.ok() ? "applied" : "apply-failed", r.ok() ? null : r.detail());
+                    r.ok() ? "applied" : "apply-failed", r.ok() ? null : r.detail(), r.observed());
             System.out.println("[BRIDGE] APPLY cmd=" + name + " ok=" + r.ok());
             return NcmdResponse.apply(cmdId, r.ok(), detail(shadowed, r.detail()));
         } catch (PlantUnreachableException unreachable) {
@@ -884,6 +905,11 @@ public final class NcmdOpcUaBridge implements MqttCallbackExtended {
      */
     private boolean record(String cmdId, String subject, String name, Object value, String dataType,
                            String phase, String outcome, String reason) {
+        return record(cmdId, subject, name, value, dataType, phase, outcome, reason, null);
+    }
+
+    private boolean record(String cmdId, String subject, String name, Object value, String dataType,
+                           String phase, String outcome, String reason, List<ObservedValue> observed) {
         if (commandLedger == null) {
             return true;
         }
@@ -891,7 +917,7 @@ public final class NcmdOpcUaBridge implements MqttCallbackExtended {
             commandLedger.append(new yggdrasil.bifrost.core.command.CommandEvent(
                     group, edge, cmdId, subject, name,
                     value == null ? null : String.valueOf(value), dataType,
-                    phase, outcome, reason, java.time.Instant.now().toString()));
+                    phase, outcome, reason, java.time.Instant.now().toString(), observed));
             return true;
         } catch (Exception e) {
             System.out.println("[BRIDGE] LEDGER-WRITE-FAILED phase=" + phase + " cmd=" + name + ": " + e);
