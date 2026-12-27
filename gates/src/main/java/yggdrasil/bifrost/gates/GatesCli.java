@@ -4,7 +4,7 @@ import java.util.Arrays;
 
 /**
  * Single dispatcher entrypoint for the Bifrost CI gate CLIs.
- * Usage: gates &lt;mapping|command|edge-kit|schema|spec|template|adapt-template|policy|policy-eval|provenance|activate|active|activation-log|activation|identity|federation|acl-project|command-log|model-reconcile|conduit-project&gt; &lt;args...&gt;
+ * Usage: gates &lt;mapping|command|edge-kit|schema|spec|template|adapt-template|policy|policy-eval|provenance|activate|active|activation-log|activation|identity|federation|acl-project|command-log|tag-history|model-reconcile|conduit-project&gt; &lt;args...&gt;
  */
 public final class GatesCli {
 
@@ -12,7 +12,7 @@ public final class GatesCli {
 
     public static int run(String[] args) {
         if (args.length == 0) {
-            System.err.println("Usage: gates <mapping|command|edge-kit|schema|spec|template|adapt-template|policy|policy-eval|provenance|activate|active|activation-log|activation|identity|federation|acl-project|command-log|model-reconcile|conduit-project> <args...>");
+            System.err.println("Usage: gates <mapping|command|edge-kit|schema|spec|template|adapt-template|policy|policy-eval|provenance|activate|active|activation-log|activation|identity|federation|acl-project|command-log|tag-history|model-reconcile|conduit-project> <args...>");
             return 2;
         }
         String sub = args[0];
@@ -48,6 +48,8 @@ public final class GatesCli {
                 return AclProjectGate.run(rest);
             case "command-log":
                 return CommandLogGate.run(rest);
+            case "tag-history":
+                return TagHistoryGate.run(rest);
             case "model-reconcile":
                 return ModelReconcileGate.run(rest);
             case "conduit-project":
