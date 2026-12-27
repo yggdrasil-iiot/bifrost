@@ -59,7 +59,7 @@ Output is deterministic. The same inputs produce the same bytes.
 | --- | --- |
 | `0` | Every judged change is `explained`. |
 | `1` | At least one change is `not-in-ledger` or `undecided`, or `notJudged` is `effects-undeclared`. |
-| `2` | Usage error or a refused input. |
+| `2` | Usage error, a refused input, or more samples than the memory holds. |
 
 ## What it does not see
 

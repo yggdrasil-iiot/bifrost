@@ -1,9 +1,11 @@
 package yggdrasil.bifrost.core.history;
 
 import java.io.BufferedReader;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.MessageDigest;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -14,12 +16,16 @@ import java.util.Set;
 import com.fasterxml.jackson.databind.JsonNode;
 
 import static yggdrasil.bifrost.core.mapping.MappingJson.JSON;
+import static yggdrasil.bifrost.core.mapping.MappingJson.bytes;
 import static yggdrasil.bifrost.core.mapping.MappingJson.text;
 
 /**
  * Recorded samples: JSON Lines of the device messages the data edge published, either bare or in the
  * {@code {offset, key, value}} envelope a topic recording has. A message sent again after a reconnect keeps its number and
  * counts once; two different messages under one number are refused.
+ *
+ * <p>A day of a line is millions of messages. Of each one only two digests stay in memory, of its number and of its members,
+ * and the readings of the wanted tags.
  */
 public final class Samples {
 
@@ -27,8 +33,17 @@ public final class Samples {
     public record Sample(String node, String value, long statusCode, Instant sourceTime, Instant serverTime, String definitionSha256) {}
 
     private final Map<String, List<Sample>> byNode = new HashMap<>();
-    private final Map<String, JsonNode> seen = new HashMap<>();
+    private final Map<Digest, Digest> seen = new HashMap<>();
+    private final Map<String, String> texts = new HashMap<>();
     private long messages, repeated;
+
+    /** The first 128 bits of a SHA-256. */
+    private record Digest(long high, long low) {
+        static Digest of(byte[] content) throws Exception {
+            ByteBuffer d = ByteBuffer.wrap(MessageDigest.getInstance("SHA-256").digest(content));
+            return new Digest(d.getLong(), d.getLong());
+        }
+    }
 
     public static Samples load(List<Path> files, TagDeclarations tags, Set<String> wanted) throws Exception {
         Samples out = new Samples();
@@ -51,7 +66,7 @@ public final class Samples {
         return out;
     }
 
-    private void add(JsonNode m, TagDeclarations tags, Set<String> wanted, String at) {
+    private void add(JsonNode m, TagDeclarations tags, Set<String> wanted, String at) throws Exception {
         String device = text(m, "device");
         if (device.isEmpty() || !m.path("members").isArray()) throw new IllegalArgumentException("tag-history.samples: " + at + " is not a device message");
         List<Sample> found = new ArrayList<>();
@@ -62,20 +77,27 @@ public final class Samples {
             String node = tags.node(device, text(member, "metric"), when);
             if (node == null || !wanted.contains(node)) continue;
             JsonNode v = member.path("value");
-            found.add(new Sample(node, v.isNull() || v.isMissingNode() ? null : v.asText(), member.path("uaStatusCode").asLong(), source, server,
-                    m.path("definitionSha256").textValue()));
+            found.add(new Sample(node, v.isNull() || v.isMissingNode() ? null : once(v.asText()), member.path("uaStatusCode").asLong(), source, server,
+                    once(m.path("definitionSha256").textValue())));
         }
         if (found.isEmpty()) return;
         messages++;
         String key = m.hasNonNull("sampleStream") ? text(m, "sampleStream") + "\n" + text(m, "sampleSeq")
                 : text(m, "edge") + "\n" + text(m, "birthPublishTs") + "\n" + text(m, "bdSeq") + "\n" + text(m, "seq");
-        JsonNode before = seen.putIfAbsent(device + "\n" + key, m.path("members"));
+        Digest members = Digest.of(bytes(m.path("members"))), before = seen.putIfAbsent(Digest.of((device + "\n" + key).getBytes(StandardCharsets.UTF_8)), members);
         if (before != null) {
-            if (!before.equals(m.path("members"))) throw new IllegalArgumentException("tag-history.samples: " + at + " repeats a sample number with other values");
+            if (!before.equals(members)) throw new IllegalArgumentException("tag-history.samples: " + at + " repeats a sample number with other values");
             repeated++;
             return;
         }
         for (Sample s : found) byNode.computeIfAbsent(s.node(), k -> new ArrayList<>()).add(s);
+    }
+
+    /** One object for all equal texts: a tag shows few different values. */
+    private String once(String text) {
+        if (text == null) return null;
+        String known = texts.putIfAbsent(text, text);
+        return known == null ? text : known;
     }
 
     private static Instant time(JsonNode n, String field) { return n.path(field).isNumber() ? Instant.ofEpochMilli(n.path(field).asLong()) : null; }

@@ -191,6 +191,8 @@ class TagHistoryTest {
         var r = history();
         assertEquals(once, r.readings());
         assertEquals(2, of(r, "change").size());
+        messages.add(messages.get(1).replace("\"metric\":\"Program\",\"value\":\"B\"", "\"value\":\"B\",\"metric\":\"Program\""));
+        assertEquals(once, history().readings());
         messages.add(messages.get(1).replace("\"B\"", "\"A\""));
         assertTrue(assertThrows(IllegalArgumentException.class, this::history).getMessage().contains("repeats a sample number"));
     }
