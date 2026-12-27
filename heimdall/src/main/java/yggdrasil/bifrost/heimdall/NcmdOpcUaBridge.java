@@ -1035,11 +1035,17 @@ public final class NcmdOpcUaBridge implements MqttCallbackExtended {
         opts.setKeepAliveInterval(20);
         // Sparkplug 3.0: NDEATH Will at QoS 1, not retained.
         opts.setWill(node.deathTopic(), node.death(), 1, false);
+        unhurried(opts, broker);
         client.connect(opts);
         subscribeAll();
         // Sparkplug 3.0: NBIRTH at QoS 0, not retained.
         outbound.publish(node.birthTopic(), node.birth(), 0, false);
         System.out.println("[BRIDGE] NBIRTH " + node.birthTopic() + " bdSeq=" + bdSeq);
+    }
+
+    /** Only for a plain connection: Paho refuses a plain factory for TLS, where a broker that hangs up fails the handshake first. */
+    static void unhurried(MqttConnectOptions opts, String broker) {
+        if (broker.startsWith("tcp://")) opts.setSocketFactory(new UnhurriedEndSockets());
     }
 
     private void subscribeAll() throws Exception {
