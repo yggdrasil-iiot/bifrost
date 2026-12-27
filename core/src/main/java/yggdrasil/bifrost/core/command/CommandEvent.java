@@ -1,5 +1,7 @@
 package yggdrasil.bifrost.core.command;
 
+import java.util.List;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 /**
@@ -18,11 +20,27 @@ import com.fasterxml.jackson.annotation.JsonInclude;
  * default; an edge that names it off keeps a record of what was decided, not of who asked.
  * {@code cmdId} and {@code value} are nullable for the same class of reason: both come off the
  * payload, and neither is required when the bar is off.
+ *
+ * <p><b>{@code observed} is what the edge read from the plant around the command</b>: on the intent
+ * the values before it, on the outcome the values after it. {@code value} stays what was asked for.
+ * Null on a refusal, which never reads the plant, and on every entry written before the field existed.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record CommandEvent(String group, String edge, String cmdId, String subject,
                            String command, String value, String type,
-                           String phase, String outcome, String reason, String at) {
+                           String phase, String outcome, String reason, String at,
+                           List<ObservedValue> observed) {
+
+    /** An empty list says nothing a null does not, so there is one form of "nothing observed". */
+    public CommandEvent {
+        observed = observed == null || observed.isEmpty() ? null : List.copyOf(observed);
+    }
+
+    /** An entry with nothing observed. */
+    public CommandEvent(String group, String edge, String cmdId, String subject, String command, String value,
+                        String type, String phase, String outcome, String reason, String at) {
+        this(group, edge, cmdId, subject, command, value, type, phase, outcome, reason, at, null);
+    }
 
     /** {@code phase} values. */
     public static final String INTENT = "intent";

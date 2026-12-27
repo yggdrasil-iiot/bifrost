@@ -8,6 +8,8 @@
 #   D1 intent then outcome : an applied command leaves two entries, the intent naming the signing
 #                            principal (R1's bar ON, or the subject is null and D1 proves nothing
 #                            about "who"), and command-log verify says INTACT
+#                            The intent also holds the value before and the outcome the value read back,
+#                            and changing either breaks the chain
 #   D2 a refusal is recorded: a denied command leaves ONE entry - the refusal is the entry an
 #                            auditor came for, and there is no outcome because the applier never ran
 #   D3 an edit is caught   : changing one entry's value makes verify report a break AT THAT INDEX
@@ -154,7 +156,18 @@ grep -q '"phase":"intent"' "$(seg_file)"  || fail "D1 no intent entry"
 grep -q '"phase":"outcome"' "$(seg_file)" || fail "D1 no outcome entry"
 grep -q '"subject":"recipe-writer"' "$(seg_file)" || fail "D1 the intent does not name the principal"
 verify_seg >/dev/null || fail "D1 command-log verify did not say INTACT"
-echo "[GATE] D1 OK: intent then outcome, principal named, chain intact"
+# What the plant held before and after, under the node's namespace-URI name. The sim starts Rpm at another value.
+RPM_URI='"node":"nsu=urn:bifrost:opcua:sim;s=Recipe/Rpm"'
+BEFORE_RPM="$(sed -n 1p "$(seg_file)" | grep -F "$RPM_URI" | grep -oE '"observed":.*' | grep -oE '"value":"[^"]*"' || true)"
+AFTER_RPM="$(sed -n 2p "$(seg_file)" | grep -F "$RPM_URI" | grep -oE '"observed":.*' | grep -oE '"value":"[^"]*"' || true)"
+[ -n "$BEFORE_RPM" ] && [ "$BEFORE_RPM" != '"value":"'"$OK_VALUE"'"' ] || fail "D1 the intent does not hold the value before: $BEFORE_RPM"
+[ "$AFTER_RPM" = '"value":"'"$OK_VALUE"'"' ] || fail "D1 the outcome does not hold the value read back: $AFTER_RPM"
+cp "$(seg_file)" "$WORK/cl-seg-observed.jsonl"
+sed -i "1s/\(\"observed\":.*\)$BEFORE_RPM/\1\"value\":\"1.0\"/" "$(seg_file)"
+cmp -s "$(seg_file)" "$WORK/cl-seg-observed.jsonl" && fail "D1 the edit of the value before changed nothing"
+verify_seg >/dev/null && fail "D1 an edited value before verified as intact"
+cp "$WORK/cl-seg-observed.jsonl" "$(seg_file)"
+echo "[GATE] D1 OK: intent then outcome, principal named, values $BEFORE_RPM to $AFTER_RPM, chain intact"
 
 BEFORE="$(seg_count)"
 pub_signed "ns=2;s=Recipe/Secret" 1.0

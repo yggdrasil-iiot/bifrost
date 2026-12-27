@@ -27,6 +27,7 @@ import yggdrasil.bifrost.core.acl.CommandEnvelope;
 import yggdrasil.bifrost.core.command.CommandChain;
 import yggdrasil.bifrost.core.command.CommandLedger;
 import yggdrasil.bifrost.core.command.CommandLedgerEntry;
+import yggdrasil.bifrost.core.command.ObservedValue;
 import yggdrasil.bifrost.core.acl.CommandPolicy;
 import yggdrasil.bifrost.core.acl.Constraint;
 import yggdrasil.bifrost.core.acl.Rule;
@@ -309,6 +310,60 @@ class NcmdOpcUaBridgeTest {
         assertTrue(CommandChain.verify(es, CommandChain.GENESIS).intact());
     }
 
+    private static ObservedValue seen(String value) {
+        return new ObservedValue("nsu=urn:x;s=Recipe/Rpm", value, "Double", 0L, null, null, "2026-12-27T00:00:00Z");
+    }
+
+    @Test void the_intent_holds_the_value_before_and_the_outcome_the_value_after(@TempDir java.nio.file.Path dir)
+            throws Exception {
+        CommandLedger l = ledgerAt(dir);
+        FakeApplier fake = new FakeApplier();
+        fake.observed = List.of(seen("1200.0"));
+        fake.writeResult = new Applier.Result(true, "written+confirmed", List.of(seen("1500.0")));
+        assertTrue(recording(fake, l, false, false).handle(NCMD_TOPIC,
+                cmd("l-o", "write", "ns=2;s=Recipe/Rpm", 1500.0, MetricDataType.Double, null, null)).ok());
+        var es = entries(l);
+        assertFalse(fake.writtenBeforeObserve, "the value before must be read before the write");
+        assertEquals(List.of(seen("1200.0")), es.get(0).event().observed());
+        assertEquals(List.of(seen("1500.0")), es.get(1).event().observed());
+        assertTrue(CommandChain.verify(es, CommandChain.GENESIS).intact());
+    }
+
+    @Test void a_value_that_cannot_be_read_first_is_recorded_and_does_not_stop_the_command(@TempDir java.nio.file.Path dir)
+            throws Exception {
+        CommandLedger l = ledgerAt(dir);
+        FakeApplier fake = new FakeApplier();
+        fake.observeFailure = new Exception("not readable");
+        assertTrue(recording(fake, l, false, true).handle(NCMD_TOPIC,
+                cmd("l-u", "write", "ns=2;s=Recipe/Rpm", 1500.0, MetricDataType.Double, null, null)).ok());
+        var before = entries(l).get(0).event().observed();
+        assertEquals(1, before.size());
+        assertEquals("ns=2;s=Recipe/Rpm", before.get(0).node());
+        assertNull(before.get(0).statusCode());
+        assertNull(before.get(0).value());
+    }
+
+    @Test void a_plant_that_is_not_there_refuses_before_the_write(@TempDir java.nio.file.Path dir) throws Exception {
+        CommandLedger l = ledgerAt(dir);
+        FakeApplier fake = new FakeApplier();
+        fake.observeFailure = new PlantUnreachableException("session closed");
+        NcmdResponse r = recording(fake, l, false, false).handle(NCMD_TOPIC,
+                cmd("l-n", "write", "ns=2;s=Recipe/Rpm", 1500.0, MetricDataType.Double, null, null));
+        assertFalse(r.ok());
+        assertTrue(r.detail().startsWith("plant-unreachable"), r.detail());
+        assertFalse(fake.writeCalled);
+        assertEquals("unreachable", entries(l).get(0).event().outcome());
+    }
+
+    @Test void a_refused_command_does_not_read_the_plant(@TempDir java.nio.file.Path dir) throws Exception {
+        FakeApplier fake = new FakeApplier();
+        CommandLedger l = ledgerAt(dir);
+        recording(fake, l, false, false).handle(NCMD_TOPIC,
+                cmd("l-r", "write", "ns=2;s=Nope", 1.0, MetricDataType.Double, null, null));
+        assertFalse(fake.observeCalled);
+        assertNull(entries(l).get(0).event().observed());
+    }
+
     @Test void a_denied_command_leaves_one_entry(@TempDir java.nio.file.Path dir) throws Exception {
         CommandLedger l = ledgerAt(dir);
         NcmdResponse r = recording(new FakeApplier(), l, false, false).handle(NCMD_TOPIC,
@@ -571,6 +626,18 @@ class NcmdOpcUaBridgeTest {
         Result writeResult = new Result(true, "written+confirmed");
         Result callResult = new Result(true, "rising-edge confirmed");
         ReadBack readResult = new ReadBack("1500.0", true);
+        List<ObservedValue> observed = List.of();
+        Exception observeFailure;
+        boolean observeCalled, writtenBeforeObserve;
+
+        @Override public List<ObservedValue> observe(List<String> nodeIds) throws Exception {
+            observeCalled = true;
+            writtenBeforeObserve = writeCalled;
+            if (observeFailure != null) {
+                throw observeFailure;
+            }
+            return observed;
+        }
 
         @Override public ReadBack read(String nodeId) {
             readCalled = true;

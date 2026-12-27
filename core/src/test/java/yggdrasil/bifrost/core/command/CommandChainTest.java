@@ -71,6 +71,67 @@ class CommandChainTest {
         }
     }
 
+    private static CommandEvent observing(ObservedValue... values) {
+        CommandEvent b = applied();
+        return new CommandEvent(b.group(), b.edge(), b.cmdId(), b.subject(), b.command(), b.value(), b.type(),
+                b.phase(), b.outcome(), b.reason(), b.at(), List.of(values));
+    }
+
+    private static final ObservedValue SEEN = new ObservedValue("nsu=urn:x;s=Rpm", "1200.0", "Double", 0L,
+            "2026-12-27T00:00:00Z", "2026-12-27T00:00:01Z", "2026-12-27T00:00:02Z");
+
+    @Test void every_observed_field_participates_in_the_hash() {
+        ObservedValue v = SEEN;
+        List<CommandEvent> variants = List.of(
+                applied(),
+                observing(v, v),
+                observing(new ObservedValue("other", v.value(), v.dataType(), v.statusCode(), v.sourceTimestamp(), v.serverTimestamp(), v.readAt())),
+                observing(new ObservedValue(v.node(), "other", v.dataType(), v.statusCode(), v.sourceTimestamp(), v.serverTimestamp(), v.readAt())),
+                observing(new ObservedValue(v.node(), v.value(), "other", v.statusCode(), v.sourceTimestamp(), v.serverTimestamp(), v.readAt())),
+                observing(new ObservedValue(v.node(), v.value(), v.dataType(), 1L, v.sourceTimestamp(), v.serverTimestamp(), v.readAt())),
+                observing(new ObservedValue(v.node(), v.value(), v.dataType(), null, v.sourceTimestamp(), v.serverTimestamp(), v.readAt())),
+                observing(new ObservedValue(v.node(), v.value(), v.dataType(), v.statusCode(), "other", v.serverTimestamp(), v.readAt())),
+                observing(new ObservedValue(v.node(), v.value(), v.dataType(), v.statusCode(), v.sourceTimestamp(), "other", v.readAt())),
+                observing(new ObservedValue(v.node(), v.value(), v.dataType(), v.statusCode(), v.sourceTimestamp(), v.serverTimestamp(), "other")));
+        String h = CommandChain.entryHash(observing(v), CommandChain.GENESIS);
+        for (CommandEvent e : variants) {
+            assertNotEquals(h, CommandChain.entryHash(e, CommandChain.GENESIS), "not covered by the hash: " + e);
+        }
+    }
+
+    /** The text of a tag comes from the plant, so it may hold whatever the other fields may not. */
+    @Test void a_plant_value_cannot_imitate_a_field_boundary() {
+        String sep = CommandChain.preimage(applied(), CommandChain.GENESIS).substring("Bifrost:Line1".length(), "Bifrost:Line1".length() + 1);
+        CommandEvent one = observing(new ObservedValue("n", "a" + sep + "1:b", null, 0L, null, null, "t"));
+        CommandEvent other = observing(new ObservedValue("n", "a", "b", 0L, null, null, "t"));
+        assertNotEquals(CommandChain.preimage(one, CommandChain.GENESIS), CommandChain.preimage(other, CommandChain.GENESIS));
+        assertNotEquals(CommandChain.entryHash(observing(new ObservedValue("n", "-", null, 0L, null, null, "t")), CommandChain.GENESIS),
+                CommandChain.entryHash(observing(new ObservedValue("n", null, null, 0L, null, null, "t")), CommandChain.GENESIS));
+    }
+
+    /** A segment an earlier Heimdall wrote: the field did not exist, and its hashes must still come out the same. */
+    @Test void a_ledger_written_before_observed_values_still_verifies_and_continues() throws Exception {
+        var mapper = yggdrasil.bifrost.core.schema.JsonMapperFactory.create();
+        List<CommandLedgerEntry> old = new ArrayList<>();
+        try (var in = CommandChainTest.class.getResourceAsStream("/legacy-ledger/commands/joining-edge-cmd.jsonl")) {
+            for (String line : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).lines().toList()) {
+                old.add(mapper.readValue(line, CommandLedgerEntry.class));
+            }
+        }
+        assertEquals(4, old.size());
+        assertTrue(CommandChain.verify(old, CommandChain.GENESIS).intact());
+
+        String tail = old.get(3).entryHash();
+        CommandLedgerEntry next = new CommandLedgerEntry(observing(SEEN), tail, CommandChain.entryHash(observing(SEEN), tail));
+        CommandLedgerEntry read = mapper.readValue(mapper.writeValueAsString(next), CommandLedgerEntry.class);
+        assertEquals(next, read);
+        old.add(read);
+        assertTrue(CommandChain.verify(old, CommandChain.GENESIS).intact());
+
+        old.set(4, new CommandLedgerEntry(applied(), tail, next.entryHash()));
+        assertEquals(4, CommandChain.verify(old, CommandChain.GENESIS).brokenIndex(), "removing what was observed must show");
+    }
+
     /** All four nullable fields get the sentinel, and null is distinguishable from the literal. */
     @Test void nullable_fields_are_distinguishable_from_the_literal_string() {
         // subject, reason, cmdId and value are all nullable in practice - cmdId comes from the
