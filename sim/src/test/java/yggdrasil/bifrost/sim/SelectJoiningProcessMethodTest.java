@@ -195,7 +195,7 @@ class SelectJoiningProcessMethodTest {
     }
 
     /** The structure with the given fields; a null leaves an optional field out. */
-    private static Variant process(OpcUaClient client, String id, String origin, String selectionName) throws Exception {
+    static Variant process(OpcUaClient client, String id, String origin, String selectionName) throws Exception {
         DynamicStructType s = DynamicStructType.newInstance(client.getDataTypeTree().getDataType(identification(client)));
         s.getMembers().put("JoiningProcessId", id);
         s.getMembers().put("JoiningProcessOriginId", origin);
@@ -203,7 +203,7 @@ class SelectJoiningProcessMethodTest {
         return new Variant(ExtensionObject.encode(client.getDynamicEncodingContext(), s));
     }
 
-    private static CallMethodResult select(OpcUaClient client, String tool, String product, Variant process) throws Exception {
+    static CallMethodResult select(OpcUaClient client, String tool, String product, Variant process) throws Exception {
         return call(client, tool, tool, new Variant(product), process);
     }
 

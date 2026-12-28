@@ -3,7 +3,7 @@
 [![CI](https://github.com/yggdrasil-iiot/bifrost/actions/workflows/ci.yml/badge.svg)](https://github.com/yggdrasil-iiot/bifrost/actions/workflows/ci.yml)
 ![Java](https://img.shields.io/badge/Java-17-orange?logo=openjdk&logoColor=white)
 ![Build](https://img.shields.io/badge/build-Maven%20multi--module-blue)
-![Tests](https://img.shields.io/badge/tests-1387-brightgreen)
+![Tests](https://img.shields.io/badge/tests-1493-brightgreen)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-blue.svg)](LICENSE)
 
 **[Yggdrasil](https://github.com/yggdrasil-iiot) IIoT 스파인(spine)의 거버넌스 코어 — OT 거버넌스 경계의 "IAM"**
@@ -167,10 +167,12 @@ sim은 `Line1/Mixer1`, `Line1/Mixer2`, `BodyShop/Weld1` 외에도 forseti의 시
 
 멤버는 다음 스캔에서만 바뀐다. 스캔은 모든 제어 항목을 하나의 소스 타임스탬프가 붙은 단일 스냅샷으로 모든 멤버에 커밋하며, 타임스탬프는 스캔마다 엄격히 증가한다. 새로 쓰지 않은 설정은 유지되며, 스캔 전에 여러 번 쓰면 마지막 쓰기가 이긴다(last-write-wins). 하나의 Write 요청에 담긴 항목은 항상 같은 스캔에 반영되므로 드라이버는 요청 하나로 설비 스냅샷 하나를 기록한다. 스캔 주기는 `-Dbifrost.sim.scanMs=<ms>`(1..86400000, 기본값 1000)로 지정한다. 이 값은 Mixer1의 재스탬프(re-stamp) 주기도 함께 설정하며, 잘못된 값을 지정하면 sim은 시작할 때 메시지를 표시하고 멈춘다.
 
+`-Dbifrost.sim.joiningResultMs=<ms>`(1..86400000)를 지정하면 체결기가 체결 한 건을 마칠 때마다 결과를 OPC UA 이벤트로 보낸다. 이 옵션을 주지 않으면 이벤트와 관련 형식 모두 생성하지 않는다. 체결기는 차량이 있는 상태에서 `Running`일 때 지정한 간격마다 체결을 한 건씩 끝낸다. 결과에는 최종 토크, 토크 상하한(10~45 N·m), 합격 여부, 차량(`UnitId`), 체결 위치(차량마다 `J1`부터 다시 센다), 그 순간 선택된 프로그램, 체결기 이름, 순번이 담긴다. 토크와 시각은 같은 스캔의 스냅샷 값이다. 이벤트는 `Server` 객체에서 구독하며, 이벤트 형식은 `JoiningSystemResultReadyEventType`의 하위 형식이다. 형식 이름과 필드, NodeId는 OPC 40450-1과 OPC 40001-101(1.01.0)을 따른다. 파형, 단계, 오류처럼 보내지 않는 구조는 이름만 둔 부분 구현이다.
+
 ## 빌드 및 테스트
 
 ```bash
-mvn install     # Java 17 · 1,402 tests (core 975 · heimdall 197 · gates 159 · sim 71)
+mvn install     # Java 17 · 1,493 tests (core 1045 · heimdall 209 · gates 162 · sim 77)
                 # also writes target/bifrost-sbom.{json,xml} — one CycloneDX 1.6 SBOM
                 # for the whole reactor (45 components, licences resolved)
 ```

@@ -5,6 +5,7 @@ import java.security.cert.X509Certificate;
 import java.time.Period;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -27,6 +28,7 @@ import org.eclipse.milo.opcua.sdk.server.items.DataItem;
 import org.eclipse.milo.opcua.sdk.server.items.MonitoredItem;
 import org.eclipse.milo.opcua.sdk.server.nodes.UaFolderNode;
 import org.eclipse.milo.opcua.sdk.server.nodes.UaMethodNode;
+import org.eclipse.milo.opcua.sdk.server.nodes.UaNode;
 import org.eclipse.milo.opcua.sdk.server.nodes.UaObjectNode;
 import org.eclipse.milo.opcua.sdk.server.nodes.UaObjectTypeNode;
 import org.eclipse.milo.opcua.sdk.server.nodes.UaVariableNode;
@@ -113,6 +115,8 @@ final class EmbeddedMiloSim implements AutoCloseable {
     private X509Certificate serverCertificate;
     private SimNamespace namespace;
     private JoiningTypes joiningTypes;
+    /** Null unless {@link JoiningResults#PERIOD_PROPERTY} asks for tightening results. */
+    private JoiningResults joiningResults;
 
     EmbeddedMiloSim() { this(BIND_PORT, DEFAULT_BIND_HOST); }
 
@@ -204,6 +208,7 @@ final class EmbeddedMiloSim implements AutoCloseable {
     }
 
     EmbeddedMiloSim start() throws Exception {
+        long joiningResultMs = JoiningResults.period(System.getProperty(JoiningResults.PERIOD_PROPERTY));
         EndpointConfig endpointConfig = EndpointConfig.newBuilder()
                 .setTransportProfile(TransportProfile.TCP_UASC_UABINARY)
                 .setBindAddress(bindHost)
@@ -291,6 +296,11 @@ final class EmbeddedMiloSim implements AutoCloseable {
                 scanMs, joiningTypes);
         namespace.startup();
         joiningTypes.registerCodec();
+        if (joiningResultMs > 0) {
+            joiningResults = new JoiningResults(server, joiningTypes);
+            joiningResults.startup();
+            namespace.sendResults(joiningResults, joiningResultMs);
+        }
         server.startup().get(30, TimeUnit.SECONDS);
 
         if (requireIdentity) {
@@ -308,6 +318,9 @@ final class EmbeddedMiloSim implements AutoCloseable {
         if (server != null) {
             try {
                 namespace.shutdown();
+                if (joiningResults != null) {
+                    joiningResults.shutdown();
+                }
                 joiningTypes.shutdown();
             } catch (Exception ignore) {
                 // best-effort
@@ -526,6 +539,7 @@ final class EmbeddedMiloSim implements AutoCloseable {
                         "ToolType", TOOL_MEMBERS, initial);
                 station1.addReference(new Reference(station1.getNodeId(), NodeIds.Organizes,
                         tool.getNodeId().expanded(), true));
+                work.put(tool, new Work());
                 createJoiningProcessManagement(tool, JOINING_PROCESSES.get((i - 1) % JOINING_PROCESSES.size()));
             }
         }
@@ -798,6 +812,68 @@ final class EmbeddedMiloSim implements AutoCloseable {
                 line2Slots.get(i).member().setValue(snapshot.get(i));
             }
             line2SnapshotTicks = ticks;
+            if (joiningResults != null) {
+                sendResults(t);
+            }
+        }
+
+        // ----- tightening results, one event per finished tightening ({@link JoiningResults}) -----
+
+        /** What a nutrunner is doing: the visit it works in, its tightenings there, and when the running one ends. */
+        private static final class Work {
+            String visit = "";
+            int joints;
+            long endsAt;    // UtcTime ticks, 0 while the tool stands still
+        }
+
+        private final Map<UaNode, Work> work = new LinkedHashMap<>();
+        private JoiningResults joiningResults;
+        private long joiningResultTicks;
+
+        synchronized void sendResults(JoiningResults to, long periodMs) {
+            joiningResults = to;
+            joiningResultTicks = periodMs * 10_000;
+        }
+
+        /**
+         * While a nutrunner runs on a unit that is present, a tightening ends every
+         * {@code joiningResultMs}, the first one that long after the tool started. Its result carries the
+         * torque, the unit and the time of the snapshot just committed, and the process selected at that
+         * moment, so a result never disagrees with the variables a client reads. The forced StatusCodes
+         * of the {@code Sim/} controls belong to the variables: they change no result.
+         */
+        private void sendResults(DateTime t) {
+            work.forEach((tool, w) -> {
+                String id = tool.getNodeId().getIdentifier() + ".";
+                if (!(Boolean) current(id + "Running") || !(Boolean) current(id + "VisitPresent")) {
+                    w.endsAt = 0;
+                    return;
+                }
+                String visit = (String) current(id + "VisitId");
+                if (!visit.equals(w.visit)) {
+                    w.visit = visit;
+                    w.joints = 0;
+                    w.endsAt = 0;
+                }
+                if (w.endsAt == 0) {
+                    w.endsAt = t.getUtcTime() + joiningResultTicks;
+                } else if (t.getUtcTime() >= w.endsAt) {
+                    w.endsAt += joiningResultTicks;
+                    w.joints++;
+                    try {
+                        joiningResults.send(new JoiningResults.Tightening(tool.getNodeId(), tool.getBrowseName().getName(),
+                                (String) current(id + "UnitId"), "J" + w.joints,
+                                (String) current(tool.getNodeId().getIdentifier() + "/JoiningProcessManagement.SelectedJoiningProcessId"),
+                                (Double) current(id + "Torque"), t));
+                    } catch (Exception e) {
+                        System.err.println("[SIM] a tightening result was not sent: " + e);
+                    }
+                }
+            });
+        }
+
+        private Object current(String id) {
+            return ((UaVariableNode) getNodeManager().getNode(newNodeId(id)).orElseThrow()).getValue().getValue().getValue();
         }
 
         /**
