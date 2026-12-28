@@ -10,6 +10,8 @@ import org.eclipse.milo.opcua.sdk.server.OpcUaServer;
 import org.eclipse.milo.opcua.sdk.server.items.DataItem;
 import org.eclipse.milo.opcua.sdk.server.items.MonitoredItem;
 import org.eclipse.milo.opcua.sdk.server.nodes.UaDataTypeNode;
+import org.eclipse.milo.opcua.sdk.server.nodes.UaNode;
+import org.eclipse.milo.opcua.sdk.server.nodes.UaNodeContext;
 import org.eclipse.milo.opcua.sdk.server.nodes.UaObjectNode;
 import org.eclipse.milo.opcua.stack.core.NodeIds;
 import org.eclipse.milo.opcua.stack.core.types.builtin.LocalizedText;
@@ -30,7 +32,7 @@ import org.eclipse.milo.opcua.stack.core.types.structured.StructureField;
  * <p>This is a subset, not the information model: no ObjectType of the specification is served, so
  * nothing here claims conformance to one of its profiles.
  */
-final class JoiningTypes extends ManagedNamespaceWithLifecycle {
+final class JoiningTypes extends ManagedNamespaceWithLifecycle implements JoiningResults.Home {
 
     static final String NAMESPACE_URI = "http://opcfoundation.org/UA/IJT/Base/";
     static final String IDENTIFICATION = "JoiningProcessIdentificationDataType";
@@ -52,8 +54,24 @@ final class JoiningTypes extends ManagedNamespaceWithLifecycle {
         return newNodeId(IDENTIFICATION_ID);
     }
 
-    QualifiedName name(String name) {
+    @Override
+    public QualifiedName name(String name) {
         return newQualifiedName(name);
+    }
+
+    @Override
+    public NodeId id(int number) {
+        return newNodeId(number);
+    }
+
+    @Override
+    public void add(UaNode node) {
+        getNodeManager().addNode(node);
+    }
+
+    @Override
+    public UaNodeContext context() {
+        return getNodeContext();
     }
 
     private void createNodes() {
