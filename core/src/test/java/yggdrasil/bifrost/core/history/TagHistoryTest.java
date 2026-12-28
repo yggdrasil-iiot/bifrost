@@ -196,6 +196,16 @@ class TagHistoryTest {
         messages.add(messages.get(1).replace("\"B\"", "\"A\""));
         assertTrue(assertThrows(IllegalArgumentException.class, this::history).getMessage().contains("repeats a sample number"));
     }
+    @Test void aSequenceNumberThatStartsAgainIsAnotherMessage() throws Exception {
+        for (int i = 0; i < 600; i++) messages.add(message(i % 256, i * 1000L, i < 300 ? "\"A\"" : "\"B\"", 0));
+        command("c0", -5000, "A", "A");
+        int all = history().readings();
+        assertEquals(600, all);
+        messages.add(messages.get(20));
+        var r = history();
+        assertEquals(all, r.readings());
+        assertEquals(1, of(r, "change").size());
+    }
     @Test void aNumberIsOneValueHoweverItIsWritten() throws Exception {
         assertEquals(TagHistory.key("Double", "1500"), TagHistory.key("Double", "1500.0"));
         assertEquals(TagHistory.key("Float32", "0.1"), TagHistory.key("Float32", "0.10000000149011612"));

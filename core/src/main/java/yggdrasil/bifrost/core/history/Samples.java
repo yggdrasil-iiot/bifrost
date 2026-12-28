@@ -22,7 +22,8 @@ import static yggdrasil.bifrost.core.mapping.MappingJson.text;
 /**
  * Recorded samples: JSON Lines of the device messages the data edge published, either bare or in the
  * {@code {offset, key, value}} envelope a topic recording has. A message sent again after a reconnect keeps its number and
- * counts once; two different messages under one number are refused.
+ * counts once; two different messages under one number are refused. A Sparkplug {@code seq} starts again after 255, so without
+ * a sample number the publish time belongs to the number.
  *
  * <p>A day of a line is millions of messages. Of each one only two digests stay in memory, of its number and of its members,
  * and the readings of the wanted tags.
@@ -83,7 +84,7 @@ public final class Samples {
         if (found.isEmpty()) return;
         messages++;
         String key = m.hasNonNull("sampleStream") ? text(m, "sampleStream") + "\n" + text(m, "sampleSeq")
-                : text(m, "edge") + "\n" + text(m, "birthPublishTs") + "\n" + text(m, "bdSeq") + "\n" + text(m, "seq");
+                : text(m, "edge") + "\n" + text(m, "birthPublishTs") + "\n" + text(m, "bdSeq") + "\n" + text(m, "seq") + "\n" + text(m, "publishTs");
         Digest members = Digest.of(bytes(m.path("members"))), before = seen.putIfAbsent(Digest.of((device + "\n" + key).getBytes(StandardCharsets.UTF_8)), members);
         if (before != null) {
             if (!before.equals(members)) throw new IllegalArgumentException("tag-history.samples: " + at + " repeats a sample number with other values");
