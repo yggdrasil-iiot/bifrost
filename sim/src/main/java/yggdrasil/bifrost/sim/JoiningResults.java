@@ -277,7 +277,7 @@ final class JoiningResults {
         UUID id = UUID.randomUUID();
         Map<String, Object> torque = Map.of("MeasuredValue", t.torque(), "Name", "Torque", "ResultEvaluation", t.ok() ? 1 : 2,
                 "ValueTag", (short) 1, "LowLimit", LOW_LIMIT, "HighLimit", HIGH_LIMIT, "PhysicalQuantity", Unsigned.ubyte(2),
-                "EngineeringUnits", new EUInformation(UNITS_URI, NEWTON_METRE, LocalizedText.english("N·m"), LocalizedText.english("newton metre")));
+                "EngineeringUnits", new EUInformation(UNITS_URI, NEWTON_METRE, LocalizedText.english("N.m"), LocalizedText.english("newton metre")));
         Map<String, Object> meta = Map.of("ResultId", id.toString(), "IsPartial", false, "CreationTime", t.time(),
                 "ResultEvaluation", t.ok() ? 1 : 2, "SequenceNumber", Unsigned.ulong(++sequence), "Classification", Unsigned.ubyte(1),
                 "AssociatedEntities", List.of(entity(TOOL, "Tool", t.toolName()), entity(VEHICLE, "Vehicle", t.unit()),
