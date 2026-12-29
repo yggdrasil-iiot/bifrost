@@ -16,6 +16,8 @@ final class LogicalStructure {
         for(JsonNode ep:p){ObjectNode x=object();x.put("kind",text(ep,"kind"));if(text(ep,"kind").equals("member"))x.put("memberId",text(ep,"memberId"));else x.set("indices",ep.path("indices"));key.add(x);}
         return key.toString();
     }
+    /** The contract versions whose semantic definitions may hold structures. */
+    static final Set<String> VERSIONS=Set.of("2.12.0","2.33.0");
     static void preflight(JsonNode model){preflightNodes(model.path("members"),1,new int[]{0});}
     private static void preflightNodes(JsonNode nodes,int depth,int[] count){
         require(depth<=8,"structure.depth");
@@ -23,7 +25,7 @@ final class LogicalStructure {
     }
     static Layout layout(JsonNode model){
         Map<String,Leaf> leaves=new LinkedHashMap<>();List<JsonNode> definitions=new ArrayList<>();
-        if(!text(model,"schemaVersion").equals("2.12.0")){
+        if(!VERSIONS.contains(text(model,"schemaVersion"))){
             for(JsonNode n:model.path("members")){ArrayNode p=JSON.createArrayNode();p.add(object().put("kind","member").put("memberId",text(n,"memberId")));require(leaves.put(text(n,"memberId"),new Leaf(n,p))==null,"semantic.duplicate");definitions.add(n);}
             return new Layout(leaves,definitions);
         }
