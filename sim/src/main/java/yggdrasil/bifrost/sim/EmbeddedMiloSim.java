@@ -13,6 +13,7 @@ import java.util.Set;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
 import java.util.function.LongSupplier;
 
 import org.eclipse.milo.opcua.sdk.core.Reference;
@@ -92,6 +93,9 @@ import org.eclipse.milo.opcua.stack.transport.server.tcp.OpcTcpServerTransportCo
  * period. The pre-Line2 address space is unchanged node for node ({@code LegacySimCompatibilityTest}).
  * Each nutrunner also organizes a {@code JoiningProcessManagement} object with the OPC 40450-1
  * {@code SelectJoiningProcess} Method ({@link SelectJoiningProcessMethod}).
+ *
+ * <p>With {@code -Dbifrost.sim.weldRobots=<n>} there is a weld cell as well: {@code Body/WeldCell/Cell} and
+ * {@code Body/WeldCell/Robot1..n} of {@code StationType}, driven by the same controls and committed in the same snapshot as Line2.
  */
 final class EmbeddedMiloSim implements AutoCloseable {
 
@@ -115,7 +119,7 @@ final class EmbeddedMiloSim implements AutoCloseable {
     private X509Certificate serverCertificate;
     private SimNamespace namespace;
     private JoiningTypes joiningTypes;
-    /** Null unless {@link JoiningResults#PERIOD_PROPERTY} asks for tightening results. */
+    /** Null unless {@link JoiningResults#PERIOD_PROPERTY} asks for joining results. */
     private JoiningResults joiningResults;
 
     EmbeddedMiloSim() { this(BIND_PORT, DEFAULT_BIND_HOST); }
@@ -460,6 +464,7 @@ final class EmbeddedMiloSim implements AutoCloseable {
             createWeldInstance();
 
             createLine2();
+            createWeldCell(weldRobots(System.getProperty(WELD_ROBOTS_PROPERTY)));
         }
 
         // ----- Line2: three stations and two nutrunners, driven entirely by the Sim/ controls -----
@@ -539,9 +544,67 @@ final class EmbeddedMiloSim implements AutoCloseable {
                         "ToolType", TOOL_MEMBERS, initial);
                 station1.addReference(new Reference(station1.getNodeId(), NodeIds.Organizes,
                         tool.getNodeId().expanded(), true));
-                work.put(tool, new Work());
+                String torque = tool.getNodeId().getIdentifier() + ".Torque";
+                work.put(tool, new Work(program -> List.of(JoiningResults.Value.torque((Double) current(torque)))));
                 createJoiningProcessManagement(tool, JOINING_PROCESSES.get((i - 1) % JOINING_PROCESSES.size()));
             }
+        }
+
+        /** {@code -Dbifrost.sim.weldRobots=<n>}: how many robots the weld cell has, 1 to 4; without it there is no weld cell. */
+        static final String WELD_ROBOTS_PROPERTY = "bifrost.sim.weldRobots";
+
+        static int weldRobots(String raw) {
+            if (raw == null) {
+                return 0;
+            }
+            if (!raw.trim().matches("[1-4]")) {
+                throw new IllegalArgumentException(WELD_ROBOTS_PROPERTY + "='" + raw + "' is not 1, 2, 3 or 4");
+            }
+            return Integer.parseInt(raw.trim());
+        }
+
+        /** The weld programs of Robot1..4 and what each asks for. The first of a robot is selected at start. */
+        static final List<Map<String, JoiningResults.WeldProgram>> WELD_PROGRAMS = List.of(
+                weldPrograms("BW-10", 8.0, 160, 2.6, "BW-20", 9.5, 220, 3.2),
+                weldPrograms("BW-11", 8.5, 180, 2.8, "BW-12", 9.0, 170, 2.9),
+                weldPrograms("BW-21", 9.8, 240, 3.4),
+                weldPrograms("BW-22", 10.2, 260, 3.6));
+
+        private static Map<String, JoiningResults.WeldProgram> weldPrograms(Object... rows) {
+            Map<String, JoiningResults.WeldProgram> programs = new LinkedHashMap<>();
+            for (int i = 0; i < rows.length; i += 4) {
+                programs.put((String) rows[i], new JoiningResults.WeldProgram(((Number) rows[i + 1]).doubleValue(),
+                        ((Number) rows[i + 2]).doubleValue(), ((Number) rows[i + 3]).doubleValue()));
+            }
+            return programs;
+        }
+
+        /**
+         * {@code Body/WeldCell}: the cell and its robots. The robots have no measured value of their own: current, time and
+         * force belong to one weld and are sent with its result.
+         */
+        private void createWeldCell(int robots) {
+            if (robots == 0) {
+                return;
+            }
+            UaFolderNode cell = new UaFolderNode(getNodeContext(), newNodeId("Body/WeldCell"),
+                    newQualifiedName("WeldCell"), LocalizedText.english("WeldCell"));
+            getNodeManager().addNode(cell);
+            cell.addReference(new Reference(cell.getNodeId(), NodeIds.Organizes, NodeIds.ObjectsFolder.expanded(), false));
+            DateTime initial = new DateTime(line2SnapshotTicks);
+            cell.addOrganizes(createLine2Instance("Body/WeldCell/Cell", "Cell", "StationType", STATION_MEMBERS, initial));
+            for (int i = 1; i <= robots; i++) {
+                UaObjectNode robot = createLine2Instance("Body/WeldCell/Robot" + i, "Robot" + i, "StationType", STATION_MEMBERS, initial);
+                cell.addOrganizes(robot);
+                Map<String, JoiningResults.WeldProgram> programs = WELD_PROGRAMS.get(i - 1);
+                work.put(robot, new Work(program -> programs.get(program).weld(weldError(work.get(robot).joints))));
+                createJoiningProcessManagement(robot, List.copyOf(programs.keySet()));
+            }
+        }
+
+        /** How far the n-th weld of a visit is off: between three percent below and three above, the same in every run. */
+        private static double weldError(int joint) {
+            return (joint * 37 % 7 - 3) / 100.0;
         }
 
         /** {@code -Dbifrost.sim.line2Tools=<n>}: how many nutrunners Station1 has, 2 (the default) to 1000, for scale runs. */
@@ -817,13 +880,18 @@ final class EmbeddedMiloSim implements AutoCloseable {
             }
         }
 
-        // ----- tightening results, one event per finished tightening ({@link JoiningResults}) -----
+        // ----- joining results, one event per finished tightening or weld ({@link JoiningResults}) -----
 
-        /** What a nutrunner is doing: the visit it works in, its tightenings there, and when the running one ends. */
+        /** What a tool is doing: the visit it works in, its joints there, and when the running one ends. */
         private static final class Work {
+            final Function<String, List<JoiningResults.Value>> measure;    // the values of the joint just made, by its program
             String visit = "";
             int joints;
             long endsAt;    // UtcTime ticks, 0 while the tool stands still
+
+            Work(Function<String, List<JoiningResults.Value>> measure) {
+                this.measure = measure;
+            }
         }
 
         private final Map<UaNode, Work> work = new LinkedHashMap<>();
@@ -836,7 +904,7 @@ final class EmbeddedMiloSim implements AutoCloseable {
         }
 
         /**
-         * While a nutrunner runs on a unit that is present, a tightening ends every
+         * While a tool runs on a unit that is present, a tightening or a weld ends every
          * {@code joiningResultMs}, the first one that long after the tool started. Its result carries the
          * torque, the unit and the time of the snapshot just committed, and the process selected at that
          * moment, so a result never disagrees with the variables a client reads. The forced StatusCodes
@@ -861,12 +929,11 @@ final class EmbeddedMiloSim implements AutoCloseable {
                     w.endsAt += joiningResultTicks;
                     w.joints++;
                     try {
-                        joiningResults.send(new JoiningResults.Tightening(tool.getNodeId(), tool.getBrowseName().getName(),
-                                (String) current(id + "UnitId"), "J" + w.joints,
-                                (String) current(tool.getNodeId().getIdentifier() + "/JoiningProcessManagement.SelectedJoiningProcessId"),
-                                (Double) current(id + "Torque"), t));
+                        String program = (String) current(tool.getNodeId().getIdentifier() + "/JoiningProcessManagement.SelectedJoiningProcessId");
+                        joiningResults.send(new JoiningResults.Joint(tool.getNodeId(), tool.getBrowseName().getName(),
+                                (String) current(id + "UnitId"), "J" + w.joints, program, w.measure.apply(program), t));
                     } catch (Exception e) {
-                        System.err.println("[SIM] a tightening result was not sent: " + e);
+                        System.err.println("[SIM] a joining result was not sent: " + e);
                     }
                 }
             });
