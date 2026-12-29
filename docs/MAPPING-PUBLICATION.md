@@ -229,6 +229,12 @@ An OPC UA Method call names a Method node rather than the tags it changes, so th
 
 At execution time, Heimdall reads the declared nodes after every check has passed and before writing the intent entry, and reads them again after the Method call, recording the values in the `observed` ledger field. A node that cannot be read is recorded without a status and refuses nothing. Because a `2.31.0` link declares no effects, its ledger entries carry no `observed` values, and setpoint links at `2.25.0` and `2.26.0` are unchanged and carry none. The `2.32.0` line 2 joining bundle adds `SelectedJoiningProcessId` and `SelectionCount` of nutrunner 1 to the tool definition and mapping set and declares both as effects.
 
+## Units of a weld controller 2.33
+
+Mapping contract 2.33.0 adds three UCUM unit codes to the unit list: `kA`, `ms`, and `kN`. A resistance weld controller reports its current, weld time, and electrode force in these units. Contract 2.33.0 includes five schemas: `common`, `mapping-proposal`, `semantic-definition`, `source-definition`, and `mapping-set`. Apart from the version and the three unit codes, these schemas are the same as their newest earlier versions (`2.32.0`, `2.32.0`, `2.12.0`, `2.27.0`, and `2.12.0`, respectively). The `source-definition` 2.33.0 schema accepts PLC sources only.
+
+A document of an older version cannot name any of the three new codes, and a 2.33.0 document travels only in a 2.33.0 proposal. Otherwise, the finding is `unit.envelope`. There is no conversion between the new codes and other codes, such as `A` to `kA`. A source and its semantic definition must name the same unit, or the mapping is refused. Value graphs, record mappings, and metric definitions do not use the new codes.
+
 ## Definition revision test material
 
 Run `scripts/make-definition-revision-fixtures.sh [OUT]` to generate test registries for definition-revision comparison. Output defaults to `build/definition-revision` and is not committed. The script uses Bifrost `gates` commands (`identity keygen`, `mapping approve`, `mapping publish`) to sign and publish releases of mapping stream `line2` with two principals, `proposer` and `approver`, starting from `core/src/test/resources/mapping-fixtures/attribution-plc-stamped` (five equipment with target instances: `nutrunner1`, `nutrunner2`, `station1`, `station2`, `station3`). The script raises the proposal to 2.30.0 and adds the `scene-binding` table `line2-cell`, which approves one prim for each of the five.

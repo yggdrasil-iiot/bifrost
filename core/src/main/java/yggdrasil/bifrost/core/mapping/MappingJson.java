@@ -80,12 +80,12 @@ public final class MappingJson {
     }
     public static void schema(JsonNode doc,String kind) throws Exception {
         String version=text(doc,"schemaVersion"),key=version+"/"+kind;
-        if(version.equals("2.12.0")&&kind.equals("semantic-definition"))LogicalStructure.preflight(doc);
+        if(LogicalStructure.VERSIONS.contains(version)&&kind.equals("semantic-definition"))LogicalStructure.preflight(doc);
         JsonSchema schema=SCHEMAS.get(key);
         if(schema==null){
             JsonNode raw=resource(version,kind+".schema.json");
             SchemaValidatorsConfig config=new SchemaValidatorsConfig();config.setFormatAssertionsEnabled(true);
-            schema=JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012).getSchema(version.equals("2.12.0")?logicalSchema(raw,version,0):expand(raw,version,kind+".schema.json",raw,0),config);
+            schema=JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012).getSchema(LogicalStructure.VERSIONS.contains(version)?logicalSchema(raw,version,0):expand(raw,version,kind+".schema.json",raw,0),config);
             SCHEMAS.put(key,schema);
         }
         require(schema.validate(doc).isEmpty(),"mapping.schema:"+key);
