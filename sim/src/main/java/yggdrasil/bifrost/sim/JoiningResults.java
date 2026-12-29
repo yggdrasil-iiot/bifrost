@@ -42,9 +42,10 @@ import org.eclipse.milo.opcua.stack.core.types.structured.StructureDefinition;
 import org.eclipse.milo.opcua.stack.core.types.structured.StructureField;
 
 /**
- * Sends each finished tightening as an event of the Server object, the way OPC 40450-1 (IJT Base) and
+ * Sends each finished tightening or spot weld as an event of the Server object, the way OPC 40450-1 (IJT Base) and
  * OPC 40001-101 (Machinery Result) describe it: a {@code ResultDataType} whose metadata names the
- * vehicle, the joint, the program and the tool, and whose content holds the final torque with its limits.
+ * vehicle, the joint, the program and the tool, and whose content holds the final values with their limits:
+ * the torque of a tightening, or the current, the time and the electrode force of a weld.
  *
  * <p>The types carry the specifications' names, fields and field order (release 1.01.0) and the NodeIds of
  * their published NodeSets, so a client that knows only the specification can read the results. It is a
@@ -64,6 +65,11 @@ final class JoiningResults {
     /** UNECE common code NU, newton metre. */
     static final String UNITS_URI = "http://www.opcfoundation.org/UA/units/un/cefact";
     static final int NEWTON_METRE = 20053;
+    /** UNECE common codes B22 kiloampere, C26 millisecond and B47 kilonewton. */
+    static final int KILOAMPERE = 4338226, MILLISECOND = 4403766, KILONEWTON = 4338743;
+
+    /** The values of PhysicalQuantity that are sent (OPC 40450-1, 9.1). */
+    private static final int TIME = 1, TORQUE = 2, FORCE = 8, CURRENT = 11;
 
     /** The limits every program judges the final torque by. */
     static final double LOW_LIMIT = 10.0, HIGH_LIMIT = 45.0;
@@ -73,7 +79,7 @@ final class JoiningResults {
 
     private static final int TOOL = 4, VEHICLE = 20, JOINT = 23, PROGRAM = 27;
 
-    /** Off when absent: {@code -Dbifrost.sim.joiningResultMs=<ms>}, how long one tightening takes. */
+    /** Off when absent: {@code -Dbifrost.sim.joiningResultMs=<ms>}, how long one tightening or weld takes. */
     static final String PERIOD_PROPERTY = "bifrost.sim.joiningResultMs";
 
     /** 0 (no results) when absent; anything but a whole number of milliseconds 1..86400000 is refused. */
@@ -93,10 +99,35 @@ final class JoiningResults {
         return v;
     }
 
-    /** One finished tightening. {@code time} is that of the snapshot its torque was read from. */
-    record Tightening(NodeId tool, String toolName, String unit, String joint, String program, double torque, DateTime time) {
+    /** One final value with its limits. {@code unit} is the UNECE common code as OPC UA numbers it. */
+    record Value(String name, int quantity, double measured, double low, double high, int unit, String symbol, String unitName) {
+        static Value torque(double newtonMetres) {
+            return new Value("Torque", TORQUE, newtonMetres, LOW_LIMIT, HIGH_LIMIT, NEWTON_METRE, "N.m", "newton metre");
+        }
+
         boolean ok() {
-            return torque >= LOW_LIMIT && torque <= HIGH_LIMIT;
+            return measured >= low && measured <= high;
+        }
+    }
+
+    /** What a weld program asks for, and how far a weld may be off: a tenth of it either way. */
+    record WeldProgram(double kiloamperes, double milliseconds, double kilonewtons) {
+        /** The three values of a weld that is {@code off} away from what was asked, 0.02 being two percent. */
+        List<Value> weld(double off) {
+            return List.of(value("WeldCurrent", CURRENT, kiloamperes, off, KILOAMPERE, "kA", "kiloampere"),
+                    value("WeldTime", TIME, milliseconds, 0, MILLISECOND, "ms", "millisecond"),
+                    value("ElectrodeForce", FORCE, kilonewtons, -off, KILONEWTON, "kN", "kilonewton"));
+        }
+
+        private static Value value(String name, int quantity, double target, double off, int unit, String symbol, String unitName) {
+            return new Value(name, quantity, target * (1 + off), target * 0.9, target * 1.1, unit, symbol, unitName);
+        }
+    }
+
+    /** One finished joint. {@code time} is that of the snapshot it belongs to. */
+    record Joint(NodeId tool, String toolName, String unit, String joint, String program, List<Value> values, DateTime time) {
+        boolean ok() {
+            return values.stream().allMatch(Value::ok);
         }
     }
 
@@ -269,21 +300,22 @@ final class JoiningResults {
     // ----- one result -----
 
     /**
-     * Sends {@code t}, numbered one after the previous result of this server. {@code IsSimulated} is left
+     * Sends {@code j}, numbered one after the previous result of this server. {@code IsSimulated} is left
      * out: it marks a result a controller made in a simulation mode, and this controller has none. That the
      * whole plant is synthetic is said where its data is shown, not per result.
      */
-    void send(Tightening t) throws Exception {
+    void send(Joint j) throws Exception {
         UUID id = UUID.randomUUID();
-        Map<String, Object> torque = Map.of("MeasuredValue", t.torque(), "Name", "Torque", "ResultEvaluation", t.ok() ? 1 : 2,
-                "ValueTag", (short) 1, "LowLimit", LOW_LIMIT, "HighLimit", HIGH_LIMIT, "PhysicalQuantity", Unsigned.ubyte(2),
-                "EngineeringUnits", new EUInformation(UNITS_URI, NEWTON_METRE, LocalizedText.english("N.m"), LocalizedText.english("newton metre")));
-        Map<String, Object> meta = Map.of("ResultId", id.toString(), "IsPartial", false, "CreationTime", t.time(),
-                "ResultEvaluation", t.ok() ? 1 : 2, "SequenceNumber", Unsigned.ulong(++sequence), "Classification", Unsigned.ubyte(1),
-                "AssociatedEntities", List.of(entity(TOOL, "Tool", t.toolName()), entity(VEHICLE, "Vehicle", t.unit()),
-                        entity(JOINT, "Joint", t.joint()), entity(PROGRAM, "Program", t.program())));
+        List<Map<String, Object>> values = j.values().stream().map(v -> Map.<String, Object>of("MeasuredValue", v.measured(),
+                "Name", v.name(), "ResultEvaluation", v.ok() ? 1 : 2, "ValueTag", (short) 1, "LowLimit", v.low(), "HighLimit", v.high(),
+                "PhysicalQuantity", Unsigned.ubyte(v.quantity()), "EngineeringUnits", new EUInformation(UNITS_URI, v.unit(),
+                        LocalizedText.english(v.symbol()), LocalizedText.english(v.unitName())))).toList();
+        Map<String, Object> meta = Map.of("ResultId", id.toString(), "IsPartial", false, "CreationTime", j.time(),
+                "ResultEvaluation", j.ok() ? 1 : 2, "SequenceNumber", Unsigned.ulong(++sequence), "Classification", Unsigned.ubyte(1),
+                "AssociatedEntities", List.of(entity(TOOL, "Tool", j.toolName()), entity(VEHICLE, "Vehicle", j.unit()),
+                        entity(JOINT, "Joint", j.joint()), entity(PROGRAM, "Program", j.program())));
         ExtensionObject body = encode(result, Map.of("ResultMetaData", encode(metaData, meta),
-                "ResultContent", List.of(encode(content, Map.of("OverallResultValues", List.of(torque))))));
+                "ResultContent", List.of(encode(content, Map.of("OverallResultValues", values)))));
 
         NodeId type = events.id(EVENT_TYPE);
         BaseEventTypeNode event = server.getEventFactory().createEvent(events.id("event/" + id), type);
@@ -294,11 +326,11 @@ final class JoiningResults {
             event.setEventId(ByteString.of(ByteBuffer.allocate(16).putLong(id.getMostSignificantBits())
                     .putLong(id.getLeastSignificantBits()).array()));
             event.setEventType(type);
-            event.setSourceNode(t.tool());
-            event.setSourceName(t.toolName());
-            event.setTime(t.time());
-            event.setReceiveTime(t.time());
-            event.setMessage(LocalizedText.english("tightening " + sequence + (t.ok() ? " OK" : " not OK")));
+            event.setSourceNode(j.tool());
+            event.setSourceName(j.toolName());
+            event.setTime(j.time());
+            event.setReceiveTime(j.time());
+            event.setMessage(LocalizedText.english("joint " + sequence + (j.ok() ? " OK" : " not OK")));
             event.setSeverity(Unsigned.ushort(1));
             server.getEventNotifier().fire(event);
         } finally {

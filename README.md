@@ -169,6 +169,8 @@ sim은 `Line1/Mixer1`, `Line1/Mixer2`, `BodyShop/Weld1` 외에도 forseti의 시
 
 `-Dbifrost.sim.joiningResultMs=<ms>`(1..86400000)를 지정하면 체결기가 체결 한 건을 마칠 때마다 결과를 OPC UA 이벤트로 보낸다. 이 옵션을 주지 않으면 이벤트와 관련 형식 모두 생성하지 않는다. 체결기는 차량이 있는 상태에서 `Running`일 때 지정한 간격마다 체결을 한 건씩 끝낸다. 결과에는 최종 토크, 토크 상하한(10~45 N·m), 합격 여부, 차량(`UnitId`), 체결 위치(차량마다 `J1`부터 다시 센다), 그 순간 선택된 프로그램, 체결기 이름, 순번이 담긴다. 토크와 시각은 같은 스캔의 스냅샷 값이다. 이벤트는 `Server` 객체에서 구독하며, 이벤트 형식은 `JoiningSystemResultReadyEventType`의 하위 형식이다. 형식 이름과 필드, NodeId는 OPC 40450-1과 OPC 40001-101(1.01.0)을 따른다. 파형, 단계, 오류처럼 보내지 않는 구조는 이름만 둔 부분 구현이다.
 
+`-Dbifrost.sim.weldRobots=<n>`(1~4)을 지정하면 용접 셀 `Body/WeldCell/Cell`과 로봇 `Body/WeldCell/Robot1..n`이 생기며, 지정하지 않으면 주소 공간은 그대로 유지된다. 셀과 로봇은 `Running`, `UnitId`, `VisitId`, `VisitPresent` 항목을 가지며 `Line2`와 같은 `Sim/` 제어 노드로 동작하고, 로봇마다 `SelectJoiningProcess` 메서드가 있다. `joiningResultMs`를 함께 지정하면 차체가 있는 상태에서 `Running`인 로봇이 간격마다 용접을 한 점씩 끝내고 결과를 보낸다. 결과에는 용접 전류(kA), 용접 시간(ms), 가압력(kN)과 각각의 상하한(프로그램 목표값의 ±10%)이 담기며, 이벤트 형식과 순번은 체결기와 함께 쓴다.
+
 ## 빌드 및 테스트
 
 ```bash

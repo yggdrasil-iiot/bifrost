@@ -43,7 +43,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tightening results as a client of OPC 40450-1 reads them: it knows the specification's namespaces and
+ * Tightening and weld results as a client of OPC 40450-1 reads them: it knows the specification's namespaces and
  * the NodeIds 1002, 1007 and 3008, and decodes the rest from the definitions the server publishes. Time
  * and scans are the test's own, so every result is due at a known instant.
  */
@@ -62,10 +62,12 @@ class JoiningResultsTest {
     @BeforeEach
     void start() throws Exception {
         System.setProperty(JoiningResults.PERIOD_PROPERTY, Long.toString(PERIOD_MS));
+        System.setProperty("bifrost.sim.weldRobots", "4");
         try {
             sim = Line2NodeTest.quietSim().start();
         } finally {
             System.clearProperty(JoiningResults.PERIOD_PROPERTY);
+            System.clearProperty("bifrost.sim.weldRobots");
         }
         ticks.set(DateTime.now().getUtcTime() + 10_000_000L);
         sim.namespace().setLine2Clock(ticks::get);
@@ -166,12 +168,15 @@ class JoiningResultsTest {
     }
 
     @SuppressWarnings("unchecked")
-    private static Map<String, Object> torque(Received r) {
+    private static List<Map<String, Object>> values(Received r) {
         var content = (Map<String, Object>) ((List<?>) r.result().get("ResultContent")).get(0);
         assertEquals("JoiningResultDataType", content.get(""));
-        List<?> values = (List<?>) content.get("OverallResultValues");
-        assertEquals(1, values.size());
-        return (Map<String, Object>) values.get(0);
+        return (List<Map<String, Object>>) content.get("OverallResultValues");
+    }
+
+    private static Map<String, Object> torque(Received r) {
+        assertEquals(1, values(r).size());
+        return values(r).get(0);
     }
 
     private static String entity(Received r, int type) {
@@ -264,6 +269,65 @@ class JoiningResultsTest {
         assertEquals(List.of(1L, 2L), both.stream().map(r -> ((Number) meta(r).get("SequenceNumber")).longValue()).toList());
     }
 
+    private void weld(String robot, String unit, String visit) throws Exception {
+        set(robot, "UnitId", unit);
+        set(robot, "VisitId", visit);
+        set(robot, "VisitPresent", true);
+        set(robot, "Running", true);
+    }
+
+    @Test
+    void aWeldHasACurrentATimeAndAForceOfItsProgram() throws Exception {
+        weld("Body/WeldCell/Robot1", "UNIT-A", "V1");
+        scan(500);
+        scan(PERIOD_MS);
+        SelectJoiningProcessMethodTest.select(client, "Body/WeldCell/Robot1", "",
+                SelectJoiningProcessMethodTest.process(client, "BW-20", null, null));
+        scan(PERIOD_MS);
+        List<Received> two = List.of(next(), next());
+        nothingMore();
+        assertEquals(List.of("Robot1 UNIT-A J1 BW-10", "Robot1 UNIT-A J2 BW-20"), two.stream()
+                .map(r -> entity(r, 4) + " " + entity(r, 20) + " " + entity(r, 23) + " " + entity(r, 27)).toList());
+        double[][] targets = {{8.0, 160, 2.6}, {9.5, 220, 3.2}};
+        for (int i = 0; i < 2; i++) {
+            List<Map<String, Object>> values = values(two.get(i));
+            assertEquals(List.of("WeldCurrent 11 4338226", "WeldTime 1 4403766", "ElectrodeForce 8 4338743"), values.stream()
+                    .map(v -> v.get("Name") + " " + v.get("PhysicalQuantity") + " " + ((Map<?, ?>) v.get("EngineeringUnits")).get("UnitId")).toList());
+            for (int k = 0; k < 3; k++) {
+                assertEquals(targets[i][k] * 0.9, (double) values.get(k).get("LowLimit"), 1e-9);
+                assertEquals(targets[i][k] * 1.1, (double) values.get(k).get("HighLimit"), 1e-9);
+                assertEquals(targets[i][k], (double) values.get(k).get("MeasuredValue"), targets[i][k] * 0.031);
+                assertEquals(1, values.get(k).get("ResultEvaluation"));
+            }
+            assertEquals(1, meta(two.get(i)).get("ResultEvaluation"));
+        }
+    }
+
+    @Test
+    void aRobotThatStandsStillSendsNothingAndTheRobotsShareTheSequenceOfTheNutrunners() throws Exception {
+        set("Body/WeldCell/Cell", "Running", true);
+        set("Body/WeldCell/Robot2", "UnitId", "UNIT-A");
+        set("Body/WeldCell/Robot2", "VisitPresent", true);
+        weld("Body/WeldCell/Robot4", "UNIT-A", "V1");
+        work(TOOL1, "UNIT-B", "V2", 20.0);
+        scan(500);
+        scan(PERIOD_MS);
+        List<Received> both = List.of(next(), next());
+        nothingMore();
+        assertEquals(Set.of("Robot4 UNIT-A BW-22", "Nutrunner1 UNIT-B TP-10"),
+                Set.copyOf(both.stream().map(r -> entity(r, 4) + " " + entity(r, 20) + " " + entity(r, 27)).toList()));
+        assertEquals(List.of(1L, 2L), both.stream().map(r -> ((Number) meta(r).get("SequenceNumber")).longValue()).toList());
+    }
+
+    @Test
+    void theNumberOfWeldRobotsIsReadExactlyOrRefused() {
+        assertEquals(0, EmbeddedMiloSim.SimNamespace.weldRobots(null));
+        assertEquals(4, EmbeddedMiloSim.SimNamespace.weldRobots(" 4 "));
+        for (String wrong : List.of("", "0", "5", "-1", "four")) {
+            assertThrows(IllegalArgumentException.class, () -> EmbeddedMiloSim.SimNamespace.weldRobots(wrong));
+        }
+    }
+
     @Test
     void theEventTypeIsASubtypeOfTheSpecificationsAbstractType() throws Exception {
         var table = client.readNamespaceTable();
@@ -283,6 +347,7 @@ class JoiningResultsTest {
         var table = client.readNamespaceTable();
         assertNull(table.getIndex(JoiningResults.RESULT_URI));
         assertNull(table.getIndex(JoiningResults.EVENTS_URI));
+        assertFalse(client.readValue(0, TimestampsToReturn.Neither, NodeId.parse(Line2NodeTest.NS + "Body/WeldCell")).getStatusCode().isGood());
         assertFalse(client.readValue(0, TimestampsToReturn.Neither,
                 new NodeId(table.getIndex(JoiningTypes.NAMESPACE_URI), Unsigned.uint(1007))).getStatusCode().isGood());
     }
