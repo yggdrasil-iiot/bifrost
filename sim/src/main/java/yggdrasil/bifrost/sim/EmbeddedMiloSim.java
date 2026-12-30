@@ -52,9 +52,11 @@ import org.eclipse.milo.opcua.stack.core.types.builtin.DateTime;
 import org.eclipse.milo.opcua.stack.core.types.builtin.ExtensionObject;
 import org.eclipse.milo.opcua.stack.core.types.builtin.LocalizedText;
 import org.eclipse.milo.opcua.stack.core.types.builtin.NodeId;
+import org.eclipse.milo.opcua.stack.core.types.builtin.QualifiedName;
 import org.eclipse.milo.opcua.stack.core.types.builtin.StatusCode;
 import org.eclipse.milo.opcua.stack.core.types.builtin.Variant;
 import org.eclipse.milo.opcua.stack.core.types.builtin.unsigned.UInteger;
+import org.eclipse.milo.opcua.stack.core.types.builtin.unsigned.UShort;
 import org.eclipse.milo.opcua.stack.core.types.builtin.unsigned.Unsigned;
 import org.eclipse.milo.opcua.stack.core.types.enumerated.MessageSecurityMode;
 import org.eclipse.milo.opcua.stack.core.types.enumerated.UserTokenType;
@@ -92,7 +94,8 @@ import org.eclipse.milo.opcua.stack.transport.server.tcp.OpcTcpServerTransportCo
  * {@code bifrost.sim.scanMs} system property (default 1000 ms) and also sets Mixer1's re-stamp
  * period. The pre-Line2 address space is unchanged node for node ({@code LegacySimCompatibilityTest}).
  * Each nutrunner also organizes a {@code JoiningProcessManagement} object with the OPC 40450-1
- * {@code SelectJoiningProcess} Method ({@link SelectJoiningProcessMethod}).
+ * {@code SelectJoiningProcess} Method ({@link SelectJoiningProcessMethod}), and an {@code OperationCounters}
+ * object with the {@code OperationCycleCounter} of OPC 40001-1.
  *
  * <p>With {@code -Dbifrost.sim.weldRobots=<n>} there is a weld cell as well: {@code Body/WeldCell/Cell} and
  * {@code Body/WeldCell/Robot1..n} of {@code StationType}, driven by the same controls and committed in the same snapshot as Line2.
@@ -100,6 +103,8 @@ import org.eclipse.milo.opcua.stack.transport.server.tcp.OpcTcpServerTransportCo
 final class EmbeddedMiloSim implements AutoCloseable {
 
     static final String NAMESPACE_URI = "urn:bifrost:opcua:sim";
+    /** Namespace of the OPC 10000-100 names that OPC 40001-1 counts operations with. */
+    static final String DEVICES_NAMESPACE_URI = "http://opcfoundation.org/UA/DI/";
     static final int BIND_PORT = 48400;              // RETAINED default (existing tests reference this)
     static final String DEFAULT_BIND_HOST = "localhost";
 
@@ -296,6 +301,7 @@ final class EmbeddedMiloSim implements AutoCloseable {
         server.getNamespaceTable().add(NAMESPACE_URI);
         joiningTypes = new JoiningTypes(server);
         joiningTypes.startup();
+        server.getNamespaceTable().add(DEVICES_NAMESPACE_URI);
         namespace = new SimNamespace(server, requireIdentity ? new GovernedWriteFilter(governedThumbprint) : null,
                 scanMs, joiningTypes);
         namespace.startup();
@@ -545,7 +551,7 @@ final class EmbeddedMiloSim implements AutoCloseable {
                 station1.addReference(new Reference(station1.getNodeId(), NodeIds.Organizes,
                         tool.getNodeId().expanded(), true));
                 String torque = tool.getNodeId().getIdentifier() + ".Torque";
-                work.put(tool, new Work(program -> List.of(JoiningResults.Value.torque((Double) current(torque)))));
+                work.put(tool, new Work(createOperationCounters(tool, initial), program -> List.of(JoiningResults.Value.torque((Double) current(torque)))));
                 createJoiningProcessManagement(tool, JOINING_PROCESSES.get((i - 1) % JOINING_PROCESSES.size()));
             }
         }
@@ -597,7 +603,7 @@ final class EmbeddedMiloSim implements AutoCloseable {
                 UaObjectNode robot = createLine2Instance("Body/WeldCell/Robot" + i, "Robot" + i, "StationType", STATION_MEMBERS, initial);
                 cell.addOrganizes(robot);
                 Map<String, JoiningResults.WeldProgram> programs = WELD_PROGRAMS.get(i - 1);
-                work.put(robot, new Work(program -> programs.get(program).weld(weldError(work.get(robot).joints))));
+                work.put(robot, new Work(createOperationCounters(robot, initial), program -> programs.get(program).weld(weldError(work.get(robot).joints))));
                 createJoiningProcessManagement(robot, List.copyOf(programs.keySet()));
             }
         }
@@ -678,6 +684,38 @@ final class EmbeddedMiloSim implements AutoCloseable {
             method.setInvocationHandler(handler);
             getNodeManager().addNode(method);
             management.addComponent(method);
+        }
+
+        /**
+         * {@code <tool>/OperationCounters}: how often the tool switched from standing still to running
+         * ({@code OperationCycleCounter}, OPC 40001-1 clause 14.2, optional there). It counts the run, not
+         * the joints made in it, and it counts whether or not a result is sent or a unit stands at the
+         * tool. The specification keeps the count over restarts; here the tool lives as long as the
+         * simulator. Organized by the tool like {@link #createJoiningProcessManagement}, client-read-only
+         * and without a {@code Sim/} control, so only {@code Running} moves it.
+         */
+        private UaVariableNode createOperationCounters(UaObjectNode tool, DateTime initial) {
+            String id = tool.getNodeId().getIdentifier() + "/OperationCounters";
+            UShort devices = getServer().getNamespaceTable().getIndex(DEVICES_NAMESPACE_URI);
+            UaObjectNode counters = new UaObjectNode.UaObjectNodeBuilder(getNodeContext())
+                    .setNodeId(newNodeId(id))
+                    .setBrowseName(new QualifiedName(devices, "OperationCounters"))
+                    .setDisplayName(LocalizedText.english("OperationCounters"))
+                    .setTypeDefinition(NodeIds.BaseObjectType)
+                    .buildAndAdd();
+            tool.addReference(new Reference(tool.getNodeId(), NodeIds.Organizes, counters.getNodeId().expanded(), true));
+            UaVariableNode cycles = new UaVariableNode.UaVariableNodeBuilder(getNodeContext())
+                    .setNodeId(newNodeId(id + ".OperationCycleCounter"))
+                    .setBrowseName(new QualifiedName(devices, "OperationCycleCounter"))
+                    .setDisplayName(LocalizedText.english("OperationCycleCounter"))
+                    .setDataType(NodeIds.UInt32)
+                    .setTypeDefinition(NodeIds.PropertyType)
+                    .setAccessLevel(Unsigned.ubyte(1))
+                    .setUserAccessLevel(Unsigned.ubyte(1))
+                    .setValue(new DataValue(new Variant(Unsigned.uint(0)), StatusCode.GOOD, initial, initial))
+                    .buildAndAdd();
+            counters.addReference(new Reference(counters.getNodeId(), NodeIds.HasProperty, cycles.getNodeId().expanded(), true));
+            return cycles;
         }
 
         /** A non-abstract ObjectType, subtype of BaseObjectType, with one HasComponent per member. */
@@ -875,21 +913,35 @@ final class EmbeddedMiloSim implements AutoCloseable {
                 line2Slots.get(i).member().setValue(snapshot.get(i));
             }
             line2SnapshotTicks = ticks;
+            countCycles(t);
             if (joiningResults != null) {
                 sendResults(t);
             }
         }
 
+        /** One more cycle for every tool that began to run in the snapshot just committed, whose time every count carries. */
+        private void countCycles(DateTime t) {
+            work.forEach((tool, w) -> {
+                boolean running = (Boolean) current(tool.getNodeId().getIdentifier() + ".Running");
+                UInteger cycles = (UInteger) w.cycles.getValue().getValue().getValue();
+                w.cycles.setValue(new DataValue(new Variant(running && !w.running ? cycles.add(1) : cycles), StatusCode.GOOD, t, t));
+                w.running = running;
+            });
+        }
+
         // ----- joining results, one event per finished tightening or weld ({@link JoiningResults}) -----
 
-        /** What a tool is doing: the visit it works in, its joints there, and when the running one ends. */
+        /** What a tool is doing: whether it runs and how often it began to, the visit it works in, its joints there, and when the running one ends. */
         private static final class Work {
+            final UaVariableNode cycles;
             final Function<String, List<JoiningResults.Value>> measure;    // the values of the joint just made, by its program
+            boolean running;
             String visit = "";
             int joints;
             long endsAt;    // UtcTime ticks, 0 while the tool stands still
 
-            Work(Function<String, List<JoiningResults.Value>> measure) {
+            Work(UaVariableNode cycles, Function<String, List<JoiningResults.Value>> measure) {
+                this.cycles = cycles;
                 this.measure = measure;
             }
         }

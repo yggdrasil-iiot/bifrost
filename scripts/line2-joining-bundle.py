@@ -2,7 +2,8 @@
 
 It is the attribution-plc-stamped fixture raised to proposal 2.32.0 with one command binding: SelectJoiningProcess of
 Line2/Station1/Nutrunner1, its work-order issuer, the three nodes that say which unit stands at the tool, and the two
-nodes the Method changes, which the bundle adds to the tool's own definition and mapping set. The sim mints a server certificate at every start, so the bundle is written after the sim is up and names that certificate.
+nodes the Method changes, which the bundle adds to the tool's own definition and mapping set. It adds the count of the
+tool's runs there too, OperationCycleCounter of OPC 40001-1, which no command changes. The sim mints a server certificate at every start, so the bundle is written after the sim is up and names that certificate.
 
     python scripts/line2-joining-bundle.py <out> <server-cert.der>
 """
@@ -13,11 +14,13 @@ import sys
 from pathlib import Path
 
 FIXTURE = Path(__file__).resolve().parent.parent / "core/src/test/resources/mapping-fixtures/attribution-plc-stamped"
-TOOL = "nsu=urn:bifrost:opcua:sim;s=Line2/Station1/Nutrunner1/JoiningProcessManagement"
+NUTRUNNER = "nsu=urn:bifrost:opcua:sim;s=Line2/Station1/Nutrunner1"
+TOOL = NUTRUNNER + "/JoiningProcessManagement"
 CERT = "server-certificate-sim"
-# What SelectJoiningProcess changes: member, node, its type, the member's type, description.
-EFFECTS = [("selected-process", "SelectedJoiningProcessId", "String", "String", "Joining process the tool will run next"),
-           ("selection-count", "SelectionCount", "UInt32", "Int32", "Selections since the controller started")]
+# What SelectJoiningProcess changes: member, node, its type, the member's type, description, the object that has the node.
+EFFECTS = [("selected-process", "SelectedJoiningProcessId", "String", "String", "Joining process the tool will run next", TOOL),
+           ("selection-count", "SelectionCount", "UInt32", "Int32", "Selections since the controller started", TOOL)]
+COUNTED = [("operation-cycles", "OperationCycleCounter", "UInt32", "Int32", "Times the tool began to run", NUTRUNNER + "/OperationCounters")]
 
 
 def main(out, cert):
@@ -40,15 +43,15 @@ def main(out, cert):
     manual = (out / "data/manual-line2.txt").read_text(encoding="utf-8").splitlines()
     semantics, mappings = load("semantics/tool-stamped.json"), load("mappings/nutrunner1.json")
     template = next(m for m in mappings["mappings"] if m["mappingId"] == "nutrunner1-unit")
-    for member, node, kind, value, description in EFFECTS:
-        manual.append(f"Nutrunner1 {description.lower()}: {TOOL}.{node}, {kind}")
+    for member, node, kind, value, description, holder in EFFECTS + COUNTED:
+        manual.append(f"Nutrunner1 {description.lower()}: {holder}.{node}, {kind}")
         evidence = [{"artifactId": "manual-line2", "locator": {"kind": "text-line", "line": len(manual)}}]
         semantics["members"].append({
             "memberId": member, "name": node, "semanticId": "urn:bifrost:sem:Tool/" + node, "description": description,
             "valueType": value, "unit": {"status": "not-applicable"}, "role": "status", "range": None})
         source = load("sources/nutrunner1-unit.json")
-        source.update(id="nutrunner1-" + member, rawAddressText=TOOL + "." + node, evidenceRefs=evidence)
-        source["access"]["identifier"] = (TOOL + "." + node).split(";s=")[1]
+        source.update(id="nutrunner1-" + member, rawAddressText=holder + "." + node, evidenceRefs=evidence)
+        source["access"]["identifier"] = (holder + "." + node).split(";s=")[1]
         source["rawRepresentation"]["valueType"] = kind
         add("sources/nutrunner1-" + member + ".json", source)
         mappings["mappings"].append({
