@@ -3,7 +3,7 @@
 [![CI](https://github.com/yggdrasil-iiot/bifrost/actions/workflows/ci.yml/badge.svg)](https://github.com/yggdrasil-iiot/bifrost/actions/workflows/ci.yml)
 ![Java](https://img.shields.io/badge/Java-17-orange?logo=openjdk&logoColor=white)
 ![Build](https://img.shields.io/badge/build-Maven%20multi--module-blue)
-![Tests](https://img.shields.io/badge/tests-1493-brightgreen)
+![Tests](https://img.shields.io/badge/tests-1501-brightgreen)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-blue.svg)](LICENSE)
 
 **[Yggdrasil](https://github.com/yggdrasil-iiot) IIoT 스파인(spine)의 거버넌스 코어 — OT 거버넌스 경계의 "IAM"**
@@ -174,7 +174,7 @@ sim은 `Line1/Mixer1`, `Line1/Mixer2`, `BodyShop/Weld1` 외에도 forseti의 시
 ## 빌드 및 테스트
 
 ```bash
-mvn install     # Java 17 · 1,493 tests (core 1045 · heimdall 209 · gates 162 · sim 77)
+mvn install     # Java 17 · 1,501 tests (core 1053 · heimdall 209 · gates 162 · sim 77)
                 # also writes target/bifrost-sbom.{json,xml} — one CycloneDX 1.6 SBOM
                 # for the whole reactor (45 components, licences resolved)
 ```

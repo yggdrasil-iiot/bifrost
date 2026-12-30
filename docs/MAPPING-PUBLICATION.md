@@ -189,6 +189,14 @@ The two binding profiles are files of evidence-artifact 1.1.0 documents, as the 
 
 Both rules and both profile files are part of the approved bundle, so they are in the release file list and the in-toto/DSSE attestation subject set. Pre-2.27 releases verify unchanged. Data-only fixtures live in `core/src/test/resources/mapping-fixtures/attribution-impact` (three stations, two nutrunners under the first, an `occupancy-join` rule) and `mapping-fixtures/attribution-plc-stamped` (the same plant with String unit and visit members, a `plc-stamped` rule); `MappingGateTest` approves both through `gates mapping approve`.
 
+## One judge per equipment
+
+`mapping approve` and `mapping publish` refuse a release that adds equipment to `incidentScope` when another stream's current release already lists that equipment in `incidentScope`. The refusal is `mapping.incident-scope-taken:<equipment path> is judged by stream <stream>`. The check runs under the registry lock at approval and again at publication, so equipment taken between the two is also refused. The comparison is on the exact path, because an incident names one path and is judged by the rule that lists that path. A station and a robot under it are two scopes. An attribution rule alone claims nothing: a stream may read the activity of equipment that another stream judges.
+
+To move equipment to another stream, the stream that has it first publishes a release without it; then the other stream can be approved. Between the two releases no stream judges it. What a stream's own current release already has stays allowed. A registry that already has an overlap is still read and verified, and its streams can be corrected one at a time.
+
+`recover` does not run this check. It completes a publication that was already authorized, and no other stream can publish while it is pending.
+
 ## Interpretation evidence 2.28
 
 Proposal 2.28.0 adds one document kind, `interpretation-evidence`: a manifest linking a Mimir interpretation snapshot of a vendor export to the mapping documents Tyr generated from one endpoint of it, as the opt-in contract of the Tyr P4-F D0 slice. Schemas are under `mapping-contracts/2.28.0/` (`common`, `mapping-proposal`, `interpretation-evidence`); 2.28.0 `common` differs from 2.27.0 only in `$id` and the new file-entry kind. A 2.28.0 proposal carries exactly one manifest (`interpretation.manifest-cardinality`), and other proposal versions cannot carry one (their schemas refuse the kind; `interpretation.envelope` refuses a 2.28.0 document in another proposal). 2.27.0 rule documents and 2.21, 2.22, and 2.26 documents travel in a 2.28.0 proposal (`rule.envelope` and other envelope checks accept 2.28.0). An older jar without these resources refuses a 2.28.0 proposal with `mapping.schema-capability`.
