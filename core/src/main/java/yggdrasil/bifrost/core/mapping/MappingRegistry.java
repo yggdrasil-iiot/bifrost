@@ -17,6 +17,8 @@ public final class MappingRegistry {
     private List<JsonNode> lifecycleHistory=List.of();
     private List<JsonNode> templateHistory=List.of();
     private List<JsonNode> recordHistory=List.of();
+    /** Equipment path to the streams whose current release takes its incidents, read with the rest of the history. */
+    private Map<String,Set<String>> judges=Map.of();
     private final Clock clock;
     private final Runnable beforeCommit;
     private java.util.function.Consumer<String> fault = point -> {};
@@ -83,7 +85,18 @@ public final class MappingRegistry {
             prior=checked(payload).documents();
         }
         requireCatalogCompatible(current.documents());
+        requireOneJudge(text(current.submission(),"streamId"),incidentScope(prior.values()),incidentScope(current.documents().values()));
         return diffDocuments(prior,current.documents());
+    }
+    private static Set<String> incidentScope(Collection<JsonNode> documents){
+        Set<String> scope=new TreeSet<>();for(JsonNode d:documents)if(text(d,"kind").equals(ImpactRules.KIND))for(JsonNode e:d.path("incidentScope"))scope.add(e.asText());return scope;
+    }
+    /** Two streams that take the incidents of one piece of equipment give two verdicts on one product, so a release may not add
+     *  equipment another stream's current release already has in scope. What the stream's own current release has stays allowed:
+     *  a registry published before this check can still be corrected one stream at a time. */
+    private void requireOneJudge(String stream,Set<String> held,Set<String> asked){
+        for(String equipment:asked)if(!held.contains(equipment))for(String other:judges.getOrDefault(equipment,Set.of()))
+            require(other.equals(stream),"mapping.incident-scope-taken:"+equipment+" is judged by stream "+other);
     }
     /** Derived from verified immutable history, including releases no longer at a head. */
     public JsonNode catalog() throws Exception {return locked(()->{requireNoTransactions();return catalogLocked();});}
@@ -92,6 +105,7 @@ public final class MappingRegistry {
     }
     private ObjectNode catalogLocked() throws Exception {
         Map<String,ArrayNode> concepts=new TreeMap<>();ArrayNode releases=JSON.createArrayNode();List<JsonNode> events=new ArrayList<>(),recipes=new ArrayList<>(),recordRecipes=new ArrayList<>();
+        Map<String,Set<String>> scopes=new HashMap<>(),current=new TreeMap<>();
         Path dir=mappings().resolve("releases");
         if(Files.exists(dir))try(var ids=Files.list(dir)){
             for(Path rid:ids.sorted().toList()){
@@ -106,6 +120,7 @@ public final class MappingRegistry {
                             .put("releaseVersion",text(release,"version")).put("releaseSha256",hash);
                         releases.add(origin);
                         var payloadDocs=checked(v.resolve("payload")).documents();
+                        scopes.put(hash,incidentScope(payloadDocs.values()));
                         for(JsonNode d:payloadDocs.values()){if(text(d,"kind").equals("semantic-lifecycle"))events.add(d);if(MappingTemplates.KINDS.contains(text(d,"kind")))recipes.add(d);if(Set.of("record-mapping","mapping-template","source-definition").contains(text(d,"kind")))recordRecipes.add(d);}
                         for(JsonNode d:new TreeMap<>(payloadDocs).values())if(text(d,"kind").equals("semantic-definition")){
                             Map<JsonNode,JsonNode> paths=new IdentityHashMap<>();catalogPaths(d.path("members"),JSON.createArrayNode(),paths);
@@ -130,6 +145,7 @@ public final class MappingRegistry {
             for(Path p:files.sorted().toList()){String name=p.getFileName().toString();if(name.startsWith("."))continue;
                 require(name.matches("[a-z][a-z0-9._-]{0,127}\\.json"),"mapping.catalog-head");String stream=name.substring(0,name.length()-5);JsonNode h=head(stream);
                 require(text(verifyRelease(text(h,"id"),text(h,"version"),text(h,"sha256")),"streamId").equals(stream),"mapping.head-stream");
+                for(String equipment:scopes.get(text(h,"sha256")))current.computeIfAbsent(equipment,k->new TreeSet<>()).add(stream);
             }
         }
         ArrayNode entries=JSON.createArrayNode();boolean compatible=true;
@@ -137,7 +153,7 @@ public final class MappingRegistry {
         ObjectNode result=object().put("kind","semantic-catalog").put("schemaVersion","2.16.0").put("compatible",compatible)
             .put("scope","registry-history").put("activation","not-performed").put("execution","excluded");
         result.set("releases",releases);result.set("entries",entries);result.put("catalogSha256",sha(bytes(result)));
-        require(bytes(result).length<=4*1024*1024,"mapping.catalog-report-limit");schema(result,"semantic-catalog");lifecycleHistory=List.copyOf(events);templateHistory=List.copyOf(recipes);RecordMappings.histories(recordRecipes);RecordFields.history(recordRecipes,recordRecipes);recordHistory=List.copyOf(recordRecipes);return result;
+        require(bytes(result).length<=4*1024*1024,"mapping.catalog-report-limit");schema(result,"semantic-catalog");lifecycleHistory=List.copyOf(events);templateHistory=List.copyOf(recipes);RecordMappings.histories(recordRecipes);RecordFields.history(recordRecipes,recordRecipes);recordHistory=List.copyOf(recordRecipes);judges=current;return result;
     }
     private void requireCatalogCompatible(Map<String,JsonNode> documents) throws Exception {
         JsonNode catalog=catalogLocked();require(catalog.path("compatible").asBoolean(),"mapping.semantic-history-conflict");
