@@ -243,6 +243,21 @@ Mapping contract 2.33.0 adds three UCUM unit codes to the unit list: `kA`, `ms`,
 
 A document of an older version cannot name any of the three new codes, and a 2.33.0 document travels only in a 2.33.0 proposal. Otherwise, the finding is `unit.envelope`. There is no conversion between the new codes and other codes, such as `A` to `kA`. A source and its semantic definition must name the same unit, or the mapping is refused. Value graphs, record mappings, and metric definitions do not use the new codes.
 
+## Meaning of machine states 2.34
+
+Mapping contract 2.34.0 lets a semantic definition state what the state values of a machine mean. Contract 2.34.0 has three schemas: common, mapping-proposal, and semantic-definition. Apart from the version and the `states` field, they are the same as 2.33.0. Mapping sets and source definitions keep their versions.
+
+A member with role `status` and valueType `String` can carry the optional field `states`. This field holds the constant standard "OPC 40001-1 MachineryItemState" and a list of entries. Each entry pairs a value with one of the four states of that standard: NotAvailable, OutOfService, NotExecuting, or Executing. Blocked and starved are not states of the standard, and the schema refuses them. A machine reports NotExecuting, and the records of the line show why it waits.
+
+An entry for a value that no mapping yields is accepted. A raw code that is not in the `enum-map` gives bad quality, not a state. The meanings are not part of the concept identity (role, value type, unit), so a new version can change them without a new semantic URI.
+
+- `state.envelope`: A 2.34.0 definition travels only in a 2.34.0 proposal.
+- `state.member`: Only a `String` `status` member can have `states`.
+- `state.value-duplicate`: A value is listed twice.
+- `state.values-open`: The mapping does not fix the values because the text comes from the equipment as it is. An `enum-map` fixes them.
+- `state.value-undeclared`: The `enum-map` can yield a value that has no state in the list.
+- `mapping.state-meaning-changed`: When a definition id and version is already in a published release, its meanings cannot change. A new meaning needs a new version of the definition so the release that carries it tells since when it holds. The rule is checked at approve and at publish against the whole history of the registry.
+
 ## Definition revision test material
 
 Run `scripts/make-definition-revision-fixtures.sh [OUT]` to generate test registries for definition-revision comparison. Output defaults to `build/definition-revision` and is not committed. The script uses Bifrost `gates` commands (`identity keygen`, `mapping approve`, `mapping publish`) to sign and publish releases of mapping stream `line2` with two principals, `proposer` and `approver`, starting from `core/src/test/resources/mapping-fixtures/attribution-plc-stamped` (five equipment with target instances: `nutrunner1`, `nutrunner2`, `station1`, `station2`, `station3`). The script raises the proposal to 2.30.0 and adds the `scene-binding` table `line2-cell`, which approves one prim for each of the five.
