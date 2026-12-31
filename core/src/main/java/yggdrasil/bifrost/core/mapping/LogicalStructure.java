@@ -17,7 +17,7 @@ final class LogicalStructure {
         return key.toString();
     }
     /** The contract versions whose semantic definitions may hold structures. */
-    static final Set<String> VERSIONS=Set.of("2.12.0","2.33.0");
+    static final Set<String> VERSIONS=Set.of("2.12.0","2.33.0","2.34.0");
     static void preflight(JsonNode model){preflightNodes(model.path("members"),1,new int[]{0});}
     private static void preflightNodes(JsonNode nodes,int depth,int[] count){
         require(depth<=8,"structure.depth");

@@ -19,6 +19,7 @@ public final class MappingRegistry {
     private List<JsonNode> recordHistory=List.of();
     /** Equipment path to the streams whose current release takes its incidents, read with the rest of the history. */
     private Map<String,Set<String>> judges=Map.of();
+    private Map<String,JsonNode> stateHistory=Map.of();
     private final Clock clock;
     private final Runnable beforeCommit;
     private java.util.function.Consumer<String> fault = point -> {};
@@ -105,7 +106,7 @@ public final class MappingRegistry {
     }
     private ObjectNode catalogLocked() throws Exception {
         Map<String,ArrayNode> concepts=new TreeMap<>();ArrayNode releases=JSON.createArrayNode();List<JsonNode> events=new ArrayList<>(),recipes=new ArrayList<>(),recordRecipes=new ArrayList<>();
-        Map<String,Set<String>> scopes=new HashMap<>(),current=new TreeMap<>();
+        Map<String,Set<String>> scopes=new HashMap<>(),current=new TreeMap<>();Map<String,JsonNode> meanings=new HashMap<>();
         Path dir=mappings().resolve("releases");
         if(Files.exists(dir))try(var ids=Files.list(dir)){
             for(Path rid:ids.sorted().toList()){
@@ -123,6 +124,7 @@ public final class MappingRegistry {
                         scopes.put(hash,incidentScope(payloadDocs.values()));
                         for(JsonNode d:payloadDocs.values()){if(text(d,"kind").equals("semantic-lifecycle"))events.add(d);if(MappingTemplates.KINDS.contains(text(d,"kind")))recipes.add(d);if(Set.of("record-mapping","mapping-template","source-definition").contains(text(d,"kind")))recordRecipes.add(d);}
                         for(JsonNode d:new TreeMap<>(payloadDocs).values())if(text(d,"kind").equals("semantic-definition")){
+                            meanings.putIfAbsent(text(d,"id")+"@"+text(d,"version"),stateMeanings(d));
                             Map<JsonNode,JsonNode> paths=new IdentityHashMap<>();catalogPaths(d.path("members"),JSON.createArrayNode(),paths);
                             for(JsonNode n:LogicalStructure.layout(d).definitions()){
                                 String uri=text(n,"semanticId");JsonNode signature=LogicalStructure.signature(n);
@@ -153,7 +155,11 @@ public final class MappingRegistry {
         ObjectNode result=object().put("kind","semantic-catalog").put("schemaVersion","2.16.0").put("compatible",compatible)
             .put("scope","registry-history").put("activation","not-performed").put("execution","excluded");
         result.set("releases",releases);result.set("entries",entries);result.put("catalogSha256",sha(bytes(result)));
-        require(bytes(result).length<=4*1024*1024,"mapping.catalog-report-limit");schema(result,"semantic-catalog");lifecycleHistory=List.copyOf(events);templateHistory=List.copyOf(recipes);RecordMappings.histories(recordRecipes);RecordFields.history(recordRecipes,recordRecipes);recordHistory=List.copyOf(recordRecipes);judges=current;return result;
+        require(bytes(result).length<=4*1024*1024,"mapping.catalog-report-limit");schema(result,"semantic-catalog");lifecycleHistory=List.copyOf(events);templateHistory=List.copyOf(recipes);RecordMappings.histories(recordRecipes);RecordFields.history(recordRecipes,recordRecipes);recordHistory=List.copyOf(recordRecipes);judges=current;stateHistory=meanings;return result;
+    }
+    /** What a definition says its state values mean, by the path of the member. */
+    private static JsonNode stateMeanings(JsonNode definition){
+        ObjectNode out=object();for(var leaf:LogicalStructure.layout(definition).leaves().entrySet())if(leaf.getValue().member().has("states"))out.set(leaf.getKey(),leaf.getValue().member().get("states"));return out;
     }
     private void requireCatalogCompatible(Map<String,JsonNode> documents) throws Exception {
         JsonNode catalog=catalogLocked();require(catalog.path("compatible").asBoolean(),"mapping.semantic-history-conflict");
@@ -162,6 +168,10 @@ public final class MappingRegistry {
         if(!recordHistory.isEmpty()||documents.values().stream().anyMatch(d->text(d,"kind").equals("record-mapping")))RecordMappings.validate(documents.values(),recordHistory,null);
         if(!templateHistory.isEmpty()||documents.values().stream().anyMatch(d->MappingTemplates.KINDS.contains(text(d,"kind"))))MappingTemplates.validate(documents.values(),templateHistory);
         if(!lifecycleHistory.isEmpty()||documents.values().stream().anyMatch(d->text(d,"kind").equals("semantic-lifecycle")))SemanticLifecycle.validate(MappingBundle.governanceDocuments(documents.values()),lifecycleHistory,known);
+        // A meaning changes only with the version of its definition. Otherwise no release tells when it changed.
+        for(JsonNode d:documents.values())if(text(d,"kind").equals("semantic-definition")){
+            String of=text(d,"id")+"@"+text(d,"version");require(!stateHistory.containsKey(of)||stateHistory.get(of).equals(stateMeanings(d)),"mapping.state-meaning-changed:"+of);
+        }
         for(JsonNode d:documents.values())if(text(d,"kind").equals("semantic-definition"))for(JsonNode n:LogicalStructure.layout(d).definitions()){
             String uri=text(n,"semanticId");require(!known.containsKey(uri)||known.get(uri).equals(LogicalStructure.signature(n)),"mapping.semantic-drift:"+uri);
         }

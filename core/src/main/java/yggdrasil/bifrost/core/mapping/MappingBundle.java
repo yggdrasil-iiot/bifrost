@@ -22,7 +22,10 @@ public final class MappingBundle {
     final boolean interpretationStage;
     public MappingBundle(){this(true);}
     MappingBundle(boolean interpretationStage){this.interpretationStage=interpretationStage;}
-    private record Sig(String type,JsonNode unit,Set<String> sources,String stage,JsonNode array) {}
+    /** values: every value the signal can take where a mapping fixes them, null where any may come. */
+    private record Sig(String type,JsonNode unit,Set<String> sources,String stage,JsonNode array,Set<String> values) {
+        Sig(String type,JsonNode unit,Set<String> sources,String stage,JsonNode array){this(type,unit,sources,stage,array,null);}
+    }
     private void add(String code,String path){ObjectNode f=object();f.put("ruleCode",code);f.put("path",path);f.put("detail",code);findings.add(f);}
     private void check(boolean ok,String code,String path){if(!ok)add(code,path);}
     private static String key(String k,String id,String ver){return k+":"+id+"@"+ver;}
@@ -39,7 +42,7 @@ public final class MappingBundle {
         root=folder;JsonNode p=null,s=null;
         try{
             p=read(safe(root,"proposal.json"));schema(p,"mapping-proposal");
-            require(Set.of("2.0.0","2.6.0","2.7.0","2.18.0","2.19.0","2.20.0","2.21.0","2.22.0","2.23.0","2.24.0","2.25.0","2.26.0","2.27.0",InterpretationEvidence.PROPOSAL_VERSION,InterpretationEvidence229.PROPOSAL_VERSION,"2.30.0","2.31.0","2.32.0","2.33.0").contains(text(p,"schemaVersion")),"capability.proposal-version");
+            require(Set.of("2.0.0","2.6.0","2.7.0","2.18.0","2.19.0","2.20.0","2.21.0","2.22.0","2.23.0","2.24.0","2.25.0","2.26.0","2.27.0",InterpretationEvidence.PROPOSAL_VERSION,InterpretationEvidence229.PROPOSAL_VERSION,"2.30.0","2.31.0","2.32.0","2.33.0","2.34.0").contains(text(p,"schemaVersion")),"capability.proposal-version");
             files.put("proposal.json",sha(root.resolve("proposal.json")));
             s=read(safe(root,"submission.json"));schema(s,"mapping-submission");
             require(text(s,"proposalSha256").equals(files.get("proposal.json")),"submission.proposal-digest");
@@ -65,7 +68,7 @@ public final class MappingBundle {
                     require(files.containsKey(rel),"bundle.unlisted-file:"+rel);
                 }
             }
-            require(docs.values().stream().anyMatch(d->Set.of("mapping-set","record-mapping").contains(text(d,"kind")))||Set.of("2.18.0","2.19.0","2.20.0","2.21.0","2.22.0","2.23.0","2.24.0","2.25.0","2.26.0","2.27.0","2.28.0","2.29.0","2.30.0","2.31.0","2.32.0","2.33.0").contains(text(p,"schemaVersion"))&&docs.values().stream().anyMatch(d->text(d,"kind").equals("semantic-lifecycle")),"mapping.required");
+            require(docs.values().stream().anyMatch(d->Set.of("mapping-set","record-mapping").contains(text(d,"kind")))||Set.of("2.18.0","2.19.0","2.20.0","2.21.0","2.22.0","2.23.0","2.24.0","2.25.0","2.26.0","2.27.0","2.28.0","2.29.0","2.30.0","2.31.0","2.32.0","2.33.0","2.34.0").contains(text(p,"schemaVersion"))&&docs.values().stream().anyMatch(d->text(d,"kind").equals("semantic-lifecycle")),"mapping.required");
             for(JsonNode d:docs.values()){
                 String path=key(d);evidence(d.path("evidenceRefs"),path);
                 switch(text(d,"kind")){
@@ -110,19 +113,21 @@ public final class MappingBundle {
             SceneBindings.validate(docs.values());
             if(docs.values().stream().anyMatch(d->MappingTemplates.KINDS.contains(text(d,"kind"))))MappingTemplates.validate(docs.values(),List.of());
             if(docs.values().stream().anyMatch(d->text(d,"kind").equals("record-mapping")))RecordMappings.validate(docs.values(),List.of(),this::validateDerived);
-            if(docs.values().stream().anyMatch(d->text(d,"schemaVersion").equals("2.22.0")))require(Set.of("2.22.0","2.23.0","2.24.0","2.25.0","2.26.0","2.27.0","2.28.0","2.29.0","2.30.0","2.31.0","2.32.0","2.33.0").contains(text(p,"schemaVersion")),"broadcast.envelope");
-            if(docs.values().stream().anyMatch(d->text(d,"schemaVersion").equals("2.21.0"))){require(Set.of("2.21.0","2.22.0","2.23.0","2.24.0","2.25.0","2.26.0","2.27.0","2.28.0","2.29.0","2.30.0","2.31.0","2.32.0","2.33.0").contains(text(p,"schemaVersion")),"record-field.envelope");RecordFields.validate(docs.values());}
-            if(docs.values().stream().anyMatch(d->text(d,"schemaVersion").equals("2.26.0")))require(Set.of("2.26.0","2.27.0","2.28.0","2.29.0","2.30.0","2.31.0","2.32.0","2.33.0").contains(text(p,"schemaVersion")),"command-binding.envelope");
-            if(docs.values().stream().anyMatch(d->text(d,"schemaVersion").equals("2.27.0")))require(Set.of("2.27.0","2.28.0","2.29.0","2.30.0","2.31.0","2.32.0","2.33.0").contains(text(p,"schemaVersion")),"rule.envelope");
+            if(docs.values().stream().anyMatch(d->text(d,"schemaVersion").equals("2.22.0")))require(Set.of("2.22.0","2.23.0","2.24.0","2.25.0","2.26.0","2.27.0","2.28.0","2.29.0","2.30.0","2.31.0","2.32.0","2.33.0","2.34.0").contains(text(p,"schemaVersion")),"broadcast.envelope");
+            if(docs.values().stream().anyMatch(d->text(d,"schemaVersion").equals("2.21.0"))){require(Set.of("2.21.0","2.22.0","2.23.0","2.24.0","2.25.0","2.26.0","2.27.0","2.28.0","2.29.0","2.30.0","2.31.0","2.32.0","2.33.0","2.34.0").contains(text(p,"schemaVersion")),"record-field.envelope");RecordFields.validate(docs.values());}
+            if(docs.values().stream().anyMatch(d->text(d,"schemaVersion").equals("2.26.0")))require(Set.of("2.26.0","2.27.0","2.28.0","2.29.0","2.30.0","2.31.0","2.32.0","2.33.0","2.34.0").contains(text(p,"schemaVersion")),"command-binding.envelope");
+            if(docs.values().stream().anyMatch(d->text(d,"schemaVersion").equals("2.27.0")))require(Set.of("2.27.0","2.28.0","2.29.0","2.30.0","2.31.0","2.32.0","2.33.0","2.34.0").contains(text(p,"schemaVersion")),"rule.envelope");
             // P4-F D0: a 2.28.0 document (the interpretation-evidence manifest) travels only in a 2.28.0 proposal.
             if(docs.values().stream().anyMatch(d->text(d,"schemaVersion").equals("2.28.0")))require(text(p,"schemaVersion").equals("2.28.0"),"interpretation.envelope");
             // P4-F D2a: likewise a 2.29.0 document travels only in a 2.29.0 proposal.
             if(docs.values().stream().anyMatch(d->text(d,"schemaVersion").equals("2.29.0")))require(text(p,"schemaVersion").equals("2.29.0"),"interpretation.envelope");
-            if(docs.values().stream().anyMatch(d->text(d,"schemaVersion").equals("2.30.0")))require(Set.of("2.30.0","2.31.0","2.32.0","2.33.0").contains(text(p,"schemaVersion")),"scene-binding.envelope");
-            if(docs.values().stream().anyMatch(d->text(d,"schemaVersion").equals("2.31.0")))require(Set.of("2.31.0","2.32.0","2.33.0").contains(text(p,"schemaVersion")),"command-binding.envelope");
-            if(docs.values().stream().anyMatch(d->text(d,"schemaVersion").equals("2.32.0")))require(Set.of("2.32.0","2.33.0").contains(text(p,"schemaVersion")),"command-binding.envelope");
-            // A definition whose units came with 2.33.0 travels only in a 2.33.0 proposal.
-            if(docs.values().stream().anyMatch(d->text(d,"schemaVersion").equals("2.33.0")))require(text(p,"schemaVersion").equals("2.33.0"),"unit.envelope");
+            if(docs.values().stream().anyMatch(d->text(d,"schemaVersion").equals("2.30.0")))require(Set.of("2.30.0","2.31.0","2.32.0","2.33.0","2.34.0").contains(text(p,"schemaVersion")),"scene-binding.envelope");
+            if(docs.values().stream().anyMatch(d->text(d,"schemaVersion").equals("2.31.0")))require(Set.of("2.31.0","2.32.0","2.33.0","2.34.0").contains(text(p,"schemaVersion")),"command-binding.envelope");
+            if(docs.values().stream().anyMatch(d->text(d,"schemaVersion").equals("2.32.0")))require(Set.of("2.32.0","2.33.0","2.34.0").contains(text(p,"schemaVersion")),"command-binding.envelope");
+            // A definition whose units came with 2.33.0 travels only in a proposal of that version or later.
+            if(docs.values().stream().anyMatch(d->text(d,"schemaVersion").equals("2.33.0")))require(Set.of("2.33.0","2.34.0").contains(text(p,"schemaVersion")),"unit.envelope");
+            // A definition that says what its state values mean travels only in a 2.34.0 proposal.
+            if(docs.values().stream().anyMatch(d->text(d,"schemaVersion").equals("2.34.0")))require(text(p,"schemaVersion").equals("2.34.0"),"state.envelope");
             concepts();
             if(docs.values().stream().anyMatch(d->text(d,"kind").equals("semantic-lifecycle")))SemanticLifecycle.validate(governanceDocuments(docs.values()),List.of(),Map.of());
             for(JsonNode g:GraphDependencies.order(docs.values()))graph(g);
@@ -239,6 +244,10 @@ public final class MappingBundle {
             if(LogicalStructure.container(m))continue;
             check(!text(m.path("unit"),"status").equals("unknown"),"semantic.unit",key(d));
             if(!m.path("range").isNull())try{check(new BigDecimal(text(m.get("range"),"low")).compareTo(new BigDecimal(text(m.get("range"),"high")))<=0,"semantic.range",key(d));}catch(Exception e){add("semantic.range",key(d));}
+            if(m.has("states")){
+                check(text(m,"role").equals("status")&&text(m,"valueType").equals("String"),"state.member",key(d));
+                Set<String> values=new HashSet<>();for(JsonNode e:m.path("states").path("entries"))check(values.add(text(e,"value")),"state.value-duplicate",key(d));
+            }
         }
     }
     private void concepts(){
@@ -431,7 +440,7 @@ public final class MappingBundle {
         done.put(id,result);return result;
     }
     private Sig transforms(Sig input,JsonNode transforms,String path,boolean write){
-        String type=input.type;JsonNode u=input.unit;
+        String type=input.type;JsonNode u=input.unit;Set<String> results=input.values;
         for(JsonNode t:transforms)switch(text(t,"op")){
             case "linear" -> {
                 check(NUM.contains(type),"transform.input",path);
@@ -451,13 +460,13 @@ public final class MappingBundle {
                 check(!write&&bits>t.path("index").asInt(),"transform.bit",path);type="Boolean";u=object().put("status","not-applicable");
             }
             case "enum-map" -> {
-                check(!write&&NUM.contains(type),"transform.input",path);Set<BigDecimal> values=new HashSet<>();
-                for(JsonNode entry:t.path("entries"))check(values.add(new BigDecimal(text(entry,"raw")).stripTrailingZeros()),"transform.enum-duplicate",path);
+                check(!write&&NUM.contains(type),"transform.input",path);Set<BigDecimal> values=new HashSet<>();results=new TreeSet<>();
+                for(JsonNode entry:t.path("entries")){check(values.add(new BigDecimal(text(entry,"raw")).stripTrailingZeros()),"transform.enum-duplicate",path);results.add(text(entry,"value"));}
                 type="String";u=object().put("status","not-applicable");
             }
             default -> add("capability.unknown-op",path);
         }
-        return new Sig(type,u,input.sources,input.stage,null);
+        return new Sig(type,u,input.sources,input.stage,null,type.equals("String")?results:null);
     }
     private void mappings(){
         Set<String> bound=new HashSet<>(),ids=new HashSet<>();Map<String,Set<String>> coverage=new HashMap<>();
@@ -482,11 +491,18 @@ public final class MappingBundle {
                 check(out.type.equals(text(member,"valueType")),"mapping.type",mp);check(m.path("outputUnit").equals(member.path("unit")),"mapping.unit",mp);
                 // Receiver requires confirmed units; authoring may preserve unknown as a warning.
                 check(!text(out.unit,"status").equals("unknown")&&out.unit.equals(m.path("outputUnit")),"mapping.unit-conversion-required",mp);
+                if(member.has("states"))states(member.path("states"),out.values,mp);
             }
         }
         for(JsonNode t:docs.values())if(text(t,"kind").equals("target-instance")){
             JsonNode sem=resolve("semantic-definition",t.path("semanticDefinitionRef"),key(t));if(sem!=null)try{for(String member:LogicalStructure.layout(sem).leaves().keySet())check(coverage.getOrDefault(key(t),Set.of()).contains(member),"mapping.incomplete-object",key(t));}catch(IllegalArgumentException e){add(e.getMessage(),key(t));}
         }
+    }
+    /** Every value that the mapping can yield has a meaning. A value that comes from the equipment as it is may be anything, so it has none. */
+    private void states(JsonNode states,Set<String> values,String path){
+        if(values==null){add("state.values-open",path);return;}
+        Set<String> declared=new HashSet<>();for(JsonNode e:states.path("entries"))declared.add(text(e,"value"));
+        check(declared.containsAll(values),"state.value-undeclared",path);
     }
     private void writes() throws Exception {
         Set<String> members=new HashSet<>(),destinations=new HashSet<>();
