@@ -10,6 +10,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -95,7 +96,8 @@ import org.eclipse.milo.opcua.stack.transport.server.tcp.OpcTcpServerTransportCo
  * period. The pre-Line2 address space is unchanged node for node ({@code LegacySimCompatibilityTest}).
  * Each nutrunner also organizes a {@code JoiningProcessManagement} object with the OPC 40450-1
  * {@code SelectJoiningProcess} Method ({@link SelectJoiningProcessMethod}), an {@code OperationCounters}
- * object with the {@code OperationCycleCounter} of OPC 40001-1, and its {@code MachineryItemState}.
+ * object with the {@code OperationCycleCounter} of OPC 40001-1, its {@code MachineryItemState} and its
+ * {@code Identification}.
  *
  * <p>With {@code -Dbifrost.sim.weldRobots=<n>} there is a weld cell as well: {@code Body/WeldCell/Cell} and
  * {@code Body/WeldCell/Robot1..n} of {@code StationType}, driven by the same controls and committed in the same snapshot as Line2.
@@ -555,6 +557,7 @@ final class EmbeddedMiloSim implements AutoCloseable {
                         tool.getNodeId().expanded(), true));
                 String torque = tool.getNodeId().getIdentifier() + ".Torque";
                 work.put(tool, new Work(createOperationCounters(tool, initial), createMachineryItemState(tool, initial), program -> List.of(JoiningResults.Value.torque((Double) current(torque)))));
+                createIdentification(tool, i != 2, initial);
                 createJoiningProcessManagement(tool, JOINING_PROCESSES.get((i - 1) % JOINING_PROCESSES.size()));
             }
         }
@@ -607,6 +610,7 @@ final class EmbeddedMiloSim implements AutoCloseable {
                 cell.addOrganizes(robot);
                 Map<String, JoiningResults.WeldProgram> programs = WELD_PROGRAMS.get(i - 1);
                 work.put(robot, new Work(createOperationCounters(robot, initial), createMachineryItemState(robot, initial), program -> programs.get(program).weld(weldError(work.get(robot).joints))));
+                createIdentification(robot, true, initial);
                 createJoiningProcessManagement(robot, List.copyOf(programs.keySet()));
             }
         }
@@ -759,6 +763,46 @@ final class EmbeddedMiloSim implements AutoCloseable {
             ItemState state = new ItemState(current, number);
             state.set(false, initial);
             return state;
+        }
+
+        /**
+         * {@code <tool>/Identification}: which component counted the cycles of {@link #createOperationCounters}, with the names of
+         * OPC 10000-100 that OPC 40001-1 clause 8 uses. The count starts at 0 with every simulator, so every start makes
+         * new tools: the serial number and the URI are new each time and stay as they are until the simulator stops.
+         * optional: whether the maker gives Model and ProductInstanceUri, which the specification leaves to the maker. Nutrunner2 has
+         * neither node. Client-read-only and without a {@code Sim/} control.
+         */
+        private void createIdentification(UaObjectNode tool, boolean optional, DateTime initial) {
+            String id = tool.getNodeId().getIdentifier() + "/Identification";
+            UShort devices = getServer().getNamespaceTable().getIndex(DEVICES_NAMESPACE_URI);
+            UaObjectNode identification = new UaObjectNode.UaObjectNodeBuilder(getNodeContext())
+                    .setNodeId(newNodeId(id))
+                    .setBrowseName(new QualifiedName(devices, "Identification"))
+                    .setDisplayName(LocalizedText.english("Identification"))
+                    .setTypeDefinition(NodeIds.BaseObjectType)
+                    .buildAndAdd();
+            tool.addReference(new Reference(tool.getNodeId(), NodeIds.Organizes, identification.getNodeId().expanded(), true));
+            UUID made = UUID.randomUUID();
+            Map<String, Object> plate = new LinkedHashMap<>();
+            plate.put("Manufacturer", LocalizedText.english("Bifrost simulator"));
+            plate.put("SerialNumber", made.toString());
+            if (optional) {
+                plate.put("Model", LocalizedText.english("Simulated tool"));
+                plate.put("ProductInstanceUri", "urn:bifrost:sim:tool:" + made);
+            }
+            plate.forEach((name, value) -> {
+                UaVariableNode property = new UaVariableNode.UaVariableNodeBuilder(getNodeContext())
+                        .setNodeId(newNodeId(id + "." + name))
+                        .setBrowseName(new QualifiedName(devices, name))
+                        .setDisplayName(LocalizedText.english(name))
+                        .setDataType(value instanceof LocalizedText ? NodeIds.LocalizedText : NodeIds.String)
+                        .setTypeDefinition(NodeIds.PropertyType)
+                        .setAccessLevel(Unsigned.ubyte(1))
+                        .setUserAccessLevel(Unsigned.ubyte(1))
+                        .setValue(new DataValue(new Variant(value), StatusCode.GOOD, initial, initial))
+                        .buildAndAdd();
+                identification.addReference(new Reference(identification.getNodeId(), NodeIds.HasProperty, property.getNodeId().expanded(), true));
+            });
         }
 
         /** A non-abstract ObjectType, subtype of BaseObjectType, with one HasComponent per member. */
