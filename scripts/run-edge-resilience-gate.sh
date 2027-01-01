@@ -4,7 +4,8 @@
 #
 #   E0 cold start    : the edge reaches [BRIDGE] ready with NO OPC-UA server running at all. A site
 #                      power event restarts the server and the edge together; an edge that exits
-#                      here crash-loops under a restart policy instead of waiting.
+#                      here crash-loops under a restart policy instead of waiting. When the server
+#                      comes, /healthz turns 200 although nobody has sent a command.
 #   E1 broker restart: restart HiveMQ; the edge reconnects AND resubscribes. Asserted by a command
 #                      APPLIED AFTER the restart (an APPLY *count increase*), because a reconnect
 #                      that failed to resubscribe still logs "reconnected" and then hears nothing.
@@ -185,12 +186,15 @@ grep -q "OPC-UA not reachable at start" "$COLD_LOG" \
   || fail "E0 the edge did not report the plant as unreachable at start"
 [ "$(health_code "$HP_A")" = "503" ] || fail "E0 /healthz should be 503 with no plant, got $(health_code "$HP_A")"
 echo "[GATE] E0 OK: ready without a plant, and honest about it on /healthz"
+start_sim || fail "the OPC-UA sim did not start"
+for _ in $(seq 1 15); do [ "$(health_code "$HP_A")" = "200" ] && break; sleep 2; done
+[ "$(health_code "$HP_A")" = "200" ] || fail "E0 /healthz is still not 200 with the plant back - the edge waits for a command"
+echo "[GATE] E0 OK: the edge found the plant by itself"
 kill_by_jvmarg "heimdall.gate=COLD"
 sleep 3
 
 # ---------------------------------------------------------------------------
-echo "[GATE] step 2: start the OPC-UA sim and edge A"
-start_sim || fail "the OPC-UA sim did not start"
+echo "[GATE] step 2: start edge A"
 start_edge A "$A_LOG" "$EDGE_A" "$HP_A" || fail "edge A did not reach '[BRIDGE] ready'"
 
 pub "$RPM_NODE" 1500.0 Double "$EDGE_A"

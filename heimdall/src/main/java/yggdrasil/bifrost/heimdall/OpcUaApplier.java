@@ -2,6 +2,9 @@ package yggdrasil.bifrost.heimdall;
 
 import java.security.cert.X509Certificate;
 import java.util.List;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 
 import org.eclipse.milo.opcua.sdk.client.OpcUaClient;
@@ -42,7 +45,8 @@ import yggdrasil.bifrost.core.command.ObservedValue;
  * <p><b>The session re-establishes itself.</b> The client used to be built once at startup and never
  * rebuilt, so a single OPC-UA server restart turned every subsequent command into a fail-closed
  * DENY until a human restarted the bridge. Now a transport fault marks the session dead and the
- * next command reconnects, behind a backoff so a down server is not hammered once per command.
+ * next command reconnects, behind a backoff so a down server is not hammered once per command. With
+ * {@link #keepTrying} it does not take a command: an edge that nobody commands gets its session too.
  */
 public final class OpcUaApplier implements Applier {
 
@@ -62,6 +66,11 @@ public final class OpcUaApplier implements Applier {
     private volatile OpcUaClient client;
     private volatile boolean connected;
     private volatile long nextRetryAt;
+    private final ScheduledExecutorService retries = Executors.newSingleThreadScheduledExecutor(r -> {
+        Thread t = new Thread(r, "heimdall-opcua-retry");
+        t.setDaemon(true);
+        return t;
+    });
 
     /**
      * The edge's OPC-UA identity, or null for the anonymous {@code SecurityPolicy.None} path.
@@ -96,6 +105,23 @@ public final class OpcUaApplier implements Applier {
     public OpcUaApplier connect() throws Exception {
         ensureConnected();
         return this;
+    }
+
+    /**
+     * While there is no session, tries to get one after each backoff. Without this an edge whose first
+     * connect was refused would say on {@code /healthz} that the plant is away until the first command,
+     * and a supervisor that waits for the edge to be ready before anybody commands it waits for ever.
+     */
+    public void keepTrying() {
+        retries.scheduleWithFixedDelay(() -> {
+            try {
+                if (!connected) {
+                    ensureConnected();
+                }
+            } catch (Exception stillAway) {
+                // The next round tries again; whoever sends a command meanwhile is told why it is refused.
+            }
+        }, BACKOFF_MS, BACKOFF_MS, TimeUnit.MILLISECONDS);
     }
 
     /**
@@ -632,6 +658,7 @@ public final class OpcUaApplier implements Applier {
     }
 
     public void close() {
+        retries.shutdownNow();
         OpcUaClient c = client;
         if (c != null) {
             try {
