@@ -620,8 +620,8 @@ public final class NcmdOpcUaBridgeMain {
 
         // Connect eagerly so a healthy start is still reported as one, but do NOT die if the plant
         // is down: a site power event restarts the OPC-UA server and this edge together, and an
-        // edge that exits here crash-loops under a restart policy instead of waiting. The applier's
-        // lazy reconnect brings the session up on the first command that needs it.
+        // edge that exits here crash-loops under a restart policy instead of waiting. The applier keeps
+        // trying, and the first command that needs the session tries too.
         //
         // This does not weaken the startup ledger-trust checks above. Those still fail closed, and
         // deliberately so: an invisible machine is transient, an untrustworthy model is not.
@@ -687,6 +687,7 @@ public final class NcmdOpcUaBridgeMain {
             System.out.println("[BRIDGE] OPC-UA not reachable at start (" + plantDown.getMessage()
                     + ") - starting anyway, commands will answer plant-unreachable until it returns");
         }
+        applier.keepTrying();
 
         NcmdOpcUaBridge bridge = new NcmdOpcUaBridge(config.group(), config.edge(), policy, applier,
                 conformance.def(), conformance.policy(), conformance.recipe(), config.enforcementLogOnly(),
